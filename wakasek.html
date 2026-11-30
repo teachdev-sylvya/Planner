@@ -620,7 +620,7 @@ function dapoParse(rows){
   const hi=rows.slice(0,30).findIndex(r=>r.some(x=>N(x)==='nisn')&&r.some(x=>AL.Nama.includes(N(x))));if(hi<0)return [];
   const HN=rows[hi].map(N);const H=HN.map(h=>Object.keys(AL).find(k=>AL[k].includes(h))||h);
   const c=n=>H.indexOf(n),s=x=>String(x??'').trim(),ok=x=>!['','-','0'].includes(s(x));
-  const AG={Budha:'Buddha',Katholik:'Katolik',Khonghucu:'Konghucu'};const iA=c('Data Ayah'),iI=c('Data Ibu'),iW=c('Data Wali');
+  const AG={Budha:'Buddha',Katholik:'Katolik',Khonghucu:'Konghucu',Protestan:'Kristen','Kristen Protestan':'Kristen','Kristen protestan':'Kristen',PROTESTAN:'Kristen',KRISTEN:'Kristen',ISLAM:'Islam'};const iA=c('Data Ayah'),iI=c('Data Ibu'),iW=c('Data Wali');
   const tgl=x=>{x=s(x);let m=x.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[0];m=x.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})$/);if(m){const y=m[3].length===2?'20'+m[3]:m[3];return `${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}return x};
   return rows.slice(hi+1).filter(r=>s(r[c('Nama')])&&/\d/.test(s(r[c('NISN')])+s(r[c('NIPD')]))).map(r=>{
     const rt=s(r[c('RT')]),rw=s(r[c('RW')]);
@@ -638,7 +638,8 @@ function dapoBanding(recs,sumber){
   recs.forEach(r=>{const e=MT.get(r);const kd=dapoKelas(r.rombel);
     if(!e){R.asing.push(r);return}
     if(!aktif(e)){R.keluar.push({r,e});return}
-    const b=F.filter(([f])=>r[f]&&e[f]&&U(r[f])!==U(e[f])).map(([f,l])=>({l,dapo:r[f],app:e[f]}));
+    const AGN=x=>{x=U(x);return /PROTESTAN|KRISTEN/.test(x)?'KRISTEN':/KATOL|KATHOL/.test(x)?'KATOLIK':/BUD/.test(x)?'BUDDHA':/KONG|KHONG/.test(x)?'KONGHUCU':x};const EQ=(f,a,b)=>f==='agama'?AGN(a)===AGN(b):f==='nisn'||f==='nis'?nz(a)===nz(b):U(a)===U(b);
+    const b=F.filter(([f])=>r[f]&&e[f]&&!EQ(f,r[f],e[f])).map(([f,l])=>({l,dapo:r[f],app:e[f]}));
     if(kd&&kd.id!==e.kelasId)b.unshift({l:'Kelas',dapo:r.rombel,app:kNama(e.kelasId)});
     if(b.length)R.perbaiki.push({r,e,b});else R.cocok++});
   R.belum=S0.filter(s=>aktif(s)&&!used.has(s.id));window._dpBand=R;
@@ -674,7 +675,7 @@ function dapoPratinjau(recs,sumber){
     const ex=MT.get(r);
     if(!ex){const o={...v,status:'Aktif',id:'s'+(nz(r.nisn)||nz(r.nis)||uid())};P.baru.push(o);P.out.push(o);return}
     seen.add(ex.id);const o=clone(ex);const beda=[];
-    const U=x=>String(x||'').toUpperCase().replace(/\s+/g,' ').trim();F.forEach(f=>{if(v[f]&&U(v[f])!==U(ex[f])){if(f!=='kelasId')beda.push({f:LBL[f],lama:ex[f]||'',baru:v[f]});o[f]=v[f]}});ISI.forEach(f=>{if(v[f]&&!ex[f]){o[f]=v[f];beda.push({f:{ortu:'nama ortu',hp:'HP',alamat:'alamat'}[f]||f,lama:'',baru:v[f]})}});
+    const U=x=>String(x||'').toUpperCase().replace(/\s+/g,' ').trim();const AGN=x=>{x=U(x);return /PROTESTAN|KRISTEN/.test(x)?'KRISTEN':/KATOL|KATHOL/.test(x)?'KATOLIK':/BUD/.test(x)?'BUDDHA':/KONG|KHONG/.test(x)?'KONGHUCU':x};F.forEach(f=>{if(v[f]&&(f==='agama'?AGN(v[f])!==AGN(ex[f]):U(v[f])!==U(ex[f]))){if(f!=='kelasId')beda.push({f:LBL[f],lama:ex[f]||'',baru:v[f]});o[f]=v[f]}});ISI.forEach(f=>{if(v[f]&&!ex[f]){o[f]=v[f];beda.push({f:{ortu:'nama ortu',hp:'HP',alamat:'alamat'}[f]||f,lama:'',baru:v[f]})}});
     if((ex.status||'Aktif')!=='Aktif'){o.status='Aktif';beda.push({f:'status',lama:ex.status,baru:'Aktif'})}
     const pindah=v.kelasId&&v.kelasId!==ex.kelasId;
     if(pindah)P.pindah.push({s:o,dari:ex.kelasId,beda});else if(beda.length)P.ubah.push({s:o,beda});
