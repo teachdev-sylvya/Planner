@@ -602,13 +602,15 @@ const DAPO_SIAP={url:'dapodik/pd_2026-11-05.json',label:'Dapodik 5 Nov 2026 (1.0
 function sinkronDapodik(){
   openModal(`<h2>Sinkron data siswa dari Dapodik</h2>
   <p class="small">Siswa dicocokkan lewat <b>NISN</b> (lalu NIS, lalu nama + tanggal lahir). Kelas, nama, L/P, NIS, tempat/tanggal lahir dan agama mengikuti Dapodik. Nama ortu, HP dan alamat hanya diisi kalau di aplikasi masih kosong. Siswa baru ditambahkan. Sebelum disimpan, perubahannya ditampilkan dulu.</p>
-  <div class="card" style="margin:10px 0"><b>Atau pilih file unduhan Dapodik (.xlsx)</b><div class="small muted">Menu Dapodik → Peserta Didik → Unduh. File tidak diunggah ke mana pun, dibaca di browser ini saja.</div><input type="file" id="dpFile" accept=".xlsx,.xls" style="margin-top:6px"></div>
+  <div class="card" style="margin:10px 0;background:#eef7f2;border-color:#2f6f5e"><label style="display:block"><input type="radio" name="dpMode" value="banding" checked> <b>Bandingkan saja — data di aplikasi yang benar</b><br><span class="small muted">Tidak mengubah apa pun. Hasilnya daftar siswa yang perlu dikeluarkan / diperbaiki di Dapodik.</span></label>
+   <label style="display:block;margin-top:6px"><input type="radio" name="dpMode" value="sinkron"> <b>Sinkron — data Dapodik yang benar</b><br><span class="small muted">Data aplikasi diperbarui mengikuti Dapodik (dipratinjau dulu).</span></label></div>
+  <div class="card" style="margin:10px 0"><b>Pilih file unduhan Dapodik (.xlsx)</b><div class="small muted">Menu Dapodik → Peserta Didik → Unduh. File tidak diunggah ke mana pun, dibaca di browser ini saja.</div><input type="file" id="dpFile" accept=".xlsx,.xls" style="margin-top:6px"></div>
   <div class="mfoot"><span class="muted small" id="dpInfo" style="margin-right:auto"></span><button class="btn" onclick="closeModal()">Batal</button></div>`);
   if($('#dpSiap'))$('#dpSiap').onclick=async()=>{$('#dpInfo').textContent='Memuat…';try{const j=await (await fetch(DAPO_SIAP.url)).json();dapoPratinjau(j.data,j.sumber)}catch(e){$('#dpInfo').textContent='Gagal memuat data: '+e.message}};
   $('#dpFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#dpInfo').textContent='Membaca file…';
     try{await dapoLib();const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];const recs=dapoParse(XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''}));
       if(!recs.length){$('#dpInfo').textContent='Kolom NISN / Rombel Saat Ini tidak ditemukan. Pastikan ini file daftar peserta didik dari Dapodik.';return}
-      dapoPratinjau(recs,f.name)}catch(err){$('#dpInfo').textContent='Gagal membaca file: '+err.message}}
+      if(document.querySelector('input[name=dpMode]:checked')?.value==='sinkron')dapoPratinjau(recs,f.name);else dapoBanding(recs,f.name)}catch(err){$('#dpInfo').textContent='Gagal membaca file: '+err.message}}
 }
 function dapoLib(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=()=>no(new Error('pustaka Excel tidak bisa dimuat'));document.head.appendChild(s)})}
 function dapoParse(rows){
@@ -623,6 +625,34 @@ function dapoParse(rows){
       tempatLahir:s(r[c('Tempat Lahir')]),tglLahir:tgl(r[c('Tanggal Lahir')]),agama:AG[s(r[c('Agama')])]||s(r[c('Agama')]),ortu:[iA,iI,iW].map(i=>i>=0&&ok(r[i])?s(r[i]):'').find(Boolean)||'',hp:ok(r[c('HP')])?s(r[c('HP')]):'',alamat:al}})}
 function dapoKelas(rb){const R={7:'VII',8:'VIII',9:'IX'};const m=String(rb).toUpperCase().match(/^(VII|VIII|IX|7|8|9)\s*-?\s*([A-Z])$/);if(!m)return null;const t=R[m[1]]||m[1];
   return get('kelas','k'+({VII:7,VIII:8,IX:9}[t]||t)+m[2])||kelasList().find(k=>k.nama.toUpperCase().replace(/[\s-]+/g,' ').trim()===t+' '+m[2])||null}
+function dapoBanding(recs,sumber){
+  const S0=all('siswa'),nz=x=>String(x||'').replace(/\D/g,''),U=x=>String(x||'').toUpperCase().replace(/\s+/g,' ').trim(),key=s=>U(s.nama)+'|'+(s.tglLahir||'');
+  const byN={},byS={},byK={},byNm={};S0.forEach(s=>{if(nz(s.nisn))byN[nz(s.nisn)]=s;if(nz(s.nis))byS[nz(s.nis)]=s;byK[key(s)]=s;(byNm[U(s.nama)]=byNm[U(s.nama)]||[]).push(s)});
+  const MT=new Map(),used=new Set();[r=>nz(r.nisn)&&byN[nz(r.nisn)],r=>nz(r.nis)&&byS[nz(r.nis)],r=>byK[key(r)],r=>(byNm[U(r.nama)]||[]).length===1&&byNm[U(r.nama)][0]].forEach(fn=>recs.forEach(r=>{if(MT.has(r))return;const e=fn(r);if(e&&!used.has(e.id)){MT.set(r,e);used.add(e.id)}}));
+  const aktif=s=>(s.status||'Aktif')==='Aktif';const F=[['nama','Nama'],['nisn','NISN'],['nis','NIS'],['jk','L/P'],['tempatLahir','Tempat lahir'],['tglLahir','Tgl lahir'],['agama','Agama']];
+  const R={keluar:[],asing:[],perbaiki:[],belum:[],cocok:0};
+  recs.forEach(r=>{const e=MT.get(r);const kd=dapoKelas(r.rombel);
+    if(!e){R.asing.push(r);return}
+    if(!aktif(e)){R.keluar.push({r,e});return}
+    const b=F.filter(([f])=>r[f]&&e[f]&&U(r[f])!==U(e[f])).map(([f,l])=>({l,dapo:r[f],app:e[f]}));
+    if(kd&&kd.id!==e.kelasId)b.unshift({l:'Kelas',dapo:r.rombel,app:kNama(e.kelasId)});
+    if(b.length)R.perbaiki.push({r,e,b});else R.cocok++});
+  R.belum=S0.filter(s=>aktif(s)&&!used.has(s.id));window._dpBand=R;
+  const li=(a,f)=>a.length?`<ol class="small" style="margin:4px 0;padding-left:22px">${a.map(f).join('')}</ol>`:'<div class="small muted">Tidak ada.</div>';
+  openModal(`<h2>🔍 Perbandingan: aplikasi vs Dapodik</h2><p class="small muted">Sumber: ${esc(sumber||'')} · ${recs.length} siswa di Dapodik · ${S0.filter(aktif).length} siswa aktif di aplikasi. Data aplikasi dianggap benar; tidak ada yang diubah.</p>
+  <div style="max-height:58vh;overflow:auto">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:8px 0"><div class="kpi"><div class="l">sudah cocok</div><div class="v">${R.cocok}</div></div><div class="kpi"><div class="l">perlu dikeluarkan dari Dapodik</div><div class="v" style="color:var(--bad)">${R.keluar.length+R.asing.length}</div></div><div class="kpi"><div class="l">perlu diperbaiki di Dapodik</div><div class="v">${R.perbaiki.length}</div></div><div class="kpi"><div class="l">aktif di aplikasi, belum ada di Dapodik</div><div class="v">${R.belum.length}</div></div></div>
+  <div class="bar"><span class="sp"></span><button class="btn sm p" onclick="dapoUnduhBanding()">⬇ Unduh hasil (Excel)</button></div>
+  <h3>1. Perlu dikeluarkan dari Dapodik</h3><p class="small muted" style="margin:0">a. Di aplikasi sudah tidak aktif, tapi di Dapodik masih tercatat:</p>${li(R.keluar,x=>`<li><b>${esc(x.r.nama)}</b> · ${esc(x.r.rombel||'')} · NISN ${esc(x.r.nisn||'—')} — status di aplikasi: <b>${esc(x.e.status)}</b>${x.e.ket?' ('+esc(x.e.ket)+')':''}</li>`)}
+  <p class="small muted" style="margin:6px 0 0">b. Tidak ditemukan sama sekali di aplikasi (cek: sudah keluar, atau belum dimasukkan ke aplikasi?):</p>${li(R.asing,r=>`<li><b>${esc(r.nama)}</b> · ${esc(r.rombel||'')} · NISN ${esc(r.nisn||'—')}</li>`)}
+  <h3>2. Data di Dapodik berbeda dengan aplikasi</h3>${li(R.perbaiki,x=>`<li><b>${esc(x.e.nama)}</b> (${esc(kNama(x.e.kelasId))}): ${x.b.map(b=>`${b.l} Dapodik <s style="color:#a33">${esc(b.dapo)}</s> → aplikasi <b>${esc(b.app)}</b>`).join('; ')}</li>`)}
+  <h3>3. Aktif di aplikasi, belum ada di Dapodik</h3>${li(R.belum,s=>`<li><b>${esc(s.nama)}</b> · ${esc(kNama(s.kelasId)||'—')} · NISN ${esc(s.nisn||'—')}</li>`)}
+  </div><div class="mfoot"><button class="btn" onclick="closeModal()">Tutup</button></div>`)}
+async function dapoUnduhBanding(){const R=window._dpBand;if(!R)return;await dapoLib();const wb=XLSX.utils.book_new();const add=(n,rows)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),n);
+  add('Perlu dikeluarkan',[['No','Nama (Dapodik)','Rombel Dapodik','NISN','NIS','Keterangan'],...R.keluar.map((x,i)=>[i+1,x.r.nama,x.r.rombel||'',x.r.nisn||'',x.r.nis||'','Di aplikasi: '+x.e.status+(x.e.ket?' ('+x.e.ket+')':'')]),...R.asing.map((r,i)=>[R.keluar.length+i+1,r.nama,r.rombel||'',r.nisn||'',r.nis||'','Tidak ada di aplikasi'])]);
+  const pb=[['Nama (aplikasi)','Kelas (aplikasi)','Kolom','Di Dapodik','Di aplikasi (benar)']];R.perbaiki.forEach(x=>x.b.forEach(b=>pb.push([x.e.nama,kNama(x.e.kelasId)||'',b.l,b.dapo,b.app])));add('Perlu diperbaiki',pb);
+  add('Belum ada di Dapodik',[['No','Nama','Kelas','NISN','NIS'],...R.belum.map((s,i)=>[i+1,s.nama,kNama(s.kelasId)||'',s.nisn||'',s.nis||''])]);
+  XLSX.writeFile(wb,'Perbandingan_Siswa_Aplikasi_vs_Dapodik.xlsx')}
 async function dapoUnduhBeda(){const P=window._dpBeda;if(!P)return;await dapoLib();const wb=XLSX.utils.book_new();const add=(n,rows)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),n);
   const ub=[['Nama (Dapodik)','Kelas','Kolom','Di aplikasi','Di Dapodik']];[...P.pindah,...P.ubah].forEach(x=>x.beda.forEach(b=>ub.push([x.s.nama,kNama(x.s.kelasId)||'',b.f,b.lama||'',b.baru||''])));add('Data berbeda',ub);
   add('Pindah kelas',[['Nama','NISN','Kelas di aplikasi','Kelas di Dapodik'],...P.pindah.map(x=>[x.s.nama,x.s.nisn||'',kNama(x.dari)||'',kNama(x.s.kelasId)||''])]);
