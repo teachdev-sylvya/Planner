@@ -3429,7 +3429,7 @@ return [
   {jab:'Anggota (Perwakilan Komite Sekolah)',uraian:'Menjembatani tim dengan Komite Sekolah dan orang tua dalam sosialisasi program; menggalang dukungan secara sukarela tanpa pungutan; ikut memantau kantin, MBG, dan lingkungan sekolah; menyampaikan aspirasi orang tua kepada tim.'}]},
 
 /* ===== 3. Panitia & Juri LCC Arena 5 ===== */
-{...umum,tpl:'lcc',nama:'Panitia & Juri LCC Arena 5',kategori:'Kepanitiaan',nomor:'272/400.3.5.08/SMP5/XI/2026',tgl:'2026-11-01',kolDinas:'',kolPeran:'Tugas / Bidang Lomba',
+{...umum,tpl:'lcc',tplVer:2,nama:'Panitia & Juri LCC Arena 5',kategori:'Kepanitiaan',nomor:'272/400.3.5.08/SMP5/XI/2026',tgl:'2026-11-01',kolDinas:'',kolPeran:'Tugas / Bidang Lomba',
  penetap:'KEPALA UPT SATUAN PENDIDIKAN SMP NEGERI 5 TANGERANG',pembuka:'KEPALA UPT SATUAN PENDIDIKAN SMP NEGERI 5 TANGERANG,',ttdJab:'Plt. Kepala UPT Satuan Pendidikan\nSMP Negeri 5 Tangerang,',lampKet:'Keputusan Kepala UPT Satuan Pendidikan SMP Negeri 5 Tangerang',
  judul:'PEMBENTUKAN PANITIA DAN JURI LOMBA CERDAS CERMAT (LCC ARENA 5) DALAM RANGKA PENGUATAN LITERASI DAN NUMERASI MELALUI DANA BOS KINERJA TAHUN 2026',
  menimbang:['bahwa dalam rangka menumbuhkan semangat belajar, meningkatkan prestasi akademik, serta membina sikap sportif dan kerja sama peserta didik, perlu diselenggarakan Lomba Cerdas Cermat (LCC Arena 5) antarkelas bidang Matematika, IPA, Bahasa Indonesia, dan Bahasa Inggris sebagai upaya penguatan literasi membaca, literasi sains, dan numerasi peserta didik;',
@@ -3455,15 +3455,21 @@ return [
  anggota:[{...PJ,grup:'A. PENANGGUNG JAWAB'},
   {nip:'19811229 202221 1 003',nama:'MAULANA SAFARI, S.Kom',gol:'IX',peran:'Koordinator teknis dan operator aplikasi (CBT penyisihan dan LCC Arena 5 final)',grup:'B. PANITIA'},
   {nip:'19720406 200604 2 020',nama:'HENNY APRILISTINI, S.Pd',gol:'Pembina, IV/a',peran:'Pembawa acara dan pembaca soal final',grup:'B. PANITIA'},
-  {nip:'19960908 202221 2 010',nama:'LIA AMATUN NUR, S.Or',gol:'IX',peran:'Pengawas ruang CBT dan pencatat waktu',grup:'B. PANITIA'},
-  {nip:'19840731 202421 2 005',nama:"ZAHROTUN NISA', S.Pd",gol:'IX',peran:'Pengawas ruang CBT dan operator layar tayang/buzzer',grup:'B. PANITIA'},
-  {nip:'20000120 202521 2 018',nama:'KHOIRUNNISA SALSABILA, S.Mat.',gol:'IX',peran:'Pengawas ruang CBT dan pencatat skor',grup:'B. PANITIA'},
-  {nip:'20000211 202521 2 016',nama:'AYU NUR SHOLIHAH, S.Pd.',gol:'IX',peran:'Sekretariat: administrasi, daftar hadir, berita acara, dan piagam',grup:'B. PANITIA'},
-  ...[['19720525 200604 2 021','JUHAIRIYAH, S.Pd','Penata Tk I, III/d','Matematika'],['19781118 200604 2 009','Hj. YESI RETNO NOVIYANTI, S.Si','Pembina, IV/a','Matematika'],['19911011 202421 2 020','OKTAVIANI DEWI PERTIWI, S.Pd','IX','Matematika'],
-      ['19730507 200212 2 004','WIWIN HERWIDYASTARI, S.Pd','Pembina Tk I, IV/b','IPA'],['19770614 200604 2 012','ENDANG SRI LESTARI, S.Pd','Pembina, IV/a','IPA'],['19920617 202521 1 030','MUHAMMAD ALI RIDHO, S.Pd','IX','IPA'],
-      ['19691031 199702 2 003','ISNA NURDIANA, S.Pd','Pembina Tk I, IV/b','Bahasa Indonesia'],['19691226 200212 2 004','Hj. ELITA MIRNAWATY, S.Pd','Pembina Tk I, IV/b','Bahasa Indonesia'],['19991125 202521 2 033','LENA NURLIYANA, S.Pd.','IX','Bahasa Indonesia'],
-      ['19711113 200212 2 001','Hj. MUFLIHAH, SS, M.Pd','Pembina, IV/a','Bahasa Inggris'],['19800525 202421 2 010','UMI ANISAH, S.Pd','IX','Bahasa Inggris'],['19940205 202421 2 017','LINA RIZKI HASYYATI, S.Pd','IX','Bahasa Inggris']]
-   .map(([nip,nama,gol,mp])=>({nip,nama,gol,peran:'Juri '+mp,grup:'C. JURI'}))],
+  {nip:'19720525 200604 2 021',nama:'JUHAIRIYAH, S.Pd',gol:'Penata Tk I, III/d',peran:'Pengawas ruang CBT kelas 7',grup:'B. PANITIA'},
+  {nip:'19781118 200604 2 009',nama:'Hj. YESI RETNO NOVIYANTI, S.Si',gol:'Pembina, IV/a',peran:'Pengawas ruang CBT kelas 8',grup:'B. PANITIA'},
+  {nip:'19730507 200212 2 004',nama:'WIWIN HERWIDYASTARI, S.Pd',gol:'Pembina Tk I, IV/b',peran:'Pengawas ruang CBT kelas 9',grup:'B. PANITIA'},
+  {nip:'19711113 200212 2 001',nama:'Hj. MUFLIHAH, SS, M.Pd',gol:'Pembina, IV/a',peran:'Operator layar tayang/buzzer',grup:'B. PANITIA'},
+  {nip:'19770614 200604 2 012',nama:'ENDANG SRI LESTARI, S.Pd',gol:'Pembina, IV/a',peran:'Pencatat skor',grup:'B. PANITIA'},
+  {nip:'19691031 199702 2 003',nama:'ISNA NURDIANA, S.Pd',gol:'Pembina Tk I, IV/b',peran:'Sekretariat: administrasi, daftar hadir, dan berita acara',grup:'B. PANITIA'},
+  {nip:'19691226 200212 2 004',nama:'Hj. ELITA MIRNAWATY, S.Pd',gol:'Pembina Tk I, IV/b',peran:'Sekretariat: piagam dan dokumentasi',grup:'B. PANITIA'},
+  ...[['19911011 202421 2 020','OKTAVIANI DEWI PERTIWI, S.Pd','IX','Matematika'],['20000120 202521 2 018','KHOIRUNNISA SALSABILA, S.Mat.','IX','Matematika'],
+      ['19840731 202421 2 005',"ZAHROTUN NISA', S.Pd",'IX','IPA'],['19920617 202521 1 030','MUHAMMAD ALI RIDHO, S.Pd','IX','IPA'],
+      ['19910806 202421 2 021','SASRI MARLINA, S.Pd','IX','Bahasa Indonesia'],['19991125 202521 2 033','LENA NURLIYANA, S.Pd.','IX','Bahasa Indonesia'],['20000211 202521 2 016','AYU NUR SHOLIHAH, S.Pd.','IX','Bahasa Indonesia'],
+      ['19800525 202421 2 010','UMI ANISAH, S.Pd','IX','Bahasa Inggris'],['19940205 202421 2 017','LINA RIZKI HASYYATI, S.Pd','IX','Bahasa Inggris']]
+   .map(([nip,nama,gol,mp])=>({nip,nama,gol,peran:'Juri '+mp,grup:'C. JURI'})),
+  {nip:'19960908 202221 2 010',nama:'LIA AMATUN NUR, S.Or',gol:'IX',peran:'Juri waktu dan sportivitas (semua bidang lomba)',grup:'C. JURI'},
+  {nip:'19961108 202221 2 005',nama:'MONALISA, S.Kom',gol:'IX',peran:'Juri verifikasi skor CBT dan rekap nilai (semua bidang lomba)',grup:'C. JURI'},
+  {nip:'19831007 202521 2 017',nama:'IKA KUSUMAWATI, S.Kom.',gol:'IX',peran:'Juri verifikasi skor CBT dan rekap nilai (semua bidang lomba)',grup:'C. JURI'}],
  tugas:[]},
 
 /* ===== Perpustakaan (versi final dari dokumen) ===== */
