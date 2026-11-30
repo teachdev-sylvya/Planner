@@ -608,20 +608,24 @@ function sinkronDapodik(){
   <div class="mfoot"><span class="muted small" id="dpInfo" style="margin-right:auto"></span><button class="btn" onclick="closeModal()">Batal</button></div>`);
   if($('#dpSiap'))$('#dpSiap').onclick=async()=>{$('#dpInfo').textContent='Memuat…';try{const j=await (await fetch(DAPO_SIAP.url)).json();dapoPratinjau(j.data,j.sumber)}catch(e){$('#dpInfo').textContent='Gagal memuat data: '+e.message}};
   $('#dpFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#dpInfo').textContent='Membaca file…';
-    try{await dapoLib();const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];const recs=dapoParse(XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''}));
-      if(!recs.length){$('#dpInfo').textContent='Kolom NISN / Rombel Saat Ini tidak ditemukan. Pastikan ini file daftar peserta didik dari Dapodik.';return}
+    try{await dapoLib();const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});let recs=[];for(const n of wb.SheetNames){recs=dapoParse(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''}));if(recs.length)break}
+      if(!recs.length){$('#dpInfo').textContent='Kolom NISN dan Nama tidak ditemukan di file ini. Kirim file-nya ke Claude untuk dicek formatnya.';return}
       if(document.querySelector('input[name=dpMode]:checked')?.value==='sinkron')dapoPratinjau(recs,f.name);else dapoBanding(recs,f.name)}catch(err){$('#dpInfo').textContent='Gagal membaca file: '+err.message}}
 }
 function dapoLib(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=()=>no(new Error('pustaka Excel tidak bisa dimuat'));document.head.appendChild(s)})}
 function dapoParse(rows){
-  const hi=rows.findIndex(r=>r.some(x=>String(x).trim()==='NISN')&&r.some(x=>String(x).trim()==='Rombel Saat Ini'));if(hi<0)return [];
-  const H=rows[hi].map(x=>String(x).trim()),c=n=>H.indexOf(n),s=x=>String(x??'').trim(),ok=x=>!['','-','0'].includes(s(x));
+  const N=x=>String(x??'').replace(/\s+/g,' ').trim().toLowerCase();
+  const AL={'NISN':['nisn'],'Nama':['nama','nama peserta didik','nama siswa','nama lengkap'],'NIPD':['nipd','nis','no induk','nomor induk'],'JK':['jk','l/p','jenis kelamin'],'Rombel Saat Ini':['rombel saat ini','rombel','rombongan belajar','kelas','rombel/kelas','nama rombel'],
+    'Tempat Lahir':['tempat lahir'],'Tanggal Lahir':['tanggal lahir','tgl lahir'],'Agama':['agama'],'Alamat':['alamat','alamat jalan'],'RT':['rt'],'RW':['rw'],'Dusun':['dusun'],'Kelurahan':['kelurahan','desa/kelurahan','kelurahan/desa'],'Kecamatan':['kecamatan'],'HP':['hp','no hp','nomor hp','telepon seluler'],'Data Ayah':['data ayah','nama ayah'],'Data Ibu':['data ibu','nama ibu','nama ibu kandung'],'Data Wali':['data wali','nama wali']};
+  const hi=rows.slice(0,30).findIndex(r=>r.some(x=>N(x)==='nisn')&&r.some(x=>AL.Nama.includes(N(x))));if(hi<0)return [];
+  const HN=rows[hi].map(N);const H=HN.map(h=>Object.keys(AL).find(k=>AL[k].includes(h))||h);
+  const c=n=>H.indexOf(n),s=x=>String(x??'').trim(),ok=x=>!['','-','0'].includes(s(x));
   const AG={Budha:'Buddha',Katholik:'Katolik',Khonghucu:'Konghucu'};const iA=c('Data Ayah'),iI=c('Data Ibu'),iW=c('Data Wali');
   const tgl=x=>{x=s(x);let m=x.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[0];m=x.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})$/);if(m){const y=m[3].length===2?'20'+m[3]:m[3];return `${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}return x};
   return rows.slice(hi+1).filter(r=>s(r[c('Nama')])&&/\d/.test(s(r[c('NISN')])+s(r[c('NIPD')]))).map(r=>{
     const rt=s(r[c('RT')]),rw=s(r[c('RW')]);
     const al=[ok(r[c('Alamat')])?s(r[c('Alamat')]):'',ok(rt)?`RT ${rt.padStart(3,'0')}/RW ${rw.padStart(3,'0')}`:'',...['Dusun','Kelurahan','Kecamatan'].map(n=>ok(r[c(n)])?s(r[c(n)]):'')].filter(Boolean).join(', ');
-    return {nis:s(r[c('NIPD')]),nisn:s(r[c('NISN')]),nama:s(r[c('Nama')]),jk:s(r[c('JK')]).toUpperCase().startsWith('P')?'P':'L',rombel:s(r[c('Rombel Saat Ini')]).replace(/\s+/g,''),
+    return {nis:s(r[c('NIPD')]),nisn:s(r[c('NISN')]),nama:s(r[c('Nama')]),jk:s(r[c('JK')]).toUpperCase().startsWith('P')?'P':'L',rombel:c('Rombel Saat Ini')>=0?s(r[c('Rombel Saat Ini')]).toUpperCase().replace(/^KELAS\s*/,'').replace(/\s+/g,''):'',
       tempatLahir:s(r[c('Tempat Lahir')]),tglLahir:tgl(r[c('Tanggal Lahir')]),agama:AG[s(r[c('Agama')])]||s(r[c('Agama')]),ortu:[iA,iI,iW].map(i=>i>=0&&ok(r[i])?s(r[i]):'').find(Boolean)||'',hp:ok(r[c('HP')])?s(r[c('HP')]):'',alamat:al}})}
 function dapoKelas(rb){const R={7:'VII',8:'VIII',9:'IX'};const m=String(rb).toUpperCase().match(/^(VII|VIII|IX|7|8|9)\s*-?\s*([A-Z])$/);if(!m)return null;const t=R[m[1]]||m[1];
   return get('kelas','k'+({VII:7,VIII:8,IX:9}[t]||t)+m[2])||kelasList().find(k=>k.nama.toUpperCase().replace(/[\s-]+/g,' ').trim()===t+' '+m[2])||null}
