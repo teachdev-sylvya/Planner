@@ -3997,15 +3997,20 @@ function rpSetSimpan(){const o={};Object.keys(RPEL_DEF).forEach(k=>{const e=docu
 const RP_HDR={'status dalam keluarga':'status','anak ke':'anakKe','no. telp rumah (siswa)':'telp','sekolah asal':'asal','nama ayah':'ayah','nama ibu':'ibu','alamat orang tua':'alamatOrtu','no. telp orang tua':'telpOrtu','pekerjaan ayah':'kerjaAyah','pekerjaan ibu':'kerjaIbu','nama wali':'wali','alamat wali':'alamatWali','no. telp wali':'telpWali','pekerjaan wali':'kerjaWali'};
 async function rpImpor(f){if(!f)return;try{toast('Membaca '+f.name+'…');await dapoLib();const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
   const S_=all('siswa');const byN={},byS={},byNm={};S_.forEach(x=>{if(x.nisn)byN[String(x.nisn).trim()]=x;if(x.nis)byS[String(x.nis).trim()]=x;byNm[NMS(x.nama)]=x});
-  const upd={};const tak=[];let baris=0;
+  const upd={};const tak=[];const ubah=[];let baris=0;const rapi=v=>String(v||'').replace(/\s+/g,' ').trim();
   wb.SheetNames.forEach(sh=>{const rows=XLSX.utils.sheet_to_json(wb.Sheets[sh],{header:1,defval:'',raw:false});const hi=rows.findIndex(r=>r.some(c=>String(c).trim().toUpperCase()==='NISN'));if(hi<0)return;
     const H=rows[hi].map(c=>String(c).trim().toLowerCase());const iN=H.indexOf('nisn'),iS=H.indexOf('nis'),iM=H.findIndex(h=>h.startsWith('nama peserta'));
-    rows.slice(hi+1).forEach(r=>{const nisn=String(r[iN]||'').trim(),nis=iS>=0?String(r[iS]||'').trim():'',nm=iM>=0?NMS(r[iM]||''):'';
-      const isi={};H.forEach((h,j)=>{const k=RP_HDR[h];if(k){const v=String(r[j]??'').trim();if(v)isi[k]=v}});if(!Object.keys(isi).length)return;baris++;
-      const s=(nisn&&byN[nisn])||(nis&&byS[nis])||(nm&&byNm[nm]);if(!s){tak.push(`${sh}: ${nm||nisn||'(tanpa nama)'}`);return}
-      const o=upd[s.id]||clone(s);o.rp=Object.assign({},o.rp||{},isi);upd[s.id]=o})});
+    const kSh=kelasList().find(k=>kk(k).replace(/\s/g,'').toUpperCase()===String(sh).replace(/\s/g,'').toUpperCase());
+    rows.slice(hi+1).forEach(r=>{const nisn=String(r[iN]||'').replace(/\s/g,''),nis=iS>=0?String(r[iS]||'').trim():'',nmAsli=iM>=0?rapi(r[iM]):'',nm=NMS(nmAsli);
+      const isi={};H.forEach((h,j)=>{const k=RP_HDR[h];if(k){const v=String(r[j]??'').trim();if(v)isi[k]=v}});if(!Object.keys(isi).length&&!nm)return;baris++;
+      const sNm=nm&&(S_.find(x=>NMS(x.nama)===nm&&kSh&&x.kelasId===kSh.id)||byNm[nm]);
+      const s=(nisn&&byN[nisn])||(nis&&byS[nis]&&(!kSh||byS[nis].kelasId===kSh.id||!sNm)?byS[nis]:null)||sNm;if(!s){tak.push(`${sh}: ${nmAsli||nisn||'(tanpa nama)'}`);return}
+      const o=upd[s.id]||clone(s);if(Object.keys(isi).length)o.rp=Object.assign({},o.rp||{},isi);
+      const cat=[];if(nmAsli&&rapi(o.nama)!==nmAsli){cat.push(`nama: ${o.nama||'—'} → ${nmAsli}`);o.nama=nmAsli}
+      if(nisn&&String(o.nisn||'').replace(/\s/g,'')!==nisn){cat.push(`NISN: ${o.nisn||'—'} → ${nisn}`);o.nisn=nisn}
+      if(cat.length)ubah.push(`${sh} · ${nmAsli||o.nama}: ${cat.join('; ')}`);upd[s.id]=o})});
   const L=Object.values(upd);window._rpImp=L;
-  openModal(`<h2>📥 Impor data wali kelas</h2><p><b>${L.length}</b> siswa akan dilengkapi datanya (dari ${baris} baris terisi).</p>${tak.length?`<div class="card small" style="border-color:#e0b100;background:#fff8e1"><b>${tak.length} baris tidak cocok dengan siswa di aplikasi</b> (cek NISN-nya):<br>${tak.slice(0,30).map(esc).join('<br>')}${tak.length>30?'<br>…':''}</div>`:''}<p class="small muted">Isian yang kosong di Excel tidak menghapus isian yang sudah ada. Setelah diimpor masih bisa dibatalkan dengan ↶ Urungkan.</p><div class="mfoot"><button class="btn" onclick="closeModal()">Batal</button><button class="btn p" ${L.length?'':'disabled'} onclick="rpImporOK()">Impor ${L.length} siswa</button></div>`)}
+  openModal(`<h2>📥 Impor data wali kelas</h2><p><b>${L.length}</b> siswa akan dilengkapi datanya (dari ${baris} baris terisi).</p>${ubah.length?`<div class="card small" style="border-color:#2f6f5e;background:#eef7f2"><b>${ubah.length} siswa nama / NISN-nya beda dengan di aplikasi — disesuaikan dengan file Excel ini (data terbaru):</b><br>${ubah.slice(0,40).map(esc).join('<br>')}${ubah.length>40?'<br>…':''}</div>`:''}${tak.length?`<div class="card small" style="border-color:#e0b100;background:#fff8e1"><b>${tak.length} baris tidak cocok dengan siswa di aplikasi</b> (cek NISN-nya):<br>${tak.slice(0,30).map(esc).join('<br>')}${tak.length>30?'<br>…':''}</div>`:''}<p class="small muted">Isian yang kosong di Excel tidak menghapus isian yang sudah ada. Setelah diimpor masih bisa dibatalkan dengan ↶ Urungkan.</p><div class="mfoot"><button class="btn" onclick="closeModal()">Batal</button><button class="btn p" ${L.length?'':'disabled'} onclick="rpImporOK()">Impor ${L.length} siswa</button></div>`)}
   catch(e){console.error(e);toast('Gagal membaca file: '+(e&&e.message||e))}}
 async function rpImporOK(){const L=window._rpImp||[];closeModal();await bulk('siswa',L,'Mengimpor');toast(L.length+' siswa dilengkapi datanya');render()}
 
