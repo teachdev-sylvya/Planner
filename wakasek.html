@@ -602,10 +602,9 @@ const DAPO_SIAP={url:'dapodik/pd_2026-11-05.json',label:'Dapodik 5 Nov 2026 (1.0
 function sinkronDapodik(){
   openModal(`<h2>Sinkron data siswa dari Dapodik</h2>
   <p class="small">Siswa dicocokkan lewat <b>NISN</b> (lalu NIS, lalu nama + tanggal lahir). Kelas, nama, L/P, NIS, tempat/tanggal lahir dan agama mengikuti Dapodik. Nama ortu, HP dan alamat hanya diisi kalau di aplikasi masih kosong. Siswa baru ditambahkan. Sebelum disimpan, perubahannya ditampilkan dulu.</p>
-  <div class="card" style="margin:10px 0"><b>Data yang sudah disiapkan</b><div class="bar" style="margin:6px 0 0"><button class="btn p" id="dpSiap">Pakai ${esc(DAPO_SIAP.label)}</button></div></div>
   <div class="card" style="margin:10px 0"><b>Atau pilih file unduhan Dapodik (.xlsx)</b><div class="small muted">Menu Dapodik → Peserta Didik → Unduh. File tidak diunggah ke mana pun, dibaca di browser ini saja.</div><input type="file" id="dpFile" accept=".xlsx,.xls" style="margin-top:6px"></div>
   <div class="mfoot"><span class="muted small" id="dpInfo" style="margin-right:auto"></span><button class="btn" onclick="closeModal()">Batal</button></div>`);
-  $('#dpSiap').onclick=async()=>{$('#dpInfo').textContent='Memuat…';try{const j=await (await fetch(DAPO_SIAP.url)).json();dapoPratinjau(j.data,j.sumber)}catch(e){$('#dpInfo').textContent='Gagal memuat data: '+e.message}};
+  if($('#dpSiap'))$('#dpSiap').onclick=async()=>{$('#dpInfo').textContent='Memuat…';try{const j=await (await fetch(DAPO_SIAP.url)).json();dapoPratinjau(j.data,j.sumber)}catch(e){$('#dpInfo').textContent='Gagal memuat data: '+e.message}};
   $('#dpFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#dpInfo').textContent='Membaca file…';
     try{await dapoLib();const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];const recs=dapoParse(XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''}));
       if(!recs.length){$('#dpInfo').textContent='Kolom NISN / Rombel Saat Ini tidak ditemukan. Pastikan ini file daftar peserta didik dari Dapodik.';return}
@@ -624,6 +623,13 @@ function dapoParse(rows){
       tempatLahir:s(r[c('Tempat Lahir')]),tglLahir:tgl(r[c('Tanggal Lahir')]),agama:AG[s(r[c('Agama')])]||s(r[c('Agama')]),ortu:[iA,iI,iW].map(i=>i>=0&&ok(r[i])?s(r[i]):'').find(Boolean)||'',hp:ok(r[c('HP')])?s(r[c('HP')]):'',alamat:al}})}
 function dapoKelas(rb){const R={7:'VII',8:'VIII',9:'IX'};const m=String(rb).toUpperCase().match(/^(VII|VIII|IX|7|8|9)\s*-?\s*([A-Z])$/);if(!m)return null;const t=R[m[1]]||m[1];
   return get('kelas','k'+({VII:7,VIII:8,IX:9}[t]||t)+m[2])||kelasList().find(k=>k.nama.toUpperCase().replace(/[\s-]+/g,' ').trim()===t+' '+m[2])||null}
+async function dapoUnduhBeda(){const P=window._dpBeda;if(!P)return;await dapoLib();const wb=XLSX.utils.book_new();const add=(n,rows)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),n);
+  const ub=[['Nama (Dapodik)','Kelas','Kolom','Di aplikasi','Di Dapodik']];[...P.pindah,...P.ubah].forEach(x=>x.beda.forEach(b=>ub.push([x.s.nama,kNama(x.s.kelasId)||'',b.f,b.lama||'',b.baru||''])));add('Data berbeda',ub);
+  add('Pindah kelas',[['Nama','NISN','Kelas di aplikasi','Kelas di Dapodik'],...P.pindah.map(x=>[x.s.nama,x.s.nisn||'',kNama(x.dari)||'',kNama(x.s.kelasId)||''])]);
+  add('Siswa baru',[['Nama','NISN','NIS','Kelas Dapodik'],...P.baru.map(x=>[x.nama,x.nisn||'',x.nis||'',kNama(x.kelasId)||''])]);
+  add('Tidak ada di Dapodik',[['Nama','NISN','NIS','Kelas'],...P.hilang.map(x=>[x.nama,x.nisn||'',x.nis||'',kNama(x.kelasId)||''])]);
+  if(P.tanpaKelas.length)add('Rombel tak dikenali',[['Nama','NISN','Rombel'],...P.tanpaKelas.map(x=>[x.nama,x.nisn||'',x.rombel||''])]);
+  XLSX.writeFile(wb,'Perbedaan_Data_Siswa_vs_Dapodik.xlsx')}
 function dapoPratinjau(recs,sumber){
   const S0=all('siswa'),nz=x=>String(x||'').replace(/\D/g,''),key=s=>String(s.nama||'').toUpperCase().replace(/\s+/g,' ').trim()+'|'+(s.tglLahir||'');
   const byN={},byS={},byK={};S0.forEach(s=>{if(nz(s.nisn))byN[nz(s.nisn)]=s;if(nz(s.nis))byS[nz(s.nis)]=s;byK[key(s)]=s});
@@ -634,18 +640,20 @@ function dapoPratinjau(recs,sumber){
     const ex=MT.get(r);
     if(!ex){const o={...v,status:'Aktif',id:'s'+(nz(r.nisn)||nz(r.nis)||uid())};P.baru.push(o);P.out.push(o);return}
     seen.add(ex.id);const o=clone(ex);const beda=[];
-    const U=x=>String(x||'').toUpperCase().replace(/\s+/g,' ').trim();F.forEach(f=>{if(v[f]&&U(v[f])!==U(ex[f])){if(f!=='kelasId')beda.push(LBL[f]);o[f]=v[f]}});ISI.forEach(f=>{if(v[f]&&!ex[f]){o[f]=v[f];beda.push(f)}});
-    if((ex.status||'Aktif')!=='Aktif'){o.status='Aktif';beda.push('status')}
+    const U=x=>String(x||'').toUpperCase().replace(/\s+/g,' ').trim();F.forEach(f=>{if(v[f]&&U(v[f])!==U(ex[f])){if(f!=='kelasId')beda.push({f:LBL[f],lama:ex[f]||'',baru:v[f]});o[f]=v[f]}});ISI.forEach(f=>{if(v[f]&&!ex[f]){o[f]=v[f];beda.push({f:{ortu:'nama ortu',hp:'HP',alamat:'alamat'}[f]||f,lama:'',baru:v[f]})}});
+    if((ex.status||'Aktif')!=='Aktif'){o.status='Aktif';beda.push({f:'status',lama:ex.status,baru:'Aktif'})}
     const pindah=v.kelasId&&v.kelasId!==ex.kelasId;
-    if(pindah)P.pindah.push({s:o,dari:ex.kelasId});else if(beda.length)P.ubah.push({s:o,beda});
+    if(pindah)P.pindah.push({s:o,dari:ex.kelasId,beda});else if(beda.length)P.ubah.push({s:o,beda});
     if(pindah||beda.length)P.out.push(o);else P.sama++});
   P.hilang=S0.filter(s=>!seen.has(s.id)&&(s.status||'Aktif')==='Aktif'&&!P.baru.some(b=>b.id===s.id));
-  const li=(arr,f,n=40)=>arr.length?`<ul class="small" style="margin:4px 0;padding-left:18px">${arr.slice(0,n).map(f).join('')}${arr.length>n?`<li class="muted">… dan ${arr.length-n} lagi</li>`:''}</ul>`:'<div class="small muted">Tidak ada.</div>';
+  const BT=b=>b.map(x=>`${x.f}: ${x.lama?`<s style="color:#a33">${esc(x.lama)}</s> → `:''}<b>${esc(x.baru)}</b>`).join('; ');
+  window._dpBeda=P;const li=(arr,f,n=400)=>arr.length?`<ul class="small" style="margin:4px 0;padding-left:18px">${arr.slice(0,n).map(f).join('')}${arr.length>n?`<li class="muted">… dan ${arr.length-n} lagi</li>`:''}</ul>`:'<div class="small muted">Tidak ada.</div>';
   openModal(`<h2>Pratinjau sinkron Dapodik</h2><p class="small muted">Sumber: ${esc(sumber||'')} · ${recs.length} siswa di Dapodik · ${S0.length} data di aplikasi</p>
   <div style="max-height:56vh;overflow:auto">
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:8px 0"><div class="kpi"><div class="l">sudah sama</div><div class="v">${P.sama}</div></div><div class="kpi"><div class="l">pindah kelas</div><div class="v">${P.pindah.length}</div></div><div class="kpi"><div class="l">data diperbarui</div><div class="v">${P.ubah.length}</div></div><div class="kpi"><div class="l">siswa baru</div><div class="v">${P.baru.length}</div></div><div class="kpi"><div class="l">tidak ada di Dapodik</div><div class="v">${P.hilang.length}</div></div></div>
-  <h3>Pindah kelas</h3>${li(P.pindah,x=>`<li>${esc(x.s.nama)}: ${esc(kNama(x.dari)||'—')} → <b>${esc(kNama(x.s.kelasId))}</b></li>`)}
-  <h3>Data diperbarui</h3>${li(P.ubah,x=>`<li>${esc(x.s.nama)} (${esc(kNama(x.s.kelasId))}): ${esc(x.beda.join(', '))}</li>`)}
+  <div class="bar" style="margin:4px 0"><span class="small muted">Coret merah = data di aplikasi sekarang, tebal = data Dapodik.</span><span class="sp"></span><button class="btn sm" onclick="dapoUnduhBeda()">⬇ Unduh daftar perbedaan (Excel)</button></div>
+  <h3>Pindah kelas</h3>${li(P.pindah,x=>`<li>${esc(x.s.nama)}: ${esc(kNama(x.dari)||'—')} → <b>${esc(kNama(x.s.kelasId))}</b>${x.beda.length?' · '+BT(x.beda):''}</li>`)}
+  <h3>Data diperbarui</h3>${li(P.ubah,x=>`<li>${esc(x.s.nama)} (${esc(kNama(x.s.kelasId))}): ${BT(x.beda)}</li>`)}
   <h3>Siswa baru</h3>${li(P.baru,x=>`<li>${esc(x.nama)} · ${esc(kNama(x.kelasId)||'tanpa kelas')} · NISN ${esc(x.nisn)}</li>`)}
   ${P.tanpaKelas.length?`<h3>Rombel tidak dikenali</h3>${li(P.tanpaKelas,x=>`<li>${esc(x.nama)}: "${esc(x.rombel)}"</li>`)}`:''}
   <h3>Aktif di aplikasi, tidak ada di Dapodik</h3>${li(P.hilang,x=>`<li>${esc(x.nama)} · ${esc(kNama(x.kelasId)||'—')}</li>`)}
