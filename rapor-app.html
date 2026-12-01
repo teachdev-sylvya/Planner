@@ -79,6 +79,7 @@ th.nm{position:sticky;left:0;z-index:3}
 </head>
 <body>
 <header>
+  <button class="btn sm" id="homeBtn" title="Kembali ke Planner Devy">🏠 Planner</button>
   <h1>📘 Olah Nilai Rapor</h1>
   <span class="sem" id="semBadge"></span>
   <span class="sp"></span>
@@ -243,6 +244,7 @@ const VIEWS=[["dasbor","Dasbor"],["unduh","⬇ Unduh Buku Nilai"],["impor","⬆ 
 function renderNav(){$("#nav").innerHTML=VIEWS.map(([k,t])=>`<button data-v="${k}" class="${S.view===k?"on":""}">${t}</button>`).join("")}
 $("#nav").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;S.view=b.dataset.v;render()});
 $("#undoBtn").onclick=doUndo;
+$("#homeBtn").onclick=()=>{const u=new URL("index.html",location.href).href;try{(window.top||window).location.href=u}catch(e){location.href=u}};
 function render(){
   renderNav();
   $("#semBadge").textContent=`Semester ${S.cfg.semester} · ${S.cfg.tahun}`;
