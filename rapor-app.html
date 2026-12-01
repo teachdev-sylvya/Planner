@@ -141,6 +141,23 @@ const docId=(kid,mid,sk)=>(sk||semKey())+"__"+kid+"__"+mid;
 const kelasById=id=>S.kelas.find(k=>k.id===id);
 const kShort=k=>k?(String(k.tingkat||"")+((String(k.nama||"").match(/([A-Z])\s*$/)||[])[1]||"")):"";
 const AGAMA_RE=/agama/i;
+function normAgama(a){a=String(a||"").trim();if(!a)return"";if(/islam|muslim/i.test(a))return"Islam";if(/katol/i.test(a))return"Katolik";if(/kristen|protes/i.test(a))return"Kristen";if(/hindu/i.test(a))return"Hindu";if(/budd|budha|buda/i.test(a))return"Buddha";if(/kong|khong|kong hu/i.test(a))return"Konghucu";return a.charAt(0).toUpperCase()+a.slice(1).toLowerCase()}
+const isMuslim=s=>{const a=normAgama(s.agama);return a===""||a==="Islam"};
+const isAgamaMapel=m=>!!m&&(AGAMA_RE.test(m.nama||"")||/^PAI$/i.test(m.kode||""));
+const agamaMapel=t=>mapelJenjang(t).find(isAgamaMapel);
+/* agama non-Islam: diajar gabungan lintas kelas */
+function agamaNonis(){
+  const by={};S.siswa.forEach(s=>{const k=kelasById(s.kelasId);if(!k||isMuslim(s))return;if(!siswaKelas(k.id).some(x=>x.id===s.id))return;const a=normAgama(s.agama);(by[a]=by[a]||{nama:a,t:{}});(by[a].t[+k.tingkat]=by[a].t[+k.tingkat]||[]).push(s)});
+  Object.values(by).forEach(a=>{Object.values(a.t).forEach(l=>l.sort((x,y)=>String(kelasById(x.kelasId).nama).localeCompare(kelasById(y.kelasId).nama)||String(x.nama).localeCompare(y.nama,"id")));a.guru=guruAgama(a.nama)});
+  return Object.values(by).sort((a,b)=>a.nama.localeCompare(b.nama));
+}
+function guruAgama(nama){
+  const re=new RegExp(nama.slice(0,5),"i");const ms=S.mapel.filter(m=>AGAMA_RE.test(m.nama||"")&&re.test(m.nama||""));
+  const ids=new Set();S.tugas.forEach(t=>{if(ms.some(m=>m.id===t.mapelId))ids.add(t.guruId)});
+  Object.values(S.guru).forEach(g=>{if(ms.some(m=>m.id===g.mapelUtama))ids.add(g.id)});
+  if(S.cfg.guruAgama&&S.cfg.guruAgama[nama])return[S.guru[S.cfg.guruAgama[nama]]].filter(Boolean);
+  return[...ids].map(id=>S.guru[id]).filter(Boolean);
+}
 
 function mapelJenjang(t){
   const pick=S.cfg.mapelJenjang&&S.cfg.mapelJenjang[t];
@@ -281,14 +298,16 @@ const BORDER={top:thin,left:thin,bottom:thin,right:thin};
 const FILL=a=>({type:"pattern",pattern:"solid",fgColor:{argb:a}});
 function safeSheet(n,used){let s=String(n).replace(/[\[\]:*?\/\\]/g," ").slice(0,31).trim()||"Sheet";let x=s,i=2;while(used.has(x.toLowerCase())){x=(s.slice(0,28)+" "+i++);}used.add(x.toLowerCase());return x}
 
-async function addBukuNilai(wb,kid,mid,prefill,used){
-  const k=kelasById(kid),m=S.mapelById[mid];if(!k||!m)return;
-  const t=+k.tingkat,KK=kktp(t),nh=NH(),agama=AGAMA_RE.test(m.nama||"")||/^PAI$/i.test(m.kode||"");
-  const sis=siswaKelas(kid),d=prefill?getDoc(kid,mid):null;
-  const ws=wb.addWorksheet(safeSheet(`${kShort(k)} ${m.kode||m.nama}`,used),{views:[{state:"frozen",xSplit:3,ySplit:9}],properties:{defaultRowHeight:18}});
+async function addBukuNilai(wb,kid,mid,prefill,used,ag){
+  const k=ag?null:kelasById(kid),m=S.mapelById[mid];if((!k&&!ag)||!m)return;
+  const t=ag?+ag.tingkat:+k.tingkat,KK=kktp(t),nh=NH(),agama=isAgamaMapel(m);
+  const sis=ag?ag.sis:siswaKelas(kid).filter(s=>!agama||isMuslim(s));
+  const rowOf=s=>{if(!prefill)return null;const dd=getDoc(s.kelasId,mid);return dd&&dd.rows?dd.rows[s.id]:null};
+  const extra=ag?{h:"Kelas",w:8}:agama?{h:"Agama",w:10}:null;
+  const ws=wb.addWorksheet(safeSheet(ag?`${ag.nama} Kelas ${t}`:`${kShort(k)} ${m.kode||m.nama}`,used),{views:[{state:"frozen",xSplit:3,ySplit:9}],properties:{defaultRowHeight:18}});
   // kolom
   const cols=[{h:"No",w:5},{h:"NISN",w:13},{h:"Nama Siswa",w:34},{h:"L/P",w:5}];
-  if(agama)cols.push({h:"Agama",w:10});
+  if(extra)cols.push(extra);
   const cH=cols.length+1;for(let i=1;i<=nh;i++)cols.push({h:String(i),w:6.5});
   const cRata=cols.length+1;cols.push({h:"Rata-rata Harian",w:10});
   const cASTS=cols.length+1;cols.push({h:"ASTS",w:8});
@@ -305,13 +324,13 @@ async function addBukuNilai(wb,kid,mid,prefill,used){
   merge(2,1,2,last);ws.getCell(2,1).value=(S.sek.sekolah||"UPT SMP Negeri 5 Tangerang").toUpperCase();
   [1,2].forEach(r=>{const c=ws.getCell(r,1);c.font={bold:true,size:r===1?14:12};c.alignment={horizontal:"center"}});
   const info=(r,lab,val,c0)=>{merge(r,c0,r,c0+1);ws.getCell(r,c0).value=lab;ws.getCell(r,c0+2).value=": "+val;ws.getCell(r,c0).font={bold:true}};
-  const g=guruKM(kid,mid);
-  info(4,"Mata Pelajaran",m.nama,1);info(5,"Kelas",k.nama,1);info(6,"Guru",g.map(gNama).join(", ")||"-",1);
+  const g=ag?ag.guru:guruKM(kid,mid);
+  info(4,"Mata Pelajaran",ag?`Pendidikan Agama ${ag.nama} dan Budi Pekerti`:m.nama,1);info(5,"Kelas",ag?`Kelas ${t} (gabungan semua rombel)`:k.nama,1);info(6,"Guru",g.map(gNama).join(", ")||"-",1);
   const cR=cRata;
   ws.getCell(4,cR).value="KKTP";ws.getCell(4,cR).font={bold:true};
   const kc=ws.getCell(4,cR+1);kc.value=KK;kc.font={bold:true,color:{argb:"FF9C0006"}};kc.alignment={horizontal:"center"};kc.border=BORDER;
   ws.getCell(5,cR).value="Semester";ws.getCell(5,cR).font={bold:true};ws.getCell(5,cR+1).value=`${S.cfg.semester} ${S.cfg.tahun}`;
-  ws.getCell(6,cR).value="Wali Kelas";ws.getCell(6,cR).font={bold:true};ws.getCell(6,cR+1).value=gNama(S.guru[k.waliId])||"-";
+  ws.getCell(6,cR).value=ag?"Jumlah Siswa":"Wali Kelas";ws.getCell(6,cR).font={bold:true};ws.getCell(6,cR+1).value=ag?sis.length+" siswa":(gNama(S.guru[k.waliId])||"-");
   const KREF=`$${L(cR+1)}$4`;
   // header tabel
   const hr=8,hr2=9,r0=10;
@@ -321,13 +340,13 @@ async function addBukuNilai(wb,kid,mid,prefill,used){
   for(let r=hr;r<=hr2;r++)for(let c=1;c<=last;c++){const x=ws.getCell(r,c);x.font={bold:true};x.alignment={horizontal:"center",vertical:"middle",wrapText:true};x.fill=FILL("FFDCE6F1");x.border=BORDER}
   ws.getRow(hr).height=22;ws.getRow(hr2).height=22;
   // kunci untuk impor (kolom tersembunyi)
-  ws.getCell(1,cID).value=["RPKEY",kid,mid,semKey(),r0,cH,nh,cASTS,cASAS,cID,2,3].join("|");
+  ws.getCell(1,cID).value=["RPKEY",ag?`*AG:${ag.nama}:${t}`:kid,mid,semKey(),r0,cH,nh,cASTS,cASAS,cID,2,3].join("|");
   // baris siswa
   const hR=r=>`${L(cH)}${r}:${L(cH+nh-1)}${r}`;
   sis.forEach((s,i)=>{
-    const r=r0+i,row=d&&d.rows&&d.rows[s.id];
+    const r=r0+i,row=rowOf(s);
     ws.getCell(r,1).value=i+1;ws.getCell(r,2).value=s.nisn||"";ws.getCell(r,3).value=s.nama||"";ws.getCell(r,4).value=s.jk||"";
-    if(agama)ws.getCell(r,5).value=s.agama||"";
+    if(extra)ws.getCell(r,5).value=ag?kShort(kelasById(s.kelasId)):(s.agama||"");
     for(let j=0;j<nh;j++){const v=row&&row.h?row.h[j]:null;ws.getCell(r,cH+j).value=typeof v==="number"?v:null}
     ws.getCell(r,cASTS).value=row&&typeof row.asts==="number"?row.asts:null;
     ws.getCell(r,cASAS).value=row&&typeof row.asas==="number"?row.asas:null;
@@ -402,6 +421,14 @@ function vUnduh(){
    <div class="row"><b style="width:120px">Satu kelas</b><select id="uKelas">${kelasOpts(k&&k.id)}</select><button class="btn p" id="uKelasBtn">⬇ Semua mapel di kelas ini</button></div>
    <div class="row"><b style="width:120px">Satu mapel</b><select id="uTk">${[7,8,9].map(x=>`<option ${x===t?"selected":""} value="${x}">Kelas ${x}</option>`).join("")}</select><select id="uMp">${mapelOpts(t)}</select><button class="btn p" id="uMpBtn">⬇ Semua kelas di jenjang ini</button></div>
   </div>
+  ${(()=>{const ags=agamaNonis();if(!ags.length)return"";const gs=Object.values(S.guru).sort((a,b)=>String(a.nama).localeCompare(b.nama));
+    return `<div class="card"><h2>Agama non-Islam <span class="muted">(gabungan lintas kelas)</span></h2>
+    <p class="muted" style="margin-top:0">Satu file per agama, satu sheet per jenjang, berisi siswa dari semua rombel dengan kolom Kelas. Nilainya masuk ke kolom Agama di leger masing-masing kelas. Siswa non-Islam tidak dimasukkan ke buku nilai PAI.</p>
+    <div class="tw" style="max-height:none"><table><thead><tr><th class="l">Agama</th><th>Kelas 7</th><th>Kelas 8</th><th>Kelas 9</th><th class="l">Guru</th><th></th></tr></thead><tbody>
+    ${ags.map(a=>`<tr><td class="l"><b>${esc(a.nama)}</b></td>${[7,8,9].map(t=>`<td>${(a.t[t]||[]).length||"-"}</td>`).join("")}
+      <td class="l"><select data-ga="${esc(a.nama)}"><option value="">${a.guru.length&&!(S.cfg.guruAgama||{})[a.nama]?esc(a.guru.map(gNama).join(", "))+" (otomatis)":"— pilih guru —"}</option>${gs.map(g=>`<option value="${esc(g.id)}" ${(S.cfg.guruAgama||{})[a.nama]===g.id?"selected":""}>${esc(g.nama)}</option>`).join("")}</select></td>
+      <td><button class="btn sm p" data-ag="${esc(a.nama)}">⬇ Unduh</button></td></tr>`).join("")}
+    </tbody></table></div></div>`})()}
   <div class="card"><h2>Per guru <span class="muted">(${gs.length} guru, sesuai Pembagian Tugas)</span></h2>
    <div class="row"><button class="btn g" id="uAll">⬇ Unduh file semua guru (satu per satu)</button><span class="muted">Browser mungkin meminta izin mengunduh banyak file sekaligus; pilih Izinkan.</span></div>
    <div class="tw" style="max-height:none"><table><thead><tr><th>Kode</th><th class="l">Nama Guru</th><th class="l">Mapel & Kelas</th><th>Sheet</th><th></th></tr></thead><tbody>
@@ -416,13 +443,22 @@ async function unduhGuru(gid){
   const mp=[...new Set(ps.map(p=>S.mapelById[p[1]].kode||S.mapelById[p[1]].nama))].join("-");
   await saveWb(wb,`Buku Nilai ${mp} - ${g.nama} - ${semFile()}.xlsx`);
 }
+async function unduhAgama(nama){
+  const a=agamaNonis().find(x=>x.nama===nama);if(!a)return;
+  const wb=await newWb(),used=new Set(),pre=$("#prefill")?$("#prefill").checked:true;let n=0;
+  for(const t of [7,8,9]){const sis=a.t[t];const m=agamaMapel(t);if(!sis||!sis.length||!m)continue;await addBukuNilai(wb,null,m.id,pre,used,{nama,tingkat:t,sis,guru:a.guru});n++}
+  if(!n){toast("Mapel agama belum ada di daftar mapel rapor");return}
+  await saveWb(wb,`Buku Nilai Agama ${nama}${a.guru[0]?" - "+a.guru[0].nama:""} - ${semFile()}.xlsx`);
+}
 AFTER.unduh=()=>{
   const busy=async(btn,fn)=>{const t=btn.textContent;btn.disabled=true;btn.textContent="Menyiapkan…";try{await fn()}catch(e){toast(e.message||String(e),5000)}btn.disabled=false;btn.textContent=t};
   $("#main").querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>busy(b,()=>unduhGuru(b.dataset.g)));
+  $("#main").querySelectorAll("[data-ag]").forEach(b=>b.onclick=()=>busy(b,()=>unduhAgama(b.dataset.ag)));
+  $("#main").querySelectorAll("select[data-ga]").forEach(sl=>sl.onchange=async()=>{S.cfg.guruAgama=S.cfg.guruAgama||{};if(sl.value)S.cfg.guruAgama[sl.dataset.ga]=sl.value;else delete S.cfg.guruAgama[sl.dataset.ga];await saveCfg();render()});
   $("#uTk").onchange=()=>{$("#uMp").innerHTML=mapelOpts(+$("#uTk").value)};
   $("#uKelasBtn").onclick=e=>busy(e.target,async()=>{const kid=$("#uKelas").value,k=kelasById(kid);const wb=await newWb(),used=new Set();for(const m of mapelJenjang(+k.tingkat))await addBukuNilai(wb,kid,m.id,$("#prefill").checked,used);await saveWb(wb,`Buku Nilai Kelas ${k.nama} - ${semFile()}.xlsx`)});
   $("#uMpBtn").onclick=e=>busy(e.target,async()=>{const t=+$("#uTk").value,mid=$("#uMp").value,m=S.mapelById[mid];const wb=await newWb(),used=new Set();for(const k of S.kelas.filter(k=>+k.tingkat===t))await addBukuNilai(wb,k.id,mid,$("#prefill").checked,used);await saveWb(wb,`Buku Nilai ${m.nama} Kelas ${t} - ${semFile()}.xlsx`)});
-  $("#uAll").onclick=e=>busy(e.target,async()=>{const gs=guruDenganTugas();for(let i=0;i<gs.length;i++){e.target.textContent=`Menyiapkan ${i+1}/${gs.length}…`;await unduhGuru(gs[i].id);await new Promise(r=>setTimeout(r,700))}toast(`${gs.length} file diunduh`)});
+  $("#uAll").onclick=e=>busy(e.target,async()=>{const gs=guruDenganTugas();for(let i=0;i<gs.length;i++){e.target.textContent=`Menyiapkan ${i+1}/${gs.length}…`;await unduhGuru(gs[i].id);await new Promise(r=>setTimeout(r,700))}const ags=agamaNonis();for(const a of ags){await unduhAgama(a.nama);await new Promise(r=>setTimeout(r,700))}toast(`${gs.length+ags.length} file diunduh`)});
 };
 
 /* ================= IMPOR ================= */
@@ -438,10 +474,14 @@ async function parseFile(file){
     const res={file:file.name,sheet:ws.name,ok:false,pilih:false,msg:"",rows:{},cek:{n:0,cocok:0,tak:[],kosong:0,kurang:0,over:[],invalid:[]}};
     if(!key){res.msg="Bukan buku nilai dari aplikasi ini (kode sheet tidak ditemukan).";out.push(res);return}
     const p=key.split("|");const [,kid,mid,sem,r0,cH,nh,cA,cS,cID,cNisn,cNama]=p;
-    const k=kelasById(kid),m=S.mapelById[mid];
-    Object.assign(res,{kid,mid,sem,kelas:k,mapel:m});
-    if(!k||!m){res.msg="Kelas atau mapel di file tidak ditemukan di data sekolah.";out.push(res);return}
-    const KK=kktp(+k.tingkat),sis=siswaKelas(kid);
+    const agm=/^\*AG:([^:]+):(\d+)$/.exec(kid);
+    const k=agm?null:kelasById(kid),m=S.mapelById[mid];
+    let sis=[],tk=0;
+    if(agm){tk=+agm[2];const a=agamaNonis().find(x=>x.nama===agm[1]);sis=a&&a.t[tk]||[]}
+    else if(k){tk=+k.tingkat;sis=siswaKelas(kid)}
+    Object.assign(res,{kid,mid,sem,kelas:k,mapel:m,kel:{},agama:agm?agm[1]:"",kelasNama:agm?`Kelas ${tk} (gabungan)`:k?k.nama:"-",mapelNama:agm?`Agama ${agm[1]}`:m?m.nama:"-",total:sis.length});
+    if((!k&&!agm)||!m){res.msg="Kelas atau mapel di file tidak ditemukan di data sekolah.";out.push(res);return}
+    const KK=kktp(tk);
     const byId={},byNisn={},byNama={};sis.forEach(s=>{byId[s.id]=s;if(s.nisn)byNisn[String(s.nisn).trim()]=s;byNama[normNama(s.nama)]=s});
     let r=+r0,empty=0;
     while(empty<3&&r<+r0+400){
@@ -461,7 +501,7 @@ async function parseFile(file){
       const clean=v=>v==null||isNaN(v)?null:v;
       const rec={h:h.map(clean),asts:clean(asts),asas:clean(asas)};
       const hc=hitung(rec);if(hc.rapor!=null&&hc.rapor<KK)res.cek.kurang++;
-      res.rows[s.id]=rec;r++;
+      res.rows[s.id]=rec;res.kel[s.id]=s.kelasId;r++;
     }
     res.ok=res.cek.cocok>0;
     if(sem!==semKey()){res.msg=`Buku nilai ini untuk semester ${sem.replace(/_/g,"/").replace("-"," ")}, bukan semester aktif (${S.cfg.semester} ${S.cfg.tahun}). Ganti semester di Pengaturan kalau memang mau mengimpornya.`;res.ok=false}
@@ -478,9 +518,9 @@ function vImpor(){
     prev=`<div class="card"><h2>Periksa sebelum disimpan</h2>
     <label class="row"><input type="checkbox" id="keepOld" checked> Sel kosong di file tidak menghapus nilai yang sudah ada di aplikasi</label>
     <div class="tw" style="max-height:none"><table><thead><tr><th></th><th class="l">File / Sheet</th><th>Kelas</th><th class="l">Mapel</th><th>Siswa cocok</th><th>Sel kosong</th><th>Rapor &lt; KKTP</th><th>&gt;100 / bukan angka</th><th class="l">Catatan</th></tr></thead><tbody>
-    ${I.map((x,i)=>{const c=x.cek;const old=x.ok&&getDoc(x.kid,x.mid);const bad=[...c.over,...c.invalid];
-      return `<tr><td>${x.ok?`<input type="checkbox" data-i="${i}" ${x.pilih?"checked":""}>`:"✕"}</td><td class="l">${esc(x.file)}<br><span class="muted">${esc(x.sheet)}</span></td><td>${esc(x.kelas?x.kelas.nama:"-")}</td><td class="l">${esc(x.mapel?x.mapel.nama:"-")}</td>
-      <td class="${c.tak.length?"c-red":""}">${c.cocok}/${x.kelas?siswaKelas(x.kid).length:"-"}</td><td class="${c.kosong?"c-red":""}">${c.kosong}</td><td class="${c.kurang?"c-red":""}">${c.kurang}</td><td class="${bad.length?"c-over":""}">${bad.length}</td>
+    ${I.map((x,i)=>{const c=x.cek;const old=x.ok&&!x.agama&&getDoc(x.kid,x.mid);const bad=[...c.over,...c.invalid];
+      return `<tr><td>${x.ok?`<input type="checkbox" data-i="${i}" ${x.pilih?"checked":""}>`:"✕"}</td><td class="l">${esc(x.file)}<br><span class="muted">${esc(x.sheet)}</span></td><td>${esc(x.kelasNama||"-")}</td><td class="l">${esc(x.mapelNama||"-")}</td>
+      <td class="${c.tak.length?"c-red":""}">${c.cocok}/${x.total!=null?x.total:"-"}</td><td class="${c.kosong?"c-red":""}">${c.kosong}</td><td class="${c.kurang?"c-red":""}">${c.kurang}</td><td class="${bad.length?"c-over":""}">${bad.length}</td>
       <td class="l" style="white-space:normal;max-width:380px;font-size:12px">${x.msg?`<b>${esc(x.msg)}</b><br>`:""}${old?"Menimpa nilai yang sudah ada. ":""}${c.tak.length?`Tidak dikenali: ${esc(c.tak.join(", "))}. `:""}${bad.length?`<span style="color:#c00000">Periksa: ${esc(bad.slice(0,6).join("; "))}${bad.length>6?"; …":""}</span>`:""}</td></tr>`}).join("")}
     </tbody></table></div>
     <div class="row" style="margin-top:10px"><button class="btn p" id="impGo">💾 Simpan sheet yang dicentang</button><button class="btn" id="impBatal">Batal</button>
@@ -506,19 +546,20 @@ AFTER.impor=()=>{
   $("#impGo").onclick=async()=>{
     const sel=S.imp.filter(x=>x.ok&&x.pilih);if(!sel.length){toast("Belum ada sheet yang dicentang");return}
     const keep=$("#keepOld").checked;
-    const ids=[...new Set(sel.map(x=>docId(x.kid,x.mid)))];
+    const ids=[...new Set(sel.flatMap(x=>Object.values(x.kel).map(kid=>docId(kid,x.mid))))];
     pushUndo(`impor ${sel.length} sheet`,ids);
     setSt("Menyimpan…");
+    const touched=new Set();
     for(const x of sel){
-      const doc=ensureDoc(x.kid,x.mid);
       Object.entries(x.rows).forEach(([sid,rec])=>{
+        const doc=ensureDoc(x.kel[sid],x.mid);touched.add(doc.id);
+        if(x.agama)doc.sumberAgama=Object.assign(doc.sumberAgama||{},{[x.agama]:`${x.file} · ${x.sheet}`});else{doc.sumber=`${x.file} · ${x.sheet}`;doc.imporAt=Date.now()}
         const old=doc.rows[sid]||blankRow();
         if(keep){const h=old.h.slice();rec.h.forEach((v,j)=>{if(v!=null)h[j]=v});doc.rows[sid]={h,asts:rec.asts!=null?rec.asts:old.asts,asas:rec.asas!=null?rec.asas:old.asas}}
         else doc.rows[sid]=rec;
       });
-      doc.sumber=`${x.file} · ${x.sheet}`;doc.imporAt=Date.now();
-      await saveDoc(doc.id,true);
     }
+    for(const id of touched)await saveDoc(id,true);
     S.imp=null;toast(`${sel.length} sheet tersimpan`);S.view="dasbor";render();
   };
 };
@@ -533,7 +574,7 @@ function vIsi(){
   const KK=kktp(+k.tingkat),sis=siswaKelas(k.id),d=getDoc(k.id,m.id),nh=NH(),st=stats(k.id,m.id);
   const rows=sis.map((s,i)=>{const r=(d&&d.rows&&d.rows[s.id])||blankRow();const h=hitung(r);
     const inp=(v,f)=>`<td class="${cls(v,KK)}"><input data-s="${esc(s.id)}" data-f="${f}" value="${esc(fmt(v))}" inputmode="decimal"></td>`;
-    return `<tr><td>${i+1}</td><td class="nm">${esc(s.nama)}${AGAMA_RE.test(m.nama)&&s.agama&&!/islam/i.test(s.agama)?` <span class="pill c-amb">${esc(s.agama)}</span>`:""}</td>
+    return `<tr><td>${i+1}</td><td class="nm">${esc(s.nama)}${isAgamaMapel(m)&&!isMuslim(s)?` <span class="pill c-amb" title="Nilai dari buku nilai Agama ${esc(normAgama(s.agama))}">${esc(normAgama(s.agama))}</span>`:""}</td>
     ${Array.from({length:nh},(_,j)=>inp(r.h?r.h[j]:null,"h"+j)).join("")}
     <td class="calc ${cls(h.rata,KK)}">${fmt(h.rata,2)}</td>${inp(r.asts,"asts")}${inp(r.asas,"asas")}
     <td class="calc ${cls(h.rapor,KK)}">${fmt(h.rapor)}</td><td class="${h.rapor==null?"c-red":h.rapor>100?"c-over":h.rapor<KK?"c-red":"c-grn"}" style="font-size:12px">${h.rapor==null?"Belum lengkap":h.rapor>100?"Periksa":h.rapor<KK?"Belum tuntas":"Tuntas"}</td></tr>`}).join("");
@@ -599,7 +640,7 @@ function legerData(kid){
 }
 function legerTable(L,print){
   const{ms,KK,rows}=L;
-  return `<table><thead><tr><th>No</th><th>NISN</th><th class="l ${print?"":"nm"}">Nama Siswa</th><th>L/P</th>${ms.map(m=>`<th title="${esc(m.nama)}">${esc(m.kode||m.nama)}</th>`).join("")}<th>Jumlah</th><th>Rata-rata</th><th>Peringkat</th><th>Belum<br>tuntas</th></tr></thead><tbody>
+  return `<table><thead><tr><th>No</th><th>NISN</th><th class="l ${print?"":"nm"}">Nama Siswa</th><th>L/P</th>${ms.map(m=>`<th title="${esc(m.nama)}">${esc(isAgamaMapel(m)?"Agama":(m.kode||m.nama))}</th>`).join("")}<th>Jumlah</th><th>Rata-rata</th><th>Peringkat</th><th>Belum<br>tuntas</th></tr></thead><tbody>
   ${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.s.nisn||"")}</td><td class="l ${print?"":"nm"}">${esc(r.s.nama)}</td><td>${esc(r.s.jk||"")}</td>${r.v.map(v=>`<td class="${cls(v,KK)}">${fmt(v)}</td>`).join("")}<td><b>${fmt(r.jml)}</b></td><td>${fmt(r.rata,2)}</td><td>${r.rank||"-"}</td><td class="${r.bt?"c-red":""}">${r.bt}</td></tr>`).join("")}
   <tr><td colspan="4" class="l"><b>Rata-rata kelas</b></td>${ms.map((m,j)=>{const a=rows.map(r=>r.v[j]).filter(v=>v!=null);return`<td><b>${a.length?fmt(a.reduce((x,y)=>x+y,0)/a.length,2):""}</b></td>`}).join("")}<td colspan="4"></td></tr>
   </tbody></table>`;
@@ -626,7 +667,7 @@ function printLeger(kids){
 async function xlsLeger(kids,name){
   const wb=await newWb(),used=new Set();
   kids.forEach(kid=>{const L=legerData(kid),k=L.k;const ws=wb.addWorksheet(safeSheet("Leger "+kShort(k),used),{views:[{state:"frozen",xSplit:3,ySplit:5}]});
-    const hdr=["No","NISN","Nama Siswa","L/P",...L.ms.map(m=>m.kode||m.nama),"Jumlah","Rata-rata","Peringkat","Belum tuntas"];
+    const hdr=["No","NISN","Nama Siswa","L/P",...L.ms.map(m=>isAgamaMapel(m)?"Agama":(m.kode||m.nama)),"Jumlah","Rata-rata","Peringkat","Belum tuntas"];
     ws.mergeCells(1,1,1,hdr.length);ws.getCell(1,1).value=`LEGER NILAI RAPOR KELAS ${k.nama} — SEMESTER ${String(S.cfg.semester).toUpperCase()} ${S.cfg.tahun}`;ws.getCell(1,1).font={bold:true,size:13};ws.getCell(1,1).alignment={horizontal:"center"};
     ws.mergeCells(2,1,2,hdr.length);ws.getCell(2,1).value=(S.sek.sekolah||"UPT SMP Negeri 5 Tangerang").toUpperCase();ws.getCell(2,1).alignment={horizontal:"center"};ws.getCell(2,1).font={bold:true};
     ws.getCell(3,1).value=`Wali kelas: ${gNama(S.guru[k.waliId])||"-"}   ·   KKTP: ${L.KK}`;
@@ -719,10 +760,12 @@ async function demo(){
   const NAMA1=["ADI","BUDI","CITRA","DEWI","EKA","FAJAR","GITA","HADI","INDAH","JOKO","KARTIKA","LUTFI","MAYA","NANDA","OKTA","PUTRI","RAHMA","SITI","TAUFIK","UMAR","VINA","WAHYU","YUSUF","ZAHRA","AISYAH","BAGAS","DIMAS","FITRI","HANA","IRFAN","NAJWA","RIZKI"];
   const NAMA2=["PRATAMA","LESTARI","SAPUTRA","WULANDARI","HIDAYAT","RAMADHAN","KURNIAWAN","NURHALIZA","SETIAWAN","AULIA"];
   const mp=[["m_PAI","PAI","Pendidikan Agama Islam & Budi Pekerti",1,3,3,3],["m_PP","PP","Pendidikan Pancasila",2,3,3,3],["m_BIN","BIN","Bahasa Indonesia",3,6,6,6],["m_MTK","MTK","Matematika",4,5,5,5],["m_IPA","IPA","Ilmu Pengetahuan Alam",5,5,5,5],["m_IPS","IPS","Ilmu Pengetahuan Sosial",6,4,4,4],["m_BIG","BIG","Bahasa Inggris",7,4,4,4],["m_PJOK","PJOK","PJOK",8,3,3,3],["m_INF","TIK","Informatika",9,3,3,3],["m_SB","SB","Seni Budaya",10,3,3,3],["m_KKA","KKA","Koding & Kecerdasan Artifisial",11,2,0,0],["m_BK","BK","Bimbingan Konseling (klasikal)",12,0,0,0]];
+  const lintas=[["m_KAT","KAT","Pend. Agama Katolik (gabungan)"],["m_KRI","KRI","Pend. Agama Kristen (gabungan)"],["m_HIN","HIN","Pend. Agama Hindu (gabungan)"]];
   const put=(p,d)=>{X.mem[p]=d};
   X.mem={};
   mp.forEach(([id,kode,nama,urut,a,b,c])=>put("wk_mapel/"+id,{id,kode,nama,urut,jp7:a,jp8:b,jp9:c,kelompok:kode==="BK"?"Layanan":kode==="KKA"?"Pilihan":"Wajib"}));
   let g=1;const gid=()=>"g"+String(g++).padStart(2,"0");
+  lintas.forEach(([id,kode,nama],i)=>{put("wk_mapel/"+id,{id,kode,nama,urut:13+i,jp7:0,jp8:0,jp9:0,kelompok:"Wajib",lintas:"1"});put("wk_guru/ga"+i,{id:"ga"+i,kode:"GA"+i,nama:"GURU AGAMA "+kode+", S.Ag",nip:"-",mapelUtama:id})});
   const guru={};
   const L="ABCDEFGHIJ".split("");
   const guruMap={};
@@ -730,7 +773,7 @@ async function demo(){
   let sn=1;
   [7,8,9].forEach(t=>L.forEach((h,hi)=>{const kid="k"+t+h;put("wk_kelas/"+kid,{id:kid,nama:["VII","VIII","IX"][t-7]+" "+h,tingkat:t,waliId:guruMap["m_MTK"+t+(hi<5?0:1)]});
     mp.forEach(m=>{if(!m[4+t-7]||m[1]==="BK")return;const gidd=guruMap[m[0]+t+(hi<5?0:1)];put(`wk_tugas/t_${t}${h}_${m[1]}`,{id:`t_${t}${h}_${m[1]}`,kelasId:kid,mapelId:m[0],guruId:gidd,jp:m[4+t-7]})});
-    for(let i=0;i<32;i++){const id="s"+String(sn).padStart(5,"0");put("wk_siswa/"+id,{id,nama:NAMA1[(i+hi)%32]+" "+NAMA2[(sn*7)%10]+(i>=30?" "+t+h:""),nisn:"01"+String(10000000+sn*37),jk:i%2?"P":"L",agama:sn%17===0?"Kristen":"Islam",kelasId:kid,status:"Aktif"});sn++}}));
+    for(let i=0;i<32;i++){const id="s"+String(sn).padStart(5,"0");put("wk_siswa/"+id,{id,nama:NAMA1[(i+hi)%32]+" "+NAMA2[(sn*7)%10]+(i>=30?" "+t+h:""),nisn:"01"+String(10000000+sn*37),jk:i%2?"P":"L",agama:sn%17===0?"Kristen":sn%23===0?"Katolik":sn%41===0?"Hindu":"Islam",kelasId:kid,status:"Aktif"});sn++}}));
   put("wk_pengaturan/sekolah",{sekolah:"UPT SMP Negeri 5 Tangerang",tahun:"2026/2027",semester:"Ganjil",kktp7:78,kktp8:80,kktp9:82,kepsek:"H. MOHAMAD ISDARMANTO, M.Pd.",nipKepsek:"19790217 200501 1 010"});
   X.flush();await loadAll();render();toast("Data contoh dimuat (hanya di browser ini)");
 }
