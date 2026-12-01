@@ -229,14 +229,14 @@ async function loadAll(){
 }
 
 /* ================= navigasi ================= */
-const VIEWS=[["dasbor","Dasbor"],["unduh","⬇ Unduh Buku Nilai"],["impor","⬆ Impor Nilai"],["isi","✎ Isi & Periksa"],["leger","▦ Leger"],["peringatan","⚠ Peringatan"],["atur","⚙ Pengaturan"]];
+const VIEWS=[["dasbor","Dasbor"],["unduh","⬇ Unduh Buku Nilai"],["impor","⬆ Impor Nilai"],["isi","✎ Isi & Periksa"],["leger","▦ Leger"],["rekap","👥 Rekap Guru & Wali"],["peringatan","⚠ Peringatan"],["atur","⚙ Pengaturan"]];
 function renderNav(){$("#nav").innerHTML=VIEWS.map(([k,t])=>`<button data-v="${k}" class="${S.view===k?"on":""}">${t}</button>`).join("")}
 $("#nav").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;S.view=b.dataset.v;render()});
 $("#undoBtn").onclick=doUndo;
 function render(){
   renderNav();
   $("#semBadge").textContent=`Semester ${S.cfg.semester} · ${S.cfg.tahun}`;
-  const f={dasbor:vDasbor,unduh:vUnduh,impor:vImpor,isi:vIsi,leger:vLeger,peringatan:vPeringatan,atur:vAtur}[S.view]||vDasbor;
+  const f={dasbor:vDasbor,unduh:vUnduh,impor:vImpor,isi:vIsi,leger:vLeger,peringatan:vPeringatan,rekap:vRekap,atur:vAtur}[S.view]||vDasbor;
   $("#main").innerHTML=f();
   const a=AFTER[S.view];if(a)a();
 }
@@ -421,6 +421,7 @@ function vUnduh(){
   </div>
   <div class="card"><h2>Per kelas atau per mapel</h2>
    <div class="row"><b style="width:120px">Satu kelas</b><select id="uKelas">${kelasOpts(k&&k.id)}</select><button class="btn p" id="uKelasBtn">⬇ Semua mapel di kelas ini</button></div>
+   <div class="row"><b style="width:120px">Satu jenjang</b><select id="uJj">${[7,8,9].map(x=>`<option ${x===t?"selected":""} value="${x}">Kelas ${x}</option>`).join("")}</select><button class="btn p" id="uJjBtn">⬇ Semua mapel, semua kelas di jenjang ini</button><span class="muted">termasuk agama non-Islam</span></div>
    <div class="row"><b style="width:120px">Satu mapel</b><select id="uTk">${[7,8,9].map(x=>`<option ${x===t?"selected":""} value="${x}">Kelas ${x}</option>`).join("")}</select><select id="uMp">${mapelOpts(t)}</select><button class="btn p" id="uMpBtn">⬇ Semua kelas di jenjang ini</button></div>
   </div>
   ${(()=>{const ags=agamaNonis();if(!ags.length)return"";const gs=Object.values(S.guru).sort((a,b)=>String(a.nama).localeCompare(b.nama));
@@ -461,6 +462,10 @@ AFTER.unduh=()=>{
   $("#main").querySelectorAll("select[data-ga]").forEach(sl=>sl.onchange=async()=>{S.cfg.guruAgama=S.cfg.guruAgama||{};if(sl.value)S.cfg.guruAgama[sl.dataset.ga]=sl.value;else delete S.cfg.guruAgama[sl.dataset.ga];await saveCfg();render()});
   $("#uTk").onchange=()=>{$("#uMp").innerHTML=mapelOpts(+$("#uTk").value)};
   $("#uKelasBtn").onclick=e=>busy(e.target,async()=>{const kid=$("#uKelas").value,k=kelasById(kid);const wb=await newWb(),used=new Set();for(const m of mapelJenjang(+k.tingkat))await addBukuNilai(wb,kid,m.id,$("#prefill").checked,used);await saveWb(wb,`Buku Nilai Kelas ${k.nama} - ${semFile()}.xlsx`)});
+  $("#uJjBtn").onclick=e=>busy(e.target,async()=>{const t=+$("#uJj").value,pre=$("#prefill").checked;const wb=await newWb(),used=new Set();
+    for(const m of mapelJenjang(t))for(const k of S.kelas.filter(k=>+k.tingkat===t))await addBukuNilai(wb,k.id,m.id,pre,used);
+    const am=agamaMapel(t);if(am)for(const a of agamaNonis()){if(a.t[t]&&a.t[t].length)await addBukuNilai(wb,null,am.id,pre,used,{nama:a.nama,tingkat:t,sis:a.t[t],guru:a.guru})}
+    await saveWb(wb,`Buku Nilai Kelas ${t} Semua Mapel - ${semFile()}.xlsx`)});
   $("#uMpBtn").onclick=e=>busy(e.target,async()=>{const t=+$("#uTk").value,mid=$("#uMp").value,m=S.mapelById[mid];const wb=await newWb(),used=new Set();for(const k of S.kelas.filter(k=>+k.tingkat===t))await addBukuNilai(wb,k.id,mid,$("#prefill").checked,used);await saveWb(wb,`Buku Nilai ${m.nama} Kelas ${t} - ${semFile()}.xlsx`)});
   $("#uAll").onclick=e=>busy(e.target,async()=>{const gs=guruDenganTugas();for(let i=0;i<gs.length;i++){e.target.textContent=`Menyiapkan ${i+1}/${gs.length}…`;await unduhGuru(gs[i].id);await new Promise(r=>setTimeout(r,700))}const ags=agamaNonis();for(const a of ags){await unduhAgama(a.nama);await new Promise(r=>setTimeout(r,700))}toast(`${gs.length+ags.length} file diunduh`)});
 };
@@ -694,6 +699,68 @@ AFTER.leger=()=>{
   const busy=async(b,f)=>{b.disabled=true;try{await f()}catch(e){toast(e.message||String(e),5000)}b.disabled=false};
   $("#lXls").onclick=e=>busy(e.target,()=>xlsLeger([S.sel.kelas],`Leger ${kelasById(S.sel.kelas).nama} - ${semFile()}.xlsx`));
   $("#lXlsAll").onclick=e=>busy(e.target,()=>xlsLeger(S.kelas.map(k=>k.id),`Leger Semua Kelas - ${semFile()}.xlsx`));
+};
+
+/* ================= REKAP GURU & WALI KELAS ================= */
+const kSort=(a,b)=>(+a.tingkat-+b.tingkat)||String(a.nama).localeCompare(b.nama);
+function rekapGuru(){
+  const by={};
+  S.tugas.forEach(t=>{const g=S.guru[t.guruId],k=kelasById(t.kelasId),m=S.mapelById[t.mapelId];if(!g||!k||!m)return;if(!mapelJenjang(+k.tingkat).some(x=>x.id===m.id))return;
+    const o=by[g.id]=by[g.id]||{g,map:{},jp:0,ks:new Set()};const e=o.map[m.id]=o.map[m.id]||{m,k:[]};if(!e.k.some(x=>x.id===k.id)){e.k.push(k);o.jp+=+t.jp||0;o.ks.add(k.id)}});
+  const rows=Object.values(by).map(o=>({g:o.g,mapel:Object.values(o.map).map(e=>({m:e.m,k:e.k.sort(kSort)})),jp:o.jp,nk:o.ks.size,ns:[...o.ks].reduce((a,id)=>a+siswaKelas(id).length,0),wali:S.kelas.filter(k=>k.waliId===o.g.id).map(kShort)}));
+  agamaNonis().forEach(a=>a.guru.forEach(g=>{const n=[7,8,9].reduce((x,t)=>x+((a.t[t]||[]).length),0);rows.push({g,agama:a.nama,mapel:[{m:{nama:`Pendidikan Agama ${a.nama} (gabungan)`,kode:a.nama},k:[]}],jp:0,nk:0,ns:n,wali:S.kelas.filter(k=>k.waliId===g.id).map(kShort)})}));
+  return rows.sort((a,b)=>String(a.g.kode||"zz").localeCompare(String(b.g.kode||"zz"),undefined,{numeric:true})||String(a.g.nama).localeCompare(b.g.nama));
+}
+function rekapWali(){return S.kelas.slice().sort(kSort).map(k=>{const sis=siswaKelas(k.id);return{k,w:S.guru[k.waliId],l:sis.filter(s=>/^l/i.test(s.jk||"")).length,p:sis.filter(s=>/^p/i.test(s.jk||"")).length,n:sis.length}})}
+const kelasTxt=e=>e.k.length?e.k.map(kShort).join(", "):"semua rombel (lintas kelas)";
+function tblGuru(rows){return `<table><thead><tr><th>No</th><th>Kode</th><th class="l">Nama Guru</th><th>NIP</th><th class="l">Mata Pelajaran</th><th class="l">Kelas yang Diajar</th><th>Jml Kelas</th><th>Jml Siswa</th><th>JP</th><th>Wali Kelas</th></tr></thead><tbody>
+  ${rows.map((r,i)=>r.mapel.map((e,j)=>`<tr>${j?"":`<td rowspan="${r.mapel.length}">${i+1}</td><td rowspan="${r.mapel.length}">${esc(r.g.kode||"")}</td><td class="l" rowspan="${r.mapel.length}">${esc(r.g.nama)}</td><td rowspan="${r.mapel.length}">${esc(r.g.nip||"-")}</td>`}<td class="l">${esc(e.m.nama)}</td><td class="l" style="white-space:normal">${esc(kelasTxt(e))}</td>${j?"":`<td rowspan="${r.mapel.length}">${r.nk||"-"}</td><td rowspan="${r.mapel.length}">${r.ns}</td><td rowspan="${r.mapel.length}">${r.jp||"-"}</td><td rowspan="${r.mapel.length}">${esc(r.wali.join(", ")||"-")}</td>`}</tr>`).join("")).join("")}</tbody></table>`}
+function tblWali(rows){const T=rows.reduce((a,r)=>({l:a.l+r.l,p:a.p+r.p,n:a.n+r.n}),{l:0,p:0,n:0});return `<table><thead><tr><th>No</th><th>Kelas</th><th class="l">Nama Wali Kelas</th><th>NIP</th><th>L</th><th>P</th><th>Jumlah Siswa</th></tr></thead><tbody>
+  ${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.k.nama)}</td><td class="l ${r.w?"":"c-red"}">${esc(r.w?r.w.nama:"(belum ditentukan)")}</td><td>${esc(r.w&&r.w.nip||"-")}</td><td>${r.l}</td><td>${r.p}</td><td>${r.n}</td></tr>`).join("")}
+  <tr><td colspan="4"><b>Jumlah</b></td><td><b>${T.l}</b></td><td><b>${T.p}</b></td><td><b>${T.n}</b></td></tr></tbody></table>`}
+function vRekap(){
+  const nd=noData();if(nd&&!S.kelas.length)return nd;
+  const rg=rekapGuru(),rw=rekapWali();
+  const tanpa=[];S.kelas.forEach(k=>mapelJenjang(+k.tingkat).forEach(m=>{if(!guruKM(k.id,m.id).length)tanpa.push(`${kShort(k)} ${m.kode||m.nama}`)}));
+  return `${nd}<div class="card"><div class="row"><h2 style="margin:0">Rekap guru & tugas mengajar <span class="muted">(${rg.length} guru)</span></h2><span style="flex:1"></span>
+   <button class="btn" id="rPrintG">🖨 Cetak</button><button class="btn" id="rPrintAll">🖨 Cetak keduanya</button><button class="btn p" id="rXls">⬇ Excel (guru + wali kelas)</button></div>
+   <p class="muted">Diambil dari Pembagian Tugas di Sistem Kurikulum, khusus mapel rapor. Kalau ada yang salah, perbaiki di Pembagian Tugas lalu tekan ↻ Muat ulang data di Pengaturan.</p>
+   ${tanpa.length?`<div class="warnbox">⚠ Belum ada guru untuk ${tanpa.length} kelas × mapel: ${esc(tanpa.slice(0,20).join(", "))}${tanpa.length>20?", …":""}</div>`:""}
+   <div class="tw">${tblGuru(rg)}</div></div>
+  <div class="card"><div class="row"><h2 style="margin:0">Rekap wali kelas <span class="muted">(${rw.length} kelas)</span></h2><span style="flex:1"></span><button class="btn" id="rPrintW">🖨 Cetak</button></div>
+   <div class="tw" style="margin-top:8px">${tblWali(rw)}</div></div>`;
+}
+function printRekap(which){
+  const ttd=`<table style="width:100%;margin-top:16px;border:0"><tr><td style="border:0;width:55%"></td><td style="border:0;text-align:left">${esc(S.cfg.tempat||"Tangerang")}, ${esc(S.cfg.tglRapor||"......................")}<br>${esc(S.cfg.jabKepsek||"Kepala Sekolah")}<br><br><br><br>${esc(S.sek.kepsek||"......................")}<br>NIP. ${esc(S.sek.nipKepsek||"-")}</td></tr></table>`;
+  const head=t=>`<img src="kop.png" alt="" style="width:100%;max-height:120px;object-fit:contain" onerror="this.remove()"><div style="text-align:center;font-weight:bold;font-size:12pt;margin:6px 0 10px">${t}<br>SEMESTER ${esc(String(S.cfg.semester).toUpperCase())} TAHUN PELAJARAN ${esc(S.cfg.tahun)}</div>`;
+  const pg=[];
+  if(which!=="w")pg.push(`<div class="pg">${head("REKAP GURU DAN TUGAS MENGAJAR")}${tblGuru(rekapGuru())}${ttd}</div>`);
+  if(which!=="g")pg.push(`<div class="pg">${head("REKAP WALI KELAS")}${tblWali(rekapWali())}${ttd}</div>`);
+  $("#print").innerHTML=`<style>@page{size:215mm 330mm;margin:12mm}#print th,#print td{font-size:10pt!important;padding:2px 4px!important}</style>`+pg.join("");
+  setTimeout(()=>window.print(),300);
+}
+async function xlsRekap(){
+  const wb=await newWb();
+  const sheet=(nama,judul,hdr,rows,widths,merges)=>{const ws=wb.addWorksheet(nama);const n=hdr.length;
+    ws.mergeCells(1,1,1,n);ws.getCell(1,1).value=judul;ws.getCell(1,1).font={bold:true,size:13};ws.getCell(1,1).alignment={horizontal:"center"};
+    ws.mergeCells(2,1,2,n);ws.getCell(2,1).value=`${(S.sek.sekolah||"UPT SMP Negeri 5 Tangerang").toUpperCase()} · SEMESTER ${String(S.cfg.semester).toUpperCase()} ${S.cfg.tahun}`;ws.getCell(2,1).alignment={horizontal:"center"};
+    hdr.forEach((h,i)=>{const c=ws.getCell(4,i+1);c.value=h;c.font={bold:true};c.fill=FILL("FFDCE6F1");c.border=BORDER;c.alignment={horizontal:"center",vertical:"middle",wrapText:true}});ws.getRow(4).height=22;
+    rows.forEach((r,i)=>r.forEach((v,j)=>{const c=ws.getCell(5+i,j+1);c.value=v;c.border=BORDER;c.alignment={vertical:"middle",wrapText:true,shrinkToFit:false,horizontal:typeof v==="number"||j===0?"center":"left"}}));
+    (merges||[]).forEach(([r1,c1,r2,c2])=>ws.mergeCells(4+r1,c1,4+r2,c2));
+    widths.forEach((w,i)=>ws.getColumn(i+1).width=w);
+    ws.pageSetup={paperSize:14,orientation:"portrait",fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:"4:4"};return ws};
+  const rg=rekapGuru(),rowsG=[],mg=[];let r=1;
+  rg.forEach((x,i)=>{const n=x.mapel.length;x.mapel.forEach((e,j)=>rowsG.push([i+1,x.g.kode||"",x.g.nama,x.g.nip||"-",e.m.nama,kelasTxt(e),x.nk||"-",x.ns,x.jp||"-",x.wali.join(", ")||"-"]));
+    if(n>1)[1,2,3,4,7,8,9,10].forEach(c=>mg.push([r,c,r+n-1,c]));r+=n});
+  sheet("Guru & Tugas Mengajar","REKAP GURU DAN TUGAS MENGAJAR",["No","Kode","Nama Guru","NIP","Mata Pelajaran","Kelas yang Diajar","Jml Kelas","Jml Siswa","JP","Wali Kelas"],rowsG,[5,7,32,22,30,30,8,8,6,10],mg);
+  const rw=rekapWali();
+  sheet("Wali Kelas","REKAP WALI KELAS",["No","Kelas","Nama Wali Kelas","NIP","L","P","Jumlah Siswa"],rw.map((x,i)=>[i+1,x.k.nama,x.w?x.w.nama:"(belum ditentukan)",x.w&&x.w.nip||"-",x.l,x.p,x.n]),[5,9,34,22,6,6,10]);
+  await saveWb(wb,`Rekap Guru & Wali Kelas - ${semFile()}.xlsx`);
+}
+AFTER.rekap=()=>{
+  if(!$("#rXls"))return;
+  $("#rPrintG").onclick=()=>printRekap("g");$("#rPrintW").onclick=()=>printRekap("w");$("#rPrintAll").onclick=()=>printRekap("all");
+  $("#rXls").onclick=async e=>{e.target.disabled=true;try{await xlsRekap()}catch(x){toast(x.message||String(x),5000)}e.target.disabled=false};
 };
 
 /* ================= PERINGATAN ================= */
