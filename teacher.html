@@ -1225,6 +1225,51 @@ function arsipUnduh(tid){const meta=D('arsip/'+tid);if(!meta)return;const out={a
   out.data['arsip/'+tid]=meta;(meta.kelas||[]).forEach(k=>out.data['arsip/'+tid+'_'+k]=D('arsip/'+tid+'_'+k));
   saveFile('Arsip Teacher Dev '+safeName(meta.tahun.replace('/','-'))+'.json',new Blob([JSON.stringify(out)],{type:'application/json'}))}
 
+
+/* ---------- unggah buku nilai (Excel dari Olah Nilai Rapor) ---------- */
+const bnNm=x=>String(x||'').toUpperCase().replace(/[^A-Z]/g,'');
+const bnKls=x=>String(x||'').toUpperCase().replace(/^.*?:/,'').replace(/KELAS/g,'').replace(/[^0-9A-Z]/g,'');
+let BN=null;document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='bnFile'){const f=t.files[0];t.value='';bnUnggah(f)}});
+async function bnUnggah(f){if(!f)return;let X;try{X=await loadXLSX()}catch(e){toast('Pustaka Excel gagal dimuat — cek internet');return}
+  let wb;try{wb=X.read(await f.arrayBuffer(),{type:'array'})}catch(e){toast('File tidak bisa dibaca');return}
+  const KL=kelasList();const res=[];
+  wb.SheetNames.forEach(sh=>{const R=X.utils.sheet_to_json(wb.Sheets[sh],{header:1,defval:'',raw:true});
+    const hr=R.findIndex(r=>r.some(v=>/nama siswa/i.test(String(v)))&&r.some(v=>/nilai harian/i.test(String(v))));if(hr<0)return;
+    const H=R[hr].map(v=>String(v).trim().toLowerCase()),H2=(R[hr+1]||[]).map(v=>String(v).trim());
+    const cNm=H.findIndex(v=>/nama siswa/.test(v)),cNisn=H.indexOf('nisn'),cH=H.findIndex(v=>/nilai harian/.test(v));
+    const harian=[];for(let c=cH;c<H2.length;c++){const n=parseInt(H2[c]);if(String(n)===H2[c]&&(c===cH||harian.length))harian.push({c,n});else if(harian.length)break}
+    const cASTS=H.indexOf('asts'),cASAS=H.indexOf('asas');
+    let kelasTxt='',semTxt='',mapel='';R.slice(0,hr).forEach(r=>r.forEach((v,j)=>{const t=String(v).trim().toLowerCase();if(t==='kelas')kelasTxt=String(r.slice(j+1).find(x=>String(x).trim())||'');if(t==='semester')semTxt=String(r.slice(j+1).find(x=>String(x).trim())||'');if(t==='mata pelajaran')mapel=String(r.slice(j+1).find(x=>String(x).trim())||'').replace(/^:\s*/,'')}));
+    let kode=bnKls(kelasTxt);let k=KL.find(x=>bnKls(x)===kode)||KL.find(x=>bnKls(sh).startsWith(bnKls(x))&&bnKls(x).length>=2);
+    const sem=/genap/i.test(semTxt)?'s2':/ganjil/i.test(semTxt)?'s1':(ui.tgSem||'s1');
+    const rows=[];for(let i=hr+2;i<R.length;i++){const r=R[i];const nm=String(r[cNm]||'').trim();if(!nm)continue;
+      const num=v=>{if(v===''||v==null)return null;const n=Number(String(v).replace(',','.'));return isNaN(n)?null:Math.round(n*10)/10};
+      rows.push({nama:nm,nisn:String(cNisn>=0?r[cNisn]:'').replace(/\D/g,''),h:harian.map(x=>({n:x.n,v:num(r[x.c])})),asts:cASTS>=0?num(r[cASTS]):null,asas:cASAS>=0?num(r[cASAS]):null})}
+    res.push({sh,k,kelasTxt:kelasTxt.replace(/^:\s*/,''),sem,mapel,rows,pilihK:k||''})});
+  if(!res.length){toast('Tidak ditemukan tabel buku nilai di file ini');return}
+  BN=res;bnPratinjau()}
+function bnCocok(r){const kd=K(r.pilihK);const by={};kd.siswa.forEach(s=>{[s.nisn,s.nis].forEach(x=>{x=String(x||'').replace(/\D/g,'');if(x)by['n'+x]=s});by['m'+bnNm(s.nama)]=s});
+  const out=r.rows.map(x=>({x,s:(x.nisn&&by['n'+x.nisn])||by['m'+bnNm(x.nama)]||null}));return out}
+function bnPratinjau(){const KL=kelasList();
+  const body=BN.map((r,i)=>{const M=r.pilihK?bnCocok(r):[];const ok=M.filter(m=>m.s).length;const tak=M.filter(m=>!m.s);
+    const hs=new Set();let nv=0,low=0;r.rows.forEach(x=>{x.h.forEach(h=>{if(h.v!=null){hs.add(h.n);nv++;if(h.v<S().min)low++}});if(x.asts!=null)nv++;if(x.asas!=null)nv++});
+    return '<div class="card" style="margin:0 0 10px;padding:10px 12px"><b>'+esc(r.sh)+'</b>'+(r.mapel?' · '+esc(r.mapel):'')+'<div class="small muted">Kelas di file: '+esc(r.kelasTxt||'-')+' · Semester '+(r.sem==='s2'?'genap':'ganjil')+'</div>'+
+     '<label class="f" style="margin-top:6px">Masukkan ke kelas<select data-bnk="'+i+'"><option value="">— lewati sheet ini —</option>'+KL.map(k=>'<option'+(k===r.pilihK?' selected':'')+'>'+esc(k)+'</option>').join('')+'</select></label>'+
+     (r.pilihK?'<div class="small" style="margin-top:4px">'+ok+' dari '+r.rows.length+' siswa cocok · nilai harian ke-'+[...hs].sort((a,b)=>a-b).join(', ')+(r.rows.some(x=>x.asts!=null)?' · ASTS':'')+(r.rows.some(x=>x.asas!=null)?' · ASAS':'')+' · '+nv+' nilai'+(low?' · <span style="color:#b45309">'+low+' nilai harian di bawah '+S().min+'</span>':'')+'</div>'+
+      (tak.length?'<div class="small" style="color:#b91c1c;margin-top:4px">Tidak cocok (dilewati): '+esc(tak.map(m=>m.x.nama).join(', '))+'</div>':''):'')+'</div>'}).join('');
+  modal('📤 Unggah buku nilai','<p class="small muted" style="margin-top:0">Nilai harian 1–10 masuk ke kolom <b>Harian 1</b> … <b>Harian 10</b>, ASTS & ASAS ke kolom ujian di Daftar Nilai, lalu tampil juga di Kantong Tugas. Nilai yang sudah ada di kolom itu diganti dengan nilai Excel; sel kosong di Excel tidak menghapus nilai. Bisa dibatalkan dengan ↶ Urungkan.</p>'+body,
+    '<button class="btn" data-act="close">Batal</button><button class="btn pri" id="bnGo">Simpan</button>');$('#bnGo').onclick=bnSimpan;
+  document.querySelectorAll('[data-bnk]').forEach(el=>el.onchange=()=>{BN[+el.dataset.bnk].pilihK=el.value;bnPratinjau()})}
+function bnSimpan(){if(!BN)return;let tot=0,kk=0;Hist.label='Unggah buku nilai';
+  BN.forEach(r=>{if(!r.pilihK)return;const kd=K(r.pilihK);const nd=nilaiDoc(kd,r.sem);const M=bnCocok(r).filter(m=>m.s);if(!M.length)return;kk++;
+    const kol=(nama,jenis)=>{let c=nd.kolom.find(x=>x.nama===nama)||(jenis!=='Formatif'?nd.kolom.find(x=>x.jenis===jenis):null);if(!c){c={id:uid(),nama,jenis,tanggal:today(),babId:'',ikut:true};nd.kolom=nd.kolom.concat([c])}return c.id};
+    const ids={};const need=(key,nama,jenis)=>ids[key]||(ids[key]=kol(nama,jenis));
+    const data=Object.assign({},nd.data);
+    M.forEach(({x,s})=>{const row=Object.assign({},data[s.id]||{});
+      x.h.forEach(h=>{if(h.v!=null){row[need('h'+h.n,'Harian '+h.n,'Formatif')]=h.v;tot++}});
+      if(x.asts!=null){row[need('asts','ASTS','ASTS')]=x.asts;tot++}if(x.asas!=null){row[need('asas','ASAS','ASAS')]=x.asas;tot++}data[s.id]=row});
+    nd.data=data;kd.nilai=Object.assign({},kd.nilai,{[r.sem]:nd});saveK(r.pilihK,kd)});
+  BN=null;closeLayer();render();toast(tot+' nilai masuk ke '+kk+' kelas')}
 /* ---------- kantong tugas ---------- */
 function tgStored(k){return ((D('tugas/'+k)||{}).list||[]).slice()}
 const tgStrip=(t)=>{const o={};Object.keys(t).forEach(x=>{if(x[0]!=='_')o[x]=t[x]});return o};
@@ -1488,7 +1533,7 @@ function vTugas(){
   const right='<button class="btn pri" data-act="tgnew">'+ic('plus')+'Buat tugas</button>';
   const tabs='<div class="mtabs tg2">'+[['daftar','📥 Daftar tugas',L.length+' tugas semester '+(ui.tgSem==='s2'?'genap':'ganjil')],['rekap','📊 Rekap','Semua tugas per siswa']].map(([v,l,sm])=>'<button data-act="tgtab" data-v="'+v+'" class="'+((ui.tgTab||'daftar')===v?'on':'')+'"><b>'+l+'</b><small>'+sm+'</small></button>').join('')+'</div>';
   if(ui.tgTab==='rekap')return head('Kantong Tugas','Rekap pengumpulan semua tugas kelas '+esc(k),right)+tgLayout(k,kd,'rekap',tgRekap(k));
-  let h='<div class="bar">'+kelasSel('tgKelas',k)+tgSemSeg()+'<span style="flex:1"></span><button class="btn sm" data-act="fillall">🪄 Isi nilai kosong</button></div>'+
+  let h='<div class="bar">'+kelasSel('tgKelas',k)+tgSemSeg()+'<span style="flex:1"></span><label class="btn sm" style="cursor:pointer" title="Unggah file Buku Nilai Excel dari aplikasi Olah Nilai Rapor">📤 Unggah buku nilai<input type="file" id="bnFile" accept=".xlsx,.xls" style="display:none"></label><button class="btn sm" data-act="fillall">🪄 Isi nilai kosong</button></div>'+
     '<p class="small muted" style="margin:-4px 0 12px">Daftar ini tersinkron dengan kolom di <b>Daftar Nilai</b>: kolom nilai yang dibuat di sana otomatis muncul di sini, dan tugas yang dibuat di sini otomatis menjadi kolom nilai. Tugas <b>langsung</b> cukup diisi nilainya; tugas video/presentasi bisa diberi lampiran.</p>';
   h+='<div class="grid g2"><button class="card tgc tgadd" data-act="tgnew"><span class="e">＋</span><b>Tambah tugas baru</b><span class="small muted">Otomatis jadi kolom di Daftar Nilai</span></button>'+L.slice().reverse().map(x=>{const c=tgCount(x,kd);const m=modulList().find(mm=>mm.id===x.babId);const lewat=x.tenggat&&x.tenggat<today();const nf=Object.values(x.kumpul||{}).reduce((n,s)=>n+((s.files||[]).length),0);
     return '<button class="card tgc" data-act="tgopen" data-id="'+x.id+'"><div class="tgh"><b>'+esc(x.judul)+'</b><span class="pill">'+(TG_BENTUK[x.bentuk]||TG_BENTUK.bebas)+'</span></div>'+
