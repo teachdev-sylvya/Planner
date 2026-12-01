@@ -185,7 +185,8 @@ function stats(kid,mid){
   const k=kelasById(kid),kk=kktp(k&&k.tingkat),sis=siswaKelas(kid),d=getDoc(kid,mid);
   const o={n:sis.length,ada:!!d,lengkap:0,kosong:0,kurang:0,over:0,raporAda:0,sum:0};
   sis.forEach(s=>{const r=d&&d.rows&&d.rows[s.id];const vals=r?[...(r.h||[]).slice(0,NH()),r.asts,r.asas]:[];
-    let kos=0;for(let i=0;i<NH()+2;i++){const v=r?vals[i]:null;const st=stCell(v==null?null:v,kk);if(st==="kosong")kos++;if(st==="over"||st==="invalid")o.over++}
+    let kos=0;for(let i=0;i<NH()+2;i++){const v=r?vals[i]:null;const st=stCell(v==null?null:v,kk);if(st==="kosong"&&i>=NH())kos++;if(st==="over"||st==="invalid")o.over++}
+    if(!vals.slice(0,NH()).some(v=>typeof v==="number"))kos++;
     o.kosong+=kos;if(!kos)o.lengkap++;
     const h=hitung(r);if(h.rapor!=null){o.raporAda++;o.sum+=h.rapor;if(h.rapor<kk)o.kurang++}});
   return o;
@@ -276,7 +277,7 @@ function vDasbor(){
   return `${nd}<div class="card"><h2>Ringkasan Semester ${esc(S.cfg.semester)} ${esc(S.cfg.tahun)}</h2>
   <div class="stats">
    <div class="stat"><span class="muted">Kelas × mapel lengkap</span><b>${done} / ${tot}</b></div>
-   <div class="stat"><span class="muted">Sel nilai kosong</span><b style="color:#9c0006">${kos}</b></div>
+   <div class="stat"><span class="muted">Nilai kosong (ASTS, ASAS, atau belum ada nilai harian)</span><b style="color:#9c0006">${kos}</b></div>
    <div class="stat"><span class="muted">Nilai rapor di bawah KKTP</span><b style="color:#9c0006">${kur}</b></div>
    <div class="stat"><span class="muted">Nilai lebih dari 100</span><b style="color:#c00000">${ov}</b></div>
   </div>
@@ -368,7 +369,7 @@ async function addBukuNilai(wb,kid,mid,prefill,used,ag){
     ws.addConditionalFormatting({ref:`${L(cH)}${r0}:${L(cRap)}${rEnd}`,rules:[
       {type:"expression",priority:1,stopIfTrue:true,formulae:[`AND(ISNUMBER(${tl}),OR(${tl}>100,${tl}<0))`],style:OVER},
       {type:"expression",priority:2,stopIfTrue:true,formulae:[`AND(ISTEXT(${tl}),${tl}<>"")`],style:OVER},
-      {type:"expression",priority:3,formulae:[`${tl}=""`],style:RED},
+      {type:"expression",priority:3,formulae:[`AND(COLUMN(${tl})>=${cRata},${tl}="")`],style:RED},
       {type:"expression",priority:4,formulae:[`AND(ISNUMBER(${tl}),${tl}<${KREF})`],style:RED}]});
     ws.addConditionalFormatting({ref:`${L(cKet)}${r0}:${L(cKet)}${rEnd}`,rules:[
       {type:"expression",priority:5,formulae:[`LEFT(${L(cKet)}${r0},5)="Belum"`],style:{font:{color:{argb:"FF9C0006"},bold:true}}},
@@ -378,8 +379,8 @@ async function addBukuNilai(wb,kid,mid,prefill,used,ag){
   let r=rEnd+2;
   ws.getCell(r,1).value="Keterangan warna:";ws.getCell(r,1).font={bold:true,size:9};
   const lg=(rr,fill,txt)=>{const c=ws.getCell(rr,3);c.value=txt;c.fill=FILL(fill);c.font={size:9};c.border=BORDER};
-  lg(r,"FFFFC7CE","Merah = kosong / di bawah KKTP");lg(r+1,"FFFFEB3B","Kuning = lebih dari 100 / bukan angka (periksa)");
-  ws.getCell(r+2,1).value=`Nilai Rapor = (2 × rata-rata nilai harian + ASTS + ASAS) ÷ 4, dibulatkan. Isi hanya kolom nilai harian, ASTS, dan ASAS.`;ws.getCell(r+2,1).font={italic:true,size:9};
+  lg(r,"FFFFC7CE","Merah = di bawah KKTP, atau ASTS/ASAS/rata-rata masih kosong");lg(r+1,"FFFFEB3B","Kuning = lebih dari 100 / bukan angka (periksa)");
+  ws.getCell(r+2,1).value=`Nilai Rapor = (2 × rata-rata nilai harian + ASTS + ASAS) ÷ 4, dibulatkan. Nilai harian tidak harus terisi 10; rata-rata dihitung dari yang terisi. Isi hanya kolom nilai harian, ASTS, dan ASAS.`;ws.getCell(r+2,1).font={italic:true,size:9};
   const sc=Math.max(cRata,cKet-3);
   ws.getCell(r,sc).value=`${S.cfg.tempat||"Tangerang"}, ${S.cfg.tglRapor||"......................"}`;
   ws.getCell(r+1,sc).value="Guru Mata Pelajaran";
@@ -413,7 +414,7 @@ function vUnduh(){
   const t=k?+k.tingkat:7;
   const belum=[];S.kelas.forEach(kk=>mapelJenjang(+kk.tingkat).forEach(m=>{if(!guruKM(kk.id,m.id).length)belum.push(`${kk.nama} ${m.kode||m.nama}`)}));
   return `${nd}<div class="card"><h2>Unduh buku nilai Excel untuk guru</h2>
-  <p class="muted" style="margin-top:0">Setiap kelas jadi satu sheet. Guru cukup mengisi 10 nilai harian, ASTS, dan ASAS; rata-rata, nilai rapor, dan keterangan terhitung otomatis, dan sel yang kosong atau di bawah KKTP langsung merah. Jangan ubah susunan kolom supaya file bisa diimpor kembali.</p>
+  <p class="muted" style="margin-top:0">Setiap kelas jadi satu sheet. Guru mengisi nilai harian (tidak harus 10, rata-rata dihitung dari yang terisi), ASTS, dan ASAS; rata-rata, nilai rapor, dan keterangan terhitung otomatis, dan sel yang kosong atau di bawah KKTP langsung merah. Jangan ubah susunan kolom supaya file bisa diimpor kembali.</p>
   <label class="row"><input type="checkbox" id="prefill" checked> Sertakan nilai yang sudah ada di aplikasi (untuk melengkapi atau memperbaiki)</label>
   ${belum.length?`<div class="warnbox">⚠ ${belum.length} kelas × mapel belum punya guru di Pembagian Tugas, jadi tidak ikut di file per guru: ${esc(belum.slice(0,12).join(", "))}${belum.length>12?", …":""}. File per kelas tetap memuatnya.</div>`:""}
   </div>
@@ -497,7 +498,8 @@ async function parseFile(file){
       const asts=cellVal(row.getCell(+cA)),asas=cellVal(row.getCell(+cS));
       const all=[...h,asts,asas];
       all.forEach((v,i)=>{const lab=i<NH()?"H"+(i+1):i===NH()?"ASTS":"ASAS";
-        if(v==null)res.cek.kosong++;else if(isNaN(v))res.cek.invalid.push(`${s.nama} (${lab})`);else if(v>100||v<0)res.cek.over.push(`${s.nama} ${lab}=${fmt(v)}`)});
+        if(v==null){if(i>=NH())res.cek.kosong++}else if(isNaN(v))res.cek.invalid.push(`${s.nama} (${lab})`);else if(v>100||v<0)res.cek.over.push(`${s.nama} ${lab}=${fmt(v)}`)});
+      if(!h.some(v=>v!=null&&!isNaN(v)))res.cek.kosong++;
       const clean=v=>v==null||isNaN(v)?null:v;
       const rec={h:h.map(clean),asts:clean(asts),asas:clean(asas)};
       const hc=hitung(rec);if(hc.rapor!=null&&hc.rapor<KK)res.cek.kurang++;
@@ -573,7 +575,7 @@ function vIsi(){
   const m=S.mapelById[S.sel.mapel];if(!m)return `<div class="card">Belum ada mapel untuk kelas ini.</div>`;
   const KK=kktp(+k.tingkat),sis=siswaKelas(k.id),d=getDoc(k.id,m.id),nh=NH(),st=stats(k.id,m.id);
   const rows=sis.map((s,i)=>{const r=(d&&d.rows&&d.rows[s.id])||blankRow();const h=hitung(r);
-    const inp=(v,f)=>`<td class="${cls(v,KK)}"><input data-s="${esc(s.id)}" data-f="${f}" value="${esc(fmt(v))}" inputmode="decimal"></td>`;
+    const inp=(v,f)=>`<td class="${f[0]==="h"&&v==null?"":cls(v,KK)}"><input data-s="${esc(s.id)}" data-f="${f}" value="${esc(fmt(v))}" inputmode="decimal"></td>`;
     return `<tr><td>${i+1}</td><td class="nm">${esc(s.nama)}${isAgamaMapel(m)&&!isMuslim(s)?` <span class="pill c-amb" title="Nilai dari buku nilai Agama ${esc(normAgama(s.agama))}">${esc(normAgama(s.agama))}</span>`:""}</td>
     ${Array.from({length:nh},(_,j)=>inp(r.h?r.h[j]:null,"h"+j)).join("")}
     <td class="calc ${cls(h.rata,KK)}">${fmt(h.rata,2)}</td>${inp(r.asts,"asts")}${inp(r.asas,"asas")}
@@ -623,7 +625,7 @@ AFTER.isi=()=>{
       saveDoc(id);render();toast(`${n} sel ditempel`+(over?` · ⚠ ${over} nilai lebih dari 100`:""),over?4500:2600)};
   });
   function refreshRow(inp){const k=kelasById(kid),KK=kktp(+k.tingkat);const tr=inp.closest("tr");const r=getDoc(kid,mid).rows[inp.dataset.s];const h=hitung(r);
-    inp.parentElement.className=cls(num(inp.value),KK);
+    inp.parentElement.className=inp.dataset.f[0]==="h"&&inp.value.trim()===""?"":cls(num(inp.value),KK);
     const c=tr.querySelectorAll("td.calc");c[0].className="calc "+cls(h.rata,KK);c[0].textContent=fmt(h.rata,2);c[1].className="calc "+cls(h.rapor,KK);c[1].textContent=fmt(h.rapor);
     const ket=tr.lastElementChild;ket.className=h.rapor==null?"c-red":h.rapor>100?"c-over":h.rapor<KK?"c-red":"c-grn";ket.textContent=h.rapor==null?"Belum lengkap":h.rapor>100?"Periksa":h.rapor<KK?"Belum tuntas":"Tuntas"}
 };
