@@ -203,6 +203,7 @@ function undoBtn(){const b=$("#undoBtn");const u=S.undo[S.undo.length-1];b.disab
 async function doUndo(){
   const u=S.undo.pop();if(!u)return;undoBtn();
   setSt("Mengurungkan…");
+  if(u.cfg){S.cfg=u.cfg;await saveCfg();pakaiSkema();setSt("Tersimpan ✓");toast("Diurungkan: "+u.label);render();return}
   for(const b of u.before){if(b.doc){S.nilai[b.id]=b.doc;await X.set("rp_nilai/"+b.id,b.doc)}else{delete S.nilai[b.id];await X.del("rp_nilai/"+b.id)}}
   setSt("Tersimpan ✓");toast("Diurungkan: "+u.label);render();
 }
@@ -237,6 +238,11 @@ function pakaiSkema(){
   const pilih=S.cfg.sumberTugas||"";const t=pilih&&pilih!==sknAktifId()&&S.skn.find(x=>x.id===pilih);
   if(t&&t.tugas){S.tugas=Object.values(t.tugas);S.sumberNama=sknNamaR(t)+" (cadangan)"}
   else{S.tugas=S.tugasLive;const a=S.skn.find(x=>x.id===sknAktifId());S.sumberNama=(a?sknNamaR(a):"Data utama")+" — yang sedang terbuka di Sistem Kurikulum"}
+  S.skemaAsli=S.tugas;
+  const ov=S.cfg.tugasGanti||{};const keys=Object.keys(ov);
+  if(keys.length){const jpOf={};S.tugas.forEach(t=>{jpOf[t.kelasId+"|"+t.mapelId]=t.jp});
+    S.tugas=S.tugas.filter(t=>!ov[t.kelasId+"|"+t.mapelId]).concat(keys.map(k=>{const[kid,mid]=k.split("|");const k0=kelasById(kid),m=S.mapelById[mid];return{id:"ov_"+k,kelasId:kid,mapelId:mid,guruId:ov[k],jp:jpOf[k]!=null?jpOf[k]:(m&&k0?+m["jp"+k0.tingkat]||0:0),ganti:true}}));
+    S.sumberNama+=` + ${keys.length} penyesuaian guru`}
 }
 const sumberInfo=()=>`<div class="row muted" style="margin:0 0 10px">📋 Pembagian tugas yang dipakai: <b style="color:var(--navy)">${esc(S.sumberNama||"")}</b> <button class="btn sm" onclick="S.view='atur';render()">Ganti</button></div>`;
 /* ================= navigasi ================= */
@@ -739,6 +745,7 @@ function vRekap(){
    <p class="muted">Diambil dari Pembagian Tugas di Sistem Kurikulum, khusus mapel rapor. Kalau ada yang salah, perbaiki di Pembagian Tugas lalu tekan ↻ Muat ulang data di Pengaturan.</p>
    ${tanpa.length?`<div class="warnbox">⚠ Belum ada guru untuk ${tanpa.length} kelas × mapel: ${esc(tanpa.slice(0,20).join(", "))}${tanpa.length>20?", …":""}</div>`:""}
    <div class="tw">${tblGuru(rg)}</div></div>
+  ${kartuGanti()}
   <div class="card"><h2>Unduh daftar nama siswa (Excel)</h2>
    <p class="muted" style="margin-top:0">Satu sheet per kelas, urut abjad: No, NIS, NISN, Nama Siswa, L/P, Agama, lengkap dengan wali kelas dan jumlah L/P.</p>
    <div class="row"><b style="width:110px">Satu kelas</b><select id="dsK">${kelasOpts(S.sel.kelas)}</select><button class="btn p" id="dsKBtn">⬇ Unduh</button></div>
@@ -781,6 +788,15 @@ AFTER.rekap=()=>{
   $("#dsKBtn").onclick=e=>busyB(e.target,()=>{const k=kelasById($("#dsK").value);return xlsSiswa([k.id],`Daftar Siswa Kelas ${k.nama} - ${String(S.cfg.tahun).replace("/","-")}.xlsx`)});
   $("#dsJBtn").onclick=e=>busyB(e.target,()=>{const t=+$("#dsJ").value;return xlsSiswa(S.kelas.filter(k=>+k.tingkat===t).sort(kSort).map(k=>k.id),`Daftar Siswa Kelas ${t} - ${String(S.cfg.tahun).replace("/","-")}.xlsx`)});
   $("#dsABtn").onclick=e=>busyB(e.target,()=>xlsSiswa(S.kelas.slice().sort(kSort).map(k=>k.id),`Daftar Siswa Semua Kelas - ${String(S.cfg.tahun).replace("/","-")}.xlsx`));
+  const gSet=(label,f)=>{S.undo.push({label,cfg:clone(S.cfg)});if(S.undo.length>40)S.undo.shift();undoBtn();f();saveCfg();pakaiSkema();render()};
+  $("#gtG").onchange=e=>S.ui_gg=e.target.value;$("#gtM").onchange=e=>S.ui_gm=e.target.value;
+  $("#gtT").onchange=e=>{S.ui_gt=+e.target.value;render()};
+  $("#gtGo").onclick=()=>{const gid=$("#gtG").value,mid=$("#gtM").value,ks=[...document.querySelectorAll(".gtK:checked")].map(x=>x.value);
+    if(!gid||!mid||!ks.length){toast("Pilih guru, mapel, dan minimal satu kelas");return}
+    S.ui_gg=gid;S.ui_gm=mid;gSet("penyesuaian guru",()=>{S.cfg.tugasGanti=S.cfg.tugasGanti||{};ks.forEach(k=>S.cfg.tugasGanti[k+"|"+mid]=gid)});
+    toast(`${gNama(S.guru[gid])}: ${S.mapelById[mid].nama} di ${ks.length} kelas`)};
+  $("#main").querySelectorAll("[data-gtdel]").forEach(b=>b.onclick=()=>gSet("hapus penyesuaian guru",()=>{delete S.cfg.tugasGanti[b.dataset.gtdel]}));
+  const ga=$("#gtAll");if(ga)ga.onclick=()=>{if(confirm("Hapus semua penyesuaian guru? Bisa dibatalkan dengan ↶ Urungkan."))gSet("hapus semua penyesuaian guru",()=>{S.cfg.tugasGanti={}})};
   $("#rXls").onclick=async e=>{e.target.disabled=true;try{await xlsRekap()}catch(x){toast(x.message||String(x),5000)}e.target.disabled=false};
 };
 
@@ -801,6 +817,18 @@ async function xlsSiswa(kids,name){
     ws.pageSetup={paperSize:14,orientation:"portrait",fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:"6:6",margins:{left:.6,right:.5,top:.6,bottom:.6,header:.3,footer:.3}};
   }
   await saveWb(wb,name);
+}
+function kartuGanti(){
+  const ov=S.cfg.tugasGanti||{},gs=Object.values(S.guru).sort((a,b)=>String(a.nama).localeCompare(b.nama)),t=+(S.ui_gt||7);
+  const list=Object.entries(ov).map(([k,gid])=>{const[kid,mid]=k.split("|");return{k,kel:kelasById(kid),m:S.mapelById[mid],g:S.guru[gid]}}).filter(x=>x.kel&&x.m).sort((a,b)=>kSort(a.kel,b.kel)||String(a.m.nama).localeCompare(b.m.nama));
+  return `<div class="card"><h2>Penyesuaian guru per kelas & mapel <span class="muted">(khusus aplikasi rapor)</span></h2>
+   <p class="muted" style="margin-top:0">Untuk mengganti guru tanpa mengubah Pembagian Tugas di Sistem Kurikulum, misalnya guru yang mengajar di semester ini lalu cuti. Penyesuaian ini dipakai di buku nilai, file per guru, dan rekap.</p>
+   <div class="row"><select id="gtG" style="max-width:320px"><option value="">— pilih guru —</option>${gs.map(g=>`<option value="${esc(g.id)}" ${S.ui_gg===g.id?"selected":""}>${esc(g.nama)}</option>`).join("")}</select>
+    <select id="gtT">${[7,8,9].map(x=>`<option value="${x}" ${x===t?"selected":""}>Kelas ${x}</option>`).join("")}</select>
+    <select id="gtM">${mapelJenjang(t).map(m=>`<option value="${esc(m.id)}" ${S.ui_gm===m.id?"selected":""}>${esc(m.nama)}</option>`).join("")}</select></div>
+   <div class="row">${S.kelas.filter(k=>+k.tingkat===t).sort(kSort).map(k=>`<label style="margin-right:8px"><input type="checkbox" class="gtK" value="${esc(k.id)}"> ${esc(kShort(k))}</label>`).join("")}<button class="btn p sm" id="gtGo">✓ Terapkan</button></div>
+   ${list.length?`<div class="tw" style="max-height:300px;margin-top:8px"><table><thead><tr><th>Kelas</th><th class="l">Mapel</th><th class="l">Guru (penyesuaian)</th><th class="l">Guru di Pembagian Tugas</th><th><button class="btn sm d" id="gtAll">Hapus semua</button></th></tr></thead><tbody>
+   ${list.map(x=>{const asal=(S.skemaAsli||[]).filter(t=>t.kelasId===x.kel.id&&t.mapelId===x.m.id).map(t=>gNama(S.guru[t.guruId])).join(", ")||"-";return `<tr><td>${esc(x.kel.nama)}</td><td class="l">${esc(x.m.nama)}</td><td class="l"><b>${esc(x.g?x.g.nama:"(guru tidak ditemukan)")}</b></td><td class="l muted">${esc(asal)}</td><td><button class="btn sm d" data-gtdel="${esc(x.k)}">🗑</button></td></tr>`}).join("")}</tbody></table></div>`:""}</div>`;
 }
 /* ================= PERINGATAN ================= */
 function vPeringatan(){
