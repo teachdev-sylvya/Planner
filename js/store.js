@@ -230,7 +230,7 @@ function status(m){if(m!=null)stMsg=m;const lk=document.querySelector("#pdvLock 
   b.textContent=t}
 function lockUI(mode,msg){
   let w=$("#pdvLock");if(!w){w=el('<div id="pdvLock"></div>');document.body.appendChild(w)}
-  const head=`<img src="devy.png" alt=""><h1>${window.PDV_HOST==="jadwal"?"Jadwal Pelajaran":"Planner Devy"}</h1>${window.PDV_HOST==="jadwal"?'<p style="margin:-4px 0 8px;font-size:13px">Pakai kata sandi yang sama dengan Planner Devy</p>':""}`;
+  const head=`<img src="devy.png" alt=""><h1>${window.PDV_HOST==="jadwal"?"Jadwal Pelajaran":window.PDV_HOST==="rapor"?"Olah Nilai Rapor":"Planner Devy"}</h1>${window.PDV_HOST==="jadwal"||window.PDV_HOST==="rapor"?'<p style="margin:-4px 0 8px;font-size:13px">Pakai kata sandi yang sama dengan Planner Devy</p>':""}`;
   if(mode==="unlock")w.innerHTML=`<div class="bx">${head}<p>Masukkan kata sandi untuk membuka planner.</p><input id="pw" type="password" autocomplete="current-password" placeholder="Kata sandi"><label class="row"><input id="rem" type="checkbox" checked> Ingat di perangkat ini</label><div class="err">${esc(msg||"")}</div><button class="pdvB" id="go">Buka</button><p style="margin-top:14px"><a id="forgot">Lupa kata sandi?</a></p></div>`;
   else if(mode==="new")w.innerHTML=`<div class="bx">${head}<p>Selamat datang! Pilih cara memulai:</p><button class="pdvB" id="mNew">Mulai baru di perangkat ini</button><button class="pdvB l" id="mJoin">Sambungkan ke data yang sudah ada (dari HP/laptop lain)</button><p style="margin-top:12px;font-size:12.5px">Semua data dienkripsi dengan kata sandi Ibu. Tanpa kata sandi, isinya tidak bisa dibaca siapa pun.</p></div>`;
   else if(mode==="create")w.innerHTML=`<div class="bx">${head}<p><b>Buat kata sandi</b><br>Kata sandi ini dipakai untuk membuka planner di semua perangkat. <b>Simpan baik-baik</b>: kalau lupa, data tidak bisa dibuka.</p><input id="pw1" type="password" autocomplete="new-password" placeholder="Kata sandi (min. 8 karakter)"><input id="pw2" type="password" autocomplete="new-password" placeholder="Ulangi kata sandi"><label class="row"><input id="rem" type="checkbox" checked> Ingat di perangkat ini</label><div class="err">${esc(msg||"")}</div><button class="pdvB" id="go">Simpan & buka planner</button><button class="pdvB l" id="back">Kembali</button></div>`;
@@ -268,7 +268,7 @@ async function afterUnlock(){
   status();
   loadAllAssetURLs().then(()=>{if(window.renderPage)try{window.renderPage()}catch(e){}});
   /* muat planner */
-  if(window.PDV_HOST==="jadwal"){const s=document.createElement("script");s.src="js/jadwal-host.js?v="+(window.PDV_V||1);document.body.appendChild(s)}
+  if(window.PDV_HOST==="jadwal"||window.PDV_HOST==="rapor"){const s=document.createElement("script");s.src="js/"+window.PDV_HOST+"-host.js?v="+(window.PDV_V||1);document.body.appendChild(s)}
   else{const s=document.createElement("script");s.src="js/planner.js?v="+(window.PDV_V||1);document.body.appendChild(s);
   setTimeout(()=>{const x=document.createElement("script");x.src="js/stiker-ekstra.js?v=1";document.body.appendChild(x)},600)}
   if(CFG.token){setTimeout(()=>sync(),1500);setInterval(()=>{if(!document.hidden)sync()},120000)}
