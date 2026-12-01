@@ -723,14 +723,17 @@ AFTER.leger=()=>{
 const kSort=(a,b)=>(+a.tingkat-+b.tingkat)||String(a.nama).localeCompare(b.nama);
 function rekapGuru(){
   const by={};
-  S.tugas.forEach(t=>{const g=S.guru[t.guruId],k=kelasById(t.kelasId),m=S.mapelById[t.mapelId];if(!g||!k||!m)return;if(!mapelJenjang(+k.tingkat).some(x=>x.id===m.id))return;
+  S.tugas.forEach(t=>{const g=S.guru[t.guruId],k=kelasById(t.kelasId),m=S.mapelById[t.mapelId];if(!g||!k||!m)return;if(!isBK(m)&&!mapelJenjang(+k.tingkat).some(x=>x.id===m.id))return;
     const o=by[g.id]=by[g.id]||{g,map:{},jp:0,ks:new Set()};const e=o.map[m.id]=o.map[m.id]||{m,k:[]};if(!e.k.some(x=>x.id===k.id)){e.k.push(k);o.jp+=+t.jp||0;o.ks.add(k.id)}});
   const rows=Object.values(by).map(o=>({g:o.g,mapel:Object.values(o.map).map(e=>({m:e.m,k:e.k.sort(kSort)})),jp:o.jp,nk:o.ks.size,ns:[...o.ks].reduce((a,id)=>a+siswaKelas(id).length,0),wali:S.kelas.filter(k=>k.waliId===o.g.id).map(kShort)}));
+  Object.values(S.guru).forEach(g=>{if(by[g.id])return;const m=S.mapelById[g.mapelUtama];const bk=(m&&isBK(m))||/bimbingan|konsel|\bBK\b/i.test(String(g.jabatan||"")+" "+String(g.jenis||"")+" "+String(g.jurusan||""));
+    if(bk)rows.push({g,mapel:[{m:m&&isBK(m)?m:{nama:"Bimbingan dan Konseling",kode:"BK"},k:[],bk:true}],jp:0,nk:0,ns:0,wali:S.kelas.filter(k=>k.waliId===g.id).map(kShort)})});
   agamaNonis().forEach(a=>a.guru.forEach(g=>{const n=[7,8,9].reduce((x,t)=>x+((a.t[t]||[]).length),0);rows.push({g,agama:a.nama,mapel:[{m:{nama:`Pendidikan Agama ${a.nama} (gabungan)`,kode:a.nama},k:[]}],jp:0,nk:0,ns:n,wali:S.kelas.filter(k=>k.waliId===g.id).map(kShort)})}));
   return rows.sort((a,b)=>String(a.g.kode||"zz").localeCompare(String(b.g.kode||"zz"),undefined,{numeric:true})||String(a.g.nama).localeCompare(b.g.nama));
 }
 function rekapWali(){return S.kelas.slice().sort(kSort).map(k=>{const sis=siswaKelas(k.id);return{k,w:S.guru[k.waliId],l:sis.filter(s=>/^l/i.test(s.jk||"")).length,p:sis.filter(s=>/^p/i.test(s.jk||"")).length,n:sis.length}})}
-const kelasTxt=e=>e.k.length?e.k.map(kShort).join(", "):"semua rombel (lintas kelas)";
+const kelasTxt=e=>e.k.length?e.k.map(kShort).join(", "):e.bk||isBK(e.m)?"-":"semua rombel (lintas kelas)";
+const isBK=m=>!!m&&(/^BK$/i.test(m.kode||"")||m.kelompok==="Layanan"||/bimbingan/i.test(m.nama||""));
 function tblGuru(rows){return `<table><thead><tr><th>No</th><th>Kode</th><th class="l">Nama Guru</th><th>NIP</th><th class="l">Mata Pelajaran</th><th class="l">Kelas yang Diajar</th><th>Jml Kelas</th><th>Jml Siswa</th><th>JP</th><th>Wali Kelas</th></tr></thead><tbody>
   ${rows.map((r,i)=>r.mapel.map((e,j)=>`<tr>${j?"":`<td rowspan="${r.mapel.length}">${i+1}</td><td rowspan="${r.mapel.length}">${esc(r.g.kode||"")}</td><td class="l" rowspan="${r.mapel.length}">${esc(r.g.nama)}</td><td rowspan="${r.mapel.length}">${esc(r.g.nip||"-")}</td>`}<td class="l">${esc(e.m.nama)}</td><td class="l" style="white-space:normal">${esc(kelasTxt(e))}</td>${j?"":`<td rowspan="${r.mapel.length}">${r.nk||"-"}</td><td rowspan="${r.mapel.length}">${r.ns}</td><td rowspan="${r.mapel.length}">${r.jp||"-"}</td><td rowspan="${r.mapel.length}">${esc(r.wali.join(", ")||"-")}</td>`}</tr>`).join("")).join("")}</tbody></table>`}
 function tblWali(rows){const T=rows.reduce((a,r)=>({l:a.l+r.l,p:a.p+r.p,n:a.n+r.n}),{l:0,p:0,n:0});return `<table><thead><tr><th>No</th><th>Kelas</th><th class="l">Nama Wali Kelas</th><th>NIP</th><th>L</th><th>P</th><th>Jumlah Siswa</th></tr></thead><tbody>
@@ -911,6 +914,8 @@ async function demo(){
   X.mem={};
   mp.forEach(([id,kode,nama,urut,a,b,c])=>put("wk_mapel/"+id,{id,kode,nama,urut,jp7:a,jp8:b,jp9:c,kelompok:kode==="BK"?"Layanan":kode==="KKA"?"Pilihan":"Wajib"}));
   let g=1;const gid=()=>"g"+String(g++).padStart(2,"0");
+  put("wk_guru/gbk1",{id:"gbk1",kode:"G90",nama:"GURU BK SATU, S.Pd",nip:"-",mapelUtama:"m_BK"});put("wk_guru/gbk2",{id:"gbk2",kode:"G91",nama:"GURU BK DUA, S.Psi",nip:"-",mapelUtama:"m_BK"});
+  ["k8G","k8H","k8I","k8J"].forEach(k=>put("wk_tugas/t_bk_"+k,{id:"t_bk_"+k,kelasId:k,mapelId:"m_BK",guruId:"gbk1",jp:2}));
   lintas.forEach(([id,kode,nama],i)=>{put("wk_mapel/"+id,{id,kode,nama,urut:13+i,jp7:0,jp8:0,jp9:0,kelompok:"Wajib",lintas:"1"});put("wk_guru/ga"+i,{id:"ga"+i,kode:"GA"+i,nama:"GURU AGAMA "+kode+", S.Ag",nip:"-",mapelUtama:id})});
   const guru={};
   const L="ABCDEFGHIJ".split("");
