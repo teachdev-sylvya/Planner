@@ -217,17 +217,27 @@ function ensureDoc(kid,mid){const id=docId(kid,mid);if(!S.nilai[id])S.nilai[id]=
 
 /* ================= muat data ================= */
 async function loadAll(){
-  const [siswa,guru,kelas,mapel,tugas,sek,cfg,nilai]=await Promise.all([X.list("wk_siswa"),X.list("wk_guru"),X.list("wk_kelas"),X.list("wk_mapel"),X.list("wk_tugas"),X.get("wk_pengaturan/sekolah"),X.get("rp_cfg/umum"),X.list("rp_nilai")]);
+  const [siswa,guru,kelas,mapel,tugas,sek,cfg,nilai,skn]=await Promise.all([X.list("wk_siswa"),X.list("wk_guru"),X.list("wk_kelas"),X.list("wk_mapel"),X.list("wk_tugas"),X.get("wk_pengaturan/sekolah"),X.get("rp_cfg/umum"),X.list("rp_nilai"),X.list("wk_skenario").catch(()=>[])]);
   S.siswa=siswa;S.guru={};guru.forEach(g=>S.guru[g.id]=g);
   S.kelas=kelas.filter(k=>k.tingkat).sort((a,b)=>(+a.tingkat-+b.tingkat)||String(a.nama).localeCompare(String(b.nama)));
   S.mapel=mapel;S.mapelById={};mapel.forEach(m=>S.mapelById[m.id]=m);
-  S.tugas=tugas;S.sek=sek||{};
+  S.tugasLive=tugas;S.sek=sek||{};S.skn=(skn||[]).filter(x=>x&&x.id).sort((a,b)=>a.id==="sk_utama"?-1:b.id==="sk_utama"?1:(a.dibuat||0)-(b.dibuat||0));
   if(cfg)S.cfg=Object.assign(clone(DEFCFG),cfg);
   else{S.cfg=clone(DEFCFG);["tahun","semester","kktp7","kktp8","kktp9"].forEach(k=>{if(S.sek[k]!=null&&S.sek[k]!=="")S.cfg[k]=S.sek[k]})}
   S.nilai={};nilai.forEach(d=>{if(d&&d.id)S.nilai[d.id]=d});
+  pakaiSkema();
   if(!S.sel.kelas&&S.kelas[0])S.sel.kelas=S.kelas[0].id;
 }
 
+/* sumber pembagian tugas: yang sedang terbuka di Sistem Kurikulum, atau salah satu cadangan skema */
+const sknAktifId=()=>S.sek.skAktif||"sk_utama";
+const sknNamaR=x=>x?(x.nama||(x.id==="sk_utama"?"Data utama (semester berjalan)":"Cadangan")):"";
+function pakaiSkema(){
+  const pilih=S.cfg.sumberTugas||"";const t=pilih&&pilih!==sknAktifId()&&S.skn.find(x=>x.id===pilih);
+  if(t&&t.tugas){S.tugas=Object.values(t.tugas);S.sumberNama=sknNamaR(t)+" (cadangan)"}
+  else{S.tugas=S.tugasLive;const a=S.skn.find(x=>x.id===sknAktifId());S.sumberNama=(a?sknNamaR(a):"Data utama")+" — yang sedang terbuka di Sistem Kurikulum"}
+}
+const sumberInfo=()=>`<div class="row muted" style="margin:0 0 10px">📋 Pembagian tugas yang dipakai: <b style="color:var(--navy)">${esc(S.sumberNama||"")}</b> <button class="btn sm" onclick="S.view='atur';render()">Ganti</button></div>`;
 /* ================= navigasi ================= */
 const VIEWS=[["dasbor","Dasbor"],["unduh","⬇ Unduh Buku Nilai"],["impor","⬆ Impor Nilai"],["isi","✎ Isi & Periksa"],["leger","▦ Leger"],["rekap","👥 Rekap Guru & Wali"],["peringatan","⚠ Peringatan"],["atur","⚙ Pengaturan"]];
 function renderNav(){$("#nav").innerHTML=VIEWS.map(([k,t])=>`<button data-v="${k}" class="${S.view===k?"on":""}">${t}</button>`).join("")}
@@ -414,7 +424,7 @@ function vUnduh(){
   const gs=guruDenganTugas(),k=kelasById(S.sel.kelas)||S.kelas[0];
   const t=k?+k.tingkat:7;
   const belum=[];S.kelas.forEach(kk=>mapelJenjang(+kk.tingkat).forEach(m=>{if(!guruKM(kk.id,m.id).length)belum.push(`${kk.nama} ${m.kode||m.nama}`)}));
-  return `${nd}<div class="card"><h2>Unduh buku nilai Excel untuk guru</h2>
+  return `${nd}${sumberInfo()}<div class="card"><h2>Unduh buku nilai Excel untuk guru</h2>
   <p class="muted" style="margin-top:0">Setiap kelas jadi satu sheet. Guru mengisi nilai harian (tidak harus 10, rata-rata dihitung dari yang terisi), ASTS, dan ASAS; rata-rata, nilai rapor, dan keterangan terhitung otomatis, dan sel yang kosong atau di bawah KKTP langsung merah. Jangan ubah susunan kolom supaya file bisa diimpor kembali.</p>
   <label class="row"><input type="checkbox" id="prefill" checked> Sertakan nilai yang sudah ada di aplikasi (untuk melengkapi atau memperbaiki)</label>
   ${belum.length?`<div class="warnbox">⚠ ${belum.length} kelas × mapel belum punya guru di Pembagian Tugas, jadi tidak ikut di file per guru: ${esc(belum.slice(0,12).join(", "))}${belum.length>12?", …":""}. File per kelas tetap memuatnya.</div>`:""}
@@ -722,7 +732,7 @@ function vRekap(){
   const nd=noData();if(nd&&!S.kelas.length)return nd;
   const rg=rekapGuru(),rw=rekapWali();
   const tanpa=[];S.kelas.forEach(k=>mapelJenjang(+k.tingkat).forEach(m=>{if(!guruKM(k.id,m.id).length)tanpa.push(`${kShort(k)} ${m.kode||m.nama}`)}));
-  return `${nd}<div class="card"><div class="row"><h2 style="margin:0">Rekap guru & tugas mengajar <span class="muted">(${rg.length} guru)</span></h2><span style="flex:1"></span>
+  return `${nd}${sumberInfo()}<div class="card"><div class="row"><h2 style="margin:0">Rekap guru & tugas mengajar <span class="muted">(${rg.length} guru)</span></h2><span style="flex:1"></span>
    <button class="btn" id="rPrintG">🖨 Cetak</button><button class="btn" id="rPrintAll">🖨 Cetak keduanya</button><button class="btn p" id="rXls">⬇ Excel (guru + wali kelas)</button></div>
    <p class="muted">Diambil dari Pembagian Tugas di Sistem Kurikulum, khusus mapel rapor. Kalau ada yang salah, perbaiki di Pembagian Tugas lalu tekan ↻ Muat ulang data di Pengaturan.</p>
    ${tanpa.length?`<div class="warnbox">⚠ Belum ada guru untuk ${tanpa.length} kelas × mapel: ${esc(tanpa.slice(0,20).join(", "))}${tanpa.length>20?", …":""}</div>`:""}
@@ -819,6 +829,12 @@ function vAtur(){
    <div class="row"><label>Tahun pelajaran <input type="text" id="aTahun" value="${esc(c.tahun)}" style="width:110px"></label>
    <label>Semester <select id="aSem"><option ${c.semester==="Ganjil"?"selected":""}>Ganjil</option><option ${c.semester==="Genap"?"selected":""}>Genap</option></select></label></div>
    <p class="muted">Nilai tiap semester disimpan terpisah. Mengganti semester tidak menghapus nilai semester lain.</p></div>
+  <div class="card"><h2>Sumber pembagian tugas</h2>
+   <p class="muted" style="margin-top:0">Dipakai untuk nama guru di buku nilai, file per guru, dan rekap guru. Cadangan skema diambil dari Pembagian Tugas → Cadangan di Sistem Kurikulum. Data guru, siswa, dan wali kelas tidak ikut berubah.</p>
+   <select id="aSkn" style="max-width:100%"><option value="">Ikuti yang sedang terbuka di Sistem Kurikulum${S.skn.find(x=>x.id===sknAktifId())?` (sekarang: ${esc(sknNamaR(S.skn.find(x=>x.id===sknAktifId())))})`:""}</option>
+   ${S.skn.filter(x=>x.tugas).map(x=>`<option value="${esc(x.id)}" ${S.cfg.sumberTugas===x.id?"selected":""}>${esc(sknNamaR(x))}${x.id===sknAktifId()?" — sedang terbuka":""}${x.disimpan?` · disimpan ${new Date(x.disimpan).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})}`:""} · ${Object.keys(x.tugas).length} tugas</option>`).join("")}</select>
+   ${S.skn.length?"":`<p class="muted">Belum ada cadangan skema yang tersimpan di Sistem Kurikulum.</p>`}
+   <p class="muted">Sekarang memakai: <b>${esc(S.sumberNama||"")}</b></p></div>
   <div class="card"><h2>KKTP</h2><div class="row">${[7,8,9].map(t=>`<label>Kelas ${t} <input type="number" data-kk="${t}" value="${esc(c["kktp"+t])}" style="width:70px"></label>`).join("")}</div>
    <p class="muted">Rumus nilai rapor: (2 × rata-rata 10 nilai harian + ASTS + ASAS) ÷ 4, dibulatkan ke bilangan bulat. Rata-rata harian dihitung dari nilai harian yang terisi. Nilai maksimal 100.</p></div>
   <div class="card"><h2>Mapel di rapor</h2><p class="muted" style="margin-top:0">Diambil otomatis dari data mapel di Sistem Kurikulum. Ubah centangnya kalau perlu.</p>${[7,8,9].map(mj).join("")}<button class="btn sm" id="aMjReset">Kembalikan ke otomatis</button></div>
@@ -834,6 +850,7 @@ function vAtur(){
 }
 AFTER.atur=()=>{
   const upd=async(f)=>{f();await saveCfg();render()};
+  $("#aSkn").onchange=e=>upd(()=>{S.cfg.sumberTugas=e.target.value;pakaiSkema();toast("Pembagian tugas: "+S.sumberNama)});
   $("#aTahun").onchange=e=>upd(()=>S.cfg.tahun=e.target.value.trim());
   $("#aSem").onchange=e=>upd(()=>S.cfg.semester=e.target.value);
   $("#main").querySelectorAll("[data-kk]").forEach(i=>i.onchange=()=>{const v=num(i.value);if(v==null||isNaN(v)||v<0||v>100){toast("KKTP harus 0–100");return}upd(()=>S.cfg["kktp"+i.dataset.kk]=v)});
@@ -874,6 +891,8 @@ async function demo(){
     mp.forEach(m=>{if(!m[4+t-7]||m[1]==="BK")return;const gidd=guruMap[m[0]+t+(hi<5?0:1)];put(`wk_tugas/t_${t}${h}_${m[1]}`,{id:`t_${t}${h}_${m[1]}`,kelasId:kid,mapelId:m[0],guruId:gidd,jp:m[4+t-7]})});
     for(let i=0;i<32;i++){const id="s"+String(sn).padStart(5,"0");put("wk_siswa/"+id,{id,nama:NAMA1[(i+hi)%32]+" "+NAMA2[(sn*7)%10]+(i>=30?" "+t+h:""),nisn:"01"+String(10000000+sn*37),jk:i%2?"P":"L",agama:sn%17===0?"Kristen":sn%23===0?"Katolik":sn%41===0?"Hindu":sn%97===0?"Budha":"Islam",kelasId:kid,status:"Aktif"});sn++}}));
   put("wk_pengaturan/sekolah",{sekolah:"UPT SMP Negeri 5 Tangerang",tahun:"2026/2027",semester:"Ganjil",kktp7:78,kktp8:80,kktp9:82,kepsek:"H. MOHAMAD ISDARMANTO, M.Pd.",nipKepsek:"19790217 200501 1 010"});
+  {const T={};Object.keys(X.mem).filter(k=>k.startsWith("wk_tugas/")).forEach(k=>T[X.mem[k].id]=X.mem[k]);const T2=JSON.parse(JSON.stringify(T));Object.values(T2).forEach(t=>{if(t.mapelId==="m_MTK"&&t.kelasId==="k9J")t.guruId="g02"});
+   put("wk_skenario/sk_utama",{id:"sk_utama",nama:"Data utama (semester berjalan)",dibuat:1,disimpan:Date.now()-864e5*3,tugas:T});put("wk_skenario/skn_jan",{id:"skn_jan",nama:"Januari 2027 (Pak Is kepsek, Bu Rema cuti)",dibuat:2,disimpan:Date.now(),tugas:T2});}
   X.flush();await loadAll();render();toast("Data contoh dimuat (hanya di browser ini)");
 }
 
