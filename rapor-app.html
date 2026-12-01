@@ -727,6 +727,11 @@ function vRekap(){
    <p class="muted">Diambil dari Pembagian Tugas di Sistem Kurikulum, khusus mapel rapor. Kalau ada yang salah, perbaiki di Pembagian Tugas lalu tekan ↻ Muat ulang data di Pengaturan.</p>
    ${tanpa.length?`<div class="warnbox">⚠ Belum ada guru untuk ${tanpa.length} kelas × mapel: ${esc(tanpa.slice(0,20).join(", "))}${tanpa.length>20?", …":""}</div>`:""}
    <div class="tw">${tblGuru(rg)}</div></div>
+  <div class="card"><h2>Unduh daftar nama siswa (Excel)</h2>
+   <p class="muted" style="margin-top:0">Satu sheet per kelas, urut abjad: No, NIS, NISN, Nama Siswa, L/P, Agama, lengkap dengan wali kelas dan jumlah L/P.</p>
+   <div class="row"><b style="width:110px">Satu kelas</b><select id="dsK">${kelasOpts(S.sel.kelas)}</select><button class="btn p" id="dsKBtn">⬇ Unduh</button></div>
+   <div class="row"><b style="width:110px">Satu jenjang</b><select id="dsJ">${[7,8,9].map(x=>`<option value="${x}">Kelas ${x}</option>`).join("")}</select><button class="btn p" id="dsJBtn">⬇ Unduh (10 sheet)</button></div>
+   <div class="row"><b style="width:110px">Semua jenjang</b><button class="btn g" id="dsABtn">⬇ Unduh semua kelas dalam 1 file</button></div></div>
   <div class="card"><div class="row"><h2 style="margin:0">Rekap wali kelas <span class="muted">(${rw.length} kelas)</span></h2><span style="flex:1"></span><button class="btn" id="rPrintW">🖨 Cetak</button></div>
    <div class="tw" style="margin-top:8px">${tblWali(rw)}</div></div>`;
 }
@@ -760,9 +765,31 @@ async function xlsRekap(){
 AFTER.rekap=()=>{
   if(!$("#rXls"))return;
   $("#rPrintG").onclick=()=>printRekap("g");$("#rPrintW").onclick=()=>printRekap("w");$("#rPrintAll").onclick=()=>printRekap("all");
+  const busyB=async(b,f)=>{b.disabled=true;try{await f()}catch(x){toast(x.message||String(x),5000)}b.disabled=false};
+  $("#dsKBtn").onclick=e=>busyB(e.target,()=>{const k=kelasById($("#dsK").value);return xlsSiswa([k.id],`Daftar Siswa Kelas ${k.nama} - ${String(S.cfg.tahun).replace("/","-")}.xlsx`)});
+  $("#dsJBtn").onclick=e=>busyB(e.target,()=>{const t=+$("#dsJ").value;return xlsSiswa(S.kelas.filter(k=>+k.tingkat===t).sort(kSort).map(k=>k.id),`Daftar Siswa Kelas ${t} - ${String(S.cfg.tahun).replace("/","-")}.xlsx`)});
+  $("#dsABtn").onclick=e=>busyB(e.target,()=>xlsSiswa(S.kelas.slice().sort(kSort).map(k=>k.id),`Daftar Siswa Semua Kelas - ${String(S.cfg.tahun).replace("/","-")}.xlsx`));
   $("#rXls").onclick=async e=>{e.target.disabled=true;try{await xlsRekap()}catch(x){toast(x.message||String(x),5000)}e.target.disabled=false};
 };
 
+async function xlsSiswa(kids,name){
+  const wb=await newWb(),used=new Set();
+  for(const kid of kids){const k=kelasById(kid);if(!k)continue;const sis=siswaKelas(kid),w=S.guru[k.waliId];
+    const ws=wb.addWorksheet(safeSheet(k.nama,used),{views:[{state:"frozen",ySplit:6}]});
+    const hdr=["No","NIS","NISN","Nama Siswa","L/P","Agama"],n=hdr.length;
+    ws.mergeCells(1,1,1,n);ws.getCell(1,1).value=`DAFTAR SISWA KELAS ${String(k.nama).toUpperCase()}`;
+    ws.mergeCells(2,1,2,n);ws.getCell(2,1).value=`${(S.sek.sekolah||"UPT SMP Negeri 5 Tangerang").toUpperCase()} · TAHUN PELAJARAN ${S.cfg.tahun}`;
+    [1,2].forEach(r=>{const c=ws.getCell(r,1);c.font={bold:true,size:r===1?13:11};c.alignment={horizontal:"center"}});
+    ws.getCell(4,1).value="Wali Kelas";ws.getCell(4,1).font={bold:true};ws.getCell(4,3).value=": "+(w?w.nama:"-");
+    hdr.forEach((h,i)=>{const c=ws.getCell(6,i+1);c.value=h;c.font={bold:true};c.fill=FILL("FFDCE6F1");c.border=BORDER;c.alignment={horizontal:"center",vertical:"middle"}});ws.getRow(6).height=22;
+    sis.forEach((x,i)=>{[i+1,x.nis||"",x.nisn||"",String(x.nama||"").toUpperCase(),x.jk||"",x.agama||""].forEach((v,j)=>{const c=ws.getCell(7+i,j+1);c.value=v;c.border=BORDER;c.alignment={horizontal:j===3?"left":"center",vertical:"middle",shrinkToFit:j===3}})});
+    const r=7+sis.length+1,L=sis.filter(x=>/^l/i.test(x.jk||"")).length,P=sis.filter(x=>/^p/i.test(x.jk||"")).length;
+    ws.getCell(r,4).value=`Laki-laki: ${L}   Perempuan: ${P}   Jumlah: ${sis.length}`;ws.getCell(r,4).font={bold:true};
+    [5,12,13,40,6,11].forEach((w,i)=>ws.getColumn(i+1).width=w);
+    ws.pageSetup={paperSize:14,orientation:"portrait",fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:"6:6",margins:{left:.6,right:.5,top:.6,bottom:.6,header:.3,footer:.3}};
+  }
+  await saveWb(wb,name);
+}
 /* ================= PERINGATAN ================= */
 function vPeringatan(){
   const over=[],belumImpor=[],kosong=[],remed=[];
