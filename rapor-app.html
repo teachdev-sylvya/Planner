@@ -155,6 +155,7 @@ function guruAgama(nama){
   const re=new RegExp(nama.slice(0,5),"i");const ms=S.mapel.filter(m=>AGAMA_RE.test(m.nama||"")&&re.test(m.nama||""));
   const ids=new Set();S.tugas.forEach(t=>{if(ms.some(m=>m.id===t.mapelId))ids.add(t.guruId)});
   Object.values(S.guru).forEach(g=>{if(ms.some(m=>m.id===g.mapelUtama))ids.add(g.id)});
+  const man=S.cfg.guruAgamaManual&&S.cfg.guruAgamaManual[nama];if(man&&man.nama)return[{id:"manual-"+nama,nama:man.nama,nip:man.nip||""}];
   if(S.cfg.guruAgama&&S.cfg.guruAgama[nama])return[S.guru[S.cfg.guruAgama[nama]]].filter(Boolean);
   return[...ids].map(id=>S.guru[id]).filter(Boolean);
 }
@@ -427,7 +428,8 @@ function vUnduh(){
     <p class="muted" style="margin-top:0">Satu file per agama, satu sheet per jenjang, berisi siswa dari semua rombel dengan kolom Kelas. Nilainya masuk ke kolom Agama di leger masing-masing kelas. Siswa non-Islam tidak dimasukkan ke buku nilai PAI.</p>
     <div class="tw" style="max-height:none"><table><thead><tr><th class="l">Agama</th><th>Kelas 7</th><th>Kelas 8</th><th>Kelas 9</th><th class="l">Guru</th><th></th></tr></thead><tbody>
     ${ags.map(a=>`<tr><td class="l"><b>${esc(a.nama)}</b></td>${[7,8,9].map(t=>`<td>${(a.t[t]||[]).length||"-"}</td>`).join("")}
-      <td class="l"><select data-ga="${esc(a.nama)}"><option value="">${a.guru.length&&!(S.cfg.guruAgama||{})[a.nama]?esc(a.guru.map(gNama).join(", "))+" (otomatis)":"— pilih guru —"}</option>${gs.map(g=>`<option value="${esc(g.id)}" ${(S.cfg.guruAgama||{})[a.nama]===g.id?"selected":""}>${esc(g.nama)}</option>`).join("")}</select></td>
+      <td class="l"><select data-ga="${esc(a.nama)}"><option value="">${a.guru.length&&!(S.cfg.guruAgama||{})[a.nama]?esc(a.guru.map(gNama).join(", "))+" (otomatis)":"— pilih guru —"}</option>${gs.map(g=>`<option value="${esc(g.id)}" ${(S.cfg.guruAgama||{})[a.nama]===g.id?"selected":""}>${esc(g.nama)}</option>`).join("")}</select>
+      <div class="row" style="margin:4px 0 0"><span class="muted">atau ketik:</span><input type="text" data-gm="${esc(a.nama)}" data-f="nama" placeholder="Nama guru (kalau tidak ada di daftar)" value="${esc(((S.cfg.guruAgamaManual||{})[a.nama]||{}).nama||"")}" style="width:240px"><input type="text" data-gm="${esc(a.nama)}" data-f="nip" placeholder="NIP (boleh kosong)" value="${esc(((S.cfg.guruAgamaManual||{})[a.nama]||{}).nip||"")}" style="width:170px"></div></td>
       <td><button class="btn sm p" data-ag="${esc(a.nama)}">⬇ Unduh</button></td></tr>`).join("")}
     </tbody></table></div></div>`})()}
   <div class="card"><h2>Per guru <span class="muted">(${gs.length} guru, sesuai Pembagian Tugas)</span></h2>
@@ -455,6 +457,7 @@ AFTER.unduh=()=>{
   const busy=async(btn,fn)=>{const t=btn.textContent;btn.disabled=true;btn.textContent="Menyiapkan…";try{await fn()}catch(e){toast(e.message||String(e),5000)}btn.disabled=false;btn.textContent=t};
   $("#main").querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>busy(b,()=>unduhGuru(b.dataset.g)));
   $("#main").querySelectorAll("[data-ag]").forEach(b=>b.onclick=()=>busy(b,()=>unduhAgama(b.dataset.ag)));
+  $("#main").querySelectorAll("input[data-gm]").forEach(i=>i.onchange=async()=>{const n=i.dataset.gm;S.cfg.guruAgamaManual=S.cfg.guruAgamaManual||{};const o=S.cfg.guruAgamaManual[n]||{};o[i.dataset.f]=i.value.trim();if(!o.nama&&!o.nip)delete S.cfg.guruAgamaManual[n];else S.cfg.guruAgamaManual[n]=o;await saveCfg();toast("Guru agama "+n+" tersimpan");render()});
   $("#main").querySelectorAll("select[data-ga]").forEach(sl=>sl.onchange=async()=>{S.cfg.guruAgama=S.cfg.guruAgama||{};if(sl.value)S.cfg.guruAgama[sl.dataset.ga]=sl.value;else delete S.cfg.guruAgama[sl.dataset.ga];await saveCfg();render()});
   $("#uTk").onchange=()=>{$("#uMp").innerHTML=mapelOpts(+$("#uTk").value)};
   $("#uKelasBtn").onclick=e=>busy(e.target,async()=>{const kid=$("#uKelas").value,k=kelasById(kid);const wb=await newWb(),used=new Set();for(const m of mapelJenjang(+k.tingkat))await addBukuNilai(wb,kid,m.id,$("#prefill").checked,used);await saveWb(wb,`Buku Nilai Kelas ${k.nama} - ${semFile()}.xlsx`)});
@@ -775,7 +778,7 @@ async function demo(){
   let sn=1;
   [7,8,9].forEach(t=>L.forEach((h,hi)=>{const kid="k"+t+h;put("wk_kelas/"+kid,{id:kid,nama:["VII","VIII","IX"][t-7]+" "+h,tingkat:t,waliId:guruMap["m_MTK"+t+(hi<5?0:1)]});
     mp.forEach(m=>{if(!m[4+t-7]||m[1]==="BK")return;const gidd=guruMap[m[0]+t+(hi<5?0:1)];put(`wk_tugas/t_${t}${h}_${m[1]}`,{id:`t_${t}${h}_${m[1]}`,kelasId:kid,mapelId:m[0],guruId:gidd,jp:m[4+t-7]})});
-    for(let i=0;i<32;i++){const id="s"+String(sn).padStart(5,"0");put("wk_siswa/"+id,{id,nama:NAMA1[(i+hi)%32]+" "+NAMA2[(sn*7)%10]+(i>=30?" "+t+h:""),nisn:"01"+String(10000000+sn*37),jk:i%2?"P":"L",agama:sn%17===0?"Kristen":sn%23===0?"Katolik":sn%41===0?"Hindu":"Islam",kelasId:kid,status:"Aktif"});sn++}}));
+    for(let i=0;i<32;i++){const id="s"+String(sn).padStart(5,"0");put("wk_siswa/"+id,{id,nama:NAMA1[(i+hi)%32]+" "+NAMA2[(sn*7)%10]+(i>=30?" "+t+h:""),nisn:"01"+String(10000000+sn*37),jk:i%2?"P":"L",agama:sn%17===0?"Kristen":sn%23===0?"Katolik":sn%41===0?"Hindu":sn%97===0?"Budha":"Islam",kelasId:kid,status:"Aktif"});sn++}}));
   put("wk_pengaturan/sekolah",{sekolah:"UPT SMP Negeri 5 Tangerang",tahun:"2026/2027",semester:"Ganjil",kktp7:78,kktp8:80,kktp9:82,kepsek:"H. MOHAMAD ISDARMANTO, M.Pd.",nipKepsek:"19790217 200501 1 010"});
   X.flush();await loadAll();render();toast("Data contoh dimuat (hanya di browser ini)");
 }
