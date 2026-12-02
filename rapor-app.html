@@ -268,6 +268,33 @@ function noData(){
   return `<div class="warnbox"><b>Data sekolah belum terbaca.</b> ${IN_PLANNER?"Data siswa, kelas, dan mapel diambil dari Sistem Kurikulum di Planner. Pastikan datanya sudah terisi di sana, lalu tekan Muat ulang data.":"Aplikasi ini sedang dibuka di luar Planner Devy, jadi data sekolah tidak terbaca. Buka lewat Planner (menu Penilaian → Olah Nilai Rapor), atau coba dengan data contoh."}
   <div class="row">${IN_PLANNER?`<button class="btn" onclick="reload()">↻ Muat ulang data</button>`:`<button class="btn p" onclick="demo()">Coba dengan data contoh</button>`}</div></div>`;
 }
+/* sinkron dengan Teacher Dev: menjalankan mesin sinkron Teacher Dev di latar (iframe tersembunyi) */
+let SYNC_BUSY=false;
+function syncNotif(ok,judul,msg){let n=document.getElementById("syNotif");if(!n){n=document.createElement("div");n.id="syNotif";n.style.cssText="position:fixed;right:16px;bottom:24px;z-index:9999;max-width:380px;border-radius:14px;padding:12px 14px 12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:14px;line-height:1.4;display:flex;gap:10px;align-items:flex-start;cursor:pointer";n.onclick=()=>n.remove();document.body.appendChild(n)}
+  n.style.background=ok?"#ecfdf3":"#fef2f2";n.style.border="1px solid "+(ok?"#86efac":"#fca5a5");n.style.color=ok?"#14532d":"#7f1d1d";
+  n.innerHTML=`<span style="font-size:20px">${ok?"✅":"⚠️"}</span><span><b>${esc(judul)}</b><br>${msg}<br><span style="opacity:.7;font-size:12px">${new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})} · ketuk untuk menutup</span></span>`;
+  clearTimeout(syncNotif._t);syncNotif._t=setTimeout(()=>{const x=document.getElementById("syNotif");if(x)x.remove()},ok?10000:25000)}
+async function sinkronTD(){
+  if(!IN_PLANNER){toast("Sinkron hanya bisa dari dalam Planner");return}
+  if(SYNC_BUSY)return;SYNC_BUSY=true;
+  const b=document.getElementById("iSync");if(b){b.disabled=true;b.textContent="⏳ Menyinkronkan…"}
+  const P=window.parent,doc=P.document;
+  const ids=Object.keys(S.nilai);pushUndo("Sinkron dengan Teacher Dev",ids);
+  const before=JSON.stringify(S.nilai);
+  const hasil=await new Promise(res=>{let fr;const t=setTimeout(()=>fin({ok:false,err:"Waktu habis (tidak ada jawaban dari Teacher Dev). Coba lagi."}),45000);
+    function fin(r){clearTimeout(t);P.__tdSyncDone=null;try{fr&&fr.remove()}catch(e){}res(r)}
+    P.__tdSyncDone=fin;
+    fr=doc.createElement("iframe");fr.style.cssText="position:fixed;width:1px;height:1px;left:-9999px;top:0;border:0;opacity:0";fr.setAttribute("aria-hidden","true");
+    fr.src="teacher.html?sinkron=1&t="+Date.now();doc.body.appendChild(fr)});
+  try{await loadAll()}catch(e){}
+  /* buang titik urung kalau tidak ada yang berubah */
+  if(JSON.stringify(S.nilai)===before){S.undo.pop();undoBtn()}else{const u=S.undo[S.undo.length-1];if(u)Object.keys(S.nilai).forEach(id=>{if(!u.before.some(x=>x.id===id))u.before.push({id,doc:null})})}
+  SYNC_BUSY=false;render();
+  const res=hasil.res||[];const ok=res.filter(r=>!r.skip),lewat=res.filter(r=>r.skip),ubah=ok.filter(r=>r.tdCh||r.raCh||r.wnCh);
+  if(!hasil.ok){syncNotif(false,"Sinkron nilai gagal",esc(hasil.err||"Tidak diketahui"));return}
+  const baris=ok.map(r=>`• ${esc(r.kelasNama||r.k)}: ${r.cocok}/${r.total} siswa cocok${r.nBab?` · ${r.nBab} bab`:""}${r.tdCh||r.raCh||r.wnCh?" · <b>diperbarui</b>":" · sudah sama"}${r.tak&&r.tak.length?`<br>&nbsp;&nbsp;<span style="opacity:.8">tidak cocok: ${esc(r.tak.slice(0,5).join(", "))}${r.tak.length>5?"…":""}</span>`:""}`).join("<br>");
+  syncNotif(ok.length>0,ok.length?"Sinkron nilai berhasil":"Sinkron nilai gagal",(ubah.length?`Nilai ${esc(ubah.map(r=>r.kelasNama||r.k).join(", "))} diperbarui.`:"Semua nilai sudah sama.")+(hasil.info&&hasil.info.mapel?` <span style="opacity:.8">(${esc(hasil.info.mapel)} · ${esc(hasil.info.sem||"")})</span>`:"")+"<br>"+baris+(lewat.length?`<br>Dilewati: ${esc(lewat.map(r=>r.k+" — "+r.skip).join("; "))}`:""));
+}
 async function reload(){setSt("Memuat…");await loadAll();setSt("");render();toast("Data dimuat ulang")}
 
 /* ================= DASBOR ================= */
@@ -610,7 +637,7 @@ function vIsi(){
   return `${nd}<div class="card"><div class="row">
     <select id="iK">${kelasOpts(k.id)}</select><select id="iM">${mapelOpts(+k.tingkat,m.id)}</select>
     <span class="muted">Guru: ${esc(guruKM(k.id,m.id).map(gNama).join(", ")||"-")} · KKTP ${KK}</span><span style="flex:1"></span>
-    <button class="btn sm d" id="iDel" ${d?"":"disabled"}>🗑 Hapus nilai kelas & mapel ini</button></div>
+    ${IN_PLANNER?`<button class="btn sm p" id="iSync" onclick="sinkronTD()" title="Ambil nilai IPA dari Teacher Dev (harian 1–4 = rata-rata per bab) dan tukar ASTS/ASAS dua arah">🔄 Sinkron dengan Teacher Dev</button>`:""}<button class="btn sm d" id="iDel" ${d?"":"disabled"}>🗑 Hapus nilai kelas & mapel ini</button></div>
    <div class="row muted">Lengkap ${st.lengkap}/${st.n} · sel kosong ${st.kosong} · nilai rapor di bawah KKTP ${st.kurang} · &gt;100 ${st.over}${d&&d.sumber?` · sumber: ${esc(d.sumber)}`:""}</div>
    <p class="muted" style="margin:4px 0 8px">Ketik langsung atau tempel (Ctrl+V) blok nilai dari Excel. Tersimpan otomatis. Enter = turun ke bawah.</p>
    <div class="tw"><table class="grid"><thead><tr><th rowspan="2">No</th><th rowspan="2" class="nm l">Nama Siswa</th><th colspan="${nh}">Nilai Harian</th><th rowspan="2">Rata-rata<br>Harian</th><th rowspan="2">ASTS</th><th rowspan="2">ASAS</th><th rowspan="2">Nilai<br>Rapor</th><th rowspan="2">Ket.</th></tr>

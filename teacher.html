@@ -1284,7 +1284,7 @@ async function sySemua(manual){if(!syOn()&&!manual)return;if(SY.busy)return;SY.b
     logIt(true,ok.map(r=>r.k+(r.tdCh||r.raCh||r.wnCh?' (berubah)':'')).join(', ')+(lewat.length?' · dilewati '+lewat.map(r=>r.k).join(', '):''))}
   catch(e){SY.err=e.message||String(e);syNotif(false,SY.err);logIt(false,SY.err)}
   SY.busy=false;if(ui.view==='sinkron')SY.perluRender=true;if(SY.perluRender&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){SY.perluRender=false;render()}const el=$('#syStat');if(el)el.innerHTML=syStatTxt()}
-function syNotif(ok,msg){let n=$('#syNotif');if(!n){n=document.createElement('div');n.id='syNotif';n.style.cssText='position:fixed;right:16px;bottom:90px;z-index:9999;max-width:360px;border-radius:14px;padding:12px 14px 12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:14px;line-height:1.4;display:flex;gap:10px;align-items:flex-start;cursor:pointer';n.onclick=()=>{n.remove();go('sinkron')};document.body.appendChild(n)}
+function syNotif(ok,msg){if(typeof SY_HEADLESS!=='undefined'&&SY_HEADLESS)return;let n=$('#syNotif');if(!n){n=document.createElement('div');n.id='syNotif';n.style.cssText='position:fixed;right:16px;bottom:90px;z-index:9999;max-width:360px;border-radius:14px;padding:12px 14px 12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:14px;line-height:1.4;display:flex;gap:10px;align-items:flex-start;cursor:pointer';n.onclick=()=>{n.remove();go('sinkron')};document.body.appendChild(n)}
   n.style.background=ok?'#ecfdf3':'#fef2f2';n.style.border='1px solid '+(ok?'#86efac':'#fca5a5');n.style.color=ok?'#14532d':'#7f1d1d';
   n.innerHTML='<span style="font-size:20px">'+(ok?'✅':'⚠️')+'</span><span><b>'+(ok?'Sinkron nilai berhasil':'Sinkron nilai gagal')+'</b><br>'+esc(msg)+'<br><span style="opacity:.7;font-size:12px">'+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+' · ketuk untuk detail</span></span>';
   clearTimeout(SY.nt);SY.nt=setTimeout(()=>{const x=$('#syNotif');if(x)x.remove()},ok?8000:20000)}
@@ -2875,7 +2875,17 @@ document.addEventListener('focusin',e=>{const t=e.target;if(t.classList&&t.class
 document.addEventListener('focusout',e=>{if(e.target.classList&&e.target.classList.contains('cell'))setTimeout(()=>{const a=document.activeElement;if(!(a&&a.classList&&a.classList.contains('cell')))hidePick()},120)});
 window.addEventListener('scroll',placePick,true);window.addEventListener('resize',placePick);
 
-boot();setTimeout(()=>{if(typeof sySemua==='function')sySemua(false)},6000);
+var SY_HEADLESS=/[?&]sinkron=1/.test(location.search);
+boot();
+if(SY_HEADLESS){(async()=>{const P=window.parent,done=r=>{try{P.__tdSyncDone&&P.__tdSyncDone(r)}catch(e){}};
+  try{const t0=Date.now();while(!(Store.loadedApp&&Store.loadedKelas)&&Store.mode!=='local'&&Date.now()-t0<15000)await new Promise(r=>setTimeout(r,150));
+    if(!window.__inPlanner||Store.mode==='local')throw new Error('Penyimpanan Planner tidak tersambung');
+    if(!kelasList().length)throw new Error('Belum ada kelas di Teacher Dev');
+    await sySemua(true);
+    const t1=Date.now();while((Object.keys(Store.timers).length||Object.keys(Store.writing).length)&&Date.now()-t1<10000)await new Promise(r=>setTimeout(r,150));
+    done({ok:!SY.err,err:SY.err,res:JSON.parse(JSON.stringify(SY.res||[])),info:SY.ctxInfo||{}})}
+  catch(e){done({ok:false,err:e.message||String(e),res:[]})}})()}
+else setTimeout(()=>{if(typeof sySemua==='function')sySemua(false)},6000);
 })();
 </script>
 <script>(function(){var inP=false;try{inP=window.parent!==window&&!!window.parent.__plannerDevy}catch(e){}if(!inP)return;
