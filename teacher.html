@@ -700,7 +700,7 @@ function K(k){
   const d=D('kelas/'+k)||{};
   return {siswa:d.siswa||[],nilai:d.nilai||{},absen:d.absen||{},agenda:d.agenda||[]};
 }
-function saveK(k,obj){put('kelas/'+k,obj)}
+function saveK(k,obj){put('kelas/'+k,obj);if(typeof syJadwal==='function')syJadwal()}
 function modulList(){return ((D('app/modul')||{}).items||[]).slice()}
 function saveModul(items){put('app/modul',{items})}
 function buku(){return D('app/buku')||{}}
@@ -1227,6 +1227,64 @@ function arsipUnduh(tid){const meta=D('arsip/'+tid);if(!meta)return;const out={a
 
 
 
+
+/* ---------- sinkron dua arah: Teacher Dev ⇄ Olah Nilai Rapor ⇄ Nilai & Leger (Sistem Kurikulum) ---------- */
+const SY={busy:false,timer:null,last:null,msg:'',err:''};
+const syOn=()=>window.__inPlanner&&((D('app/sinkron')||{}).aktif!==false);
+const syR=v=>{if(v===''||v==null)return null;const n=Number(v);return isNaN(n)?null:Math.round(n*10)/10};
+async function syCtx(db){const [kelas,mapel,siswa,sek,cfg]=await Promise.all([rkList(db,'wk_kelas'),rkList(db,'wk_mapel'),rkList(db,'wk_siswa'),rkGet(db,'wk_pengaturan/sekolah'),rkGet(db,'rp_cfg/umum')]);
+  const C=Object.assign({tahun:'2026/2027',semester:'Ganjil'},sek&&{tahun:sek.tahun||'2026/2027',semester:sek.semester||'Ganjil'},cfg||{});
+  const st=D('app/sinkron')||{};const mid=st.mid||(mapel.find(m=>/^IPA$/i.test(m.kode||'')||/pengetahuan alam/i.test(m.nama||''))||{}).id;
+  return {db,kelas,mapel,siswa,C,mid,sem:/genap/i.test(C.semester)?'s2':'s1',semKey:(C.tahun+'-'+(/genap/i.test(C.semester)?'Genap':'Ganjil')).replace(/[^\w-]/g,'_'),jmlSLM:+(sek&&sek.jmlSLM)||4}}
+async function sySatu(ctx,k){const kd=K(k);const kw=ctx.kelas.find(x=>rkKl(x.nama)===rkKl(k));if(!kw||!ctx.mid)return {k,skip:'kelas/mapel tidak ditemukan di Sistem Kurikulum'};
+  const sem=ctx.sem;let nd=nilaiDoc(kd,sem);const kol=nd.kolom.filter(c=>c.ikut!==false&&!isUjian(c));const mode=kol.length<=10?'kolom':'bab';
+  const sisW=ctx.siswa.filter(x=>x.kelasId===kw.id&&!/keluar|mutasi|pindah|lulus|nonaktif|tidak aktif/i.test(x.status||''));
+  const by={};sisW.forEach(x=>{[x.nisn,x.nis].forEach(v=>{v=String(v||'').replace(/\D/g,'');if(v)by['n'+v]=x});by['m'+rkNm(x.nama)]=x});
+  const pair=[];kd.siswa.forEach(st=>{const w=[st.nisn,st.nis].map(v=>String(v||'').replace(/\D/g,'')).filter(Boolean).map(v=>by['n'+v]).find(Boolean)||by['m'+rkNm(st.nama)];if(w)pair.push({st,w})});
+  const raId=ctx.semKey+'__'+kw.id+'__'+ctx.mid,wnId=kw.id+'__'+ctx.mid;
+  const [ra0,wn0]=await Promise.all([rkGet(ctx.db,'rp_nilai/'+raId),rkGet(ctx.db,'wk_nilai/'+wnId)]);
+  const ra=ra0?JSON.parse(JSON.stringify(ra0)):{id:raId,sem:ctx.semKey,kelasId:kw.id,mapelId:ctx.mid,rows:{}};ra.rows=ra.rows||{};
+  const wn=wn0?JSON.parse(JSON.stringify(wn0)):{id:wnId,kelasId:kw.id,mapelId:ctx.mid,kolom:null,skor:{}};wn.skor=wn.skor||{};
+  const ST=Object.assign({},D('app/sinkron')||{});const key=k+'|'+sem;const base=JSON.parse(JSON.stringify((ST.base||{})[key]||{}));
+  const ujianKol=j=>nd.kolom.find(c=>(c.jenis||'')===j);
+  const tdGet=(st,slot)=>{const row=nd.data[st.id]||{};if(slot==='asts'||slot==='asas'){const c=ujianKol(slot.toUpperCase());return c?syR(nilaiAngka(row[c.id])):null}
+    const i=+slot.slice(1);if(mode==='kolom'){const c=kol[i];return c?syR(nilaiAngka(row[c.id])):null}const H=hitung(nd,st.id);const g=H.order[i];return g!=null?syR(H.avgs[g]):null};
+  let tdNew=null;const tdSet=(st,slot,v)=>{if(!tdNew)tdNew={kolom:nd.kolom.slice(),data:Object.assign({},nd.data)};
+    let c;if(slot==='asts'||slot==='asas'){const J=slot.toUpperCase();c=tdNew.kolom.find(x=>(x.jenis||'')===J);if(!c){c={id:uid(),nama:J,jenis:J,tanggal:today(),babId:'',ikut:true};tdNew.kolom.push(c)}}
+    else{const i=+slot.slice(1);const kk=tdNew.kolom.filter(x=>x.ikut!==false&&!isUjian(x));while(kk.length<=i){const nc={id:uid(),nama:'Harian '+(kk.length+1),jenis:'Formatif',tanggal:today(),babId:'',ikut:true};tdNew.kolom.push(nc);kk.push(nc)}c=kk[i]}
+    const r=Object.assign({},tdNew.data[st.id]||{});if(v==null)delete r[c.id];else r[c.id]=v;tdNew.data[st.id]=r};
+  const SLOT=[...Array.from({length:10},(_,i)=>'h'+i),'asts','asas'];
+  const raGet=(w,slot)=>{const r=ra.rows[w.id];if(!r)return null;return syR(slot[0]==='h'?(r.h||[])[+slot.slice(1)]:r[slot])};
+  const wnGet=(w,slot)=>{const r=wn.skor[w.id];if(!r)return null;return syR(slot[0]==='h'?r['slm'+(+slot.slice(1)+1)]:r[slot==='asts'?'sts':'sas'])};
+  let raCh=false,wnCh=false,tdCh=0,maxSlm=0;
+  pair.forEach(({st,w})=>{const b=base[w.id]||{};const nb={};
+    SLOT.forEach(slot=>{const td=tdGet(st,slot),rv=raGet(w,slot),wv=wnGet(w,slot),bv=b[slot]===undefined?null:b[slot];
+      const tdLock=slot[0]==='h'&&mode==='bab';
+      let v;if(td!==bv||tdLock)v=td;else if(rv!==bv)v=rv;else if(wv!==bv)v=wv;else v=bv;
+      if(b[slot]===undefined&&td==null)v=rv!=null?rv:wv;
+      if(!tdLock&&v!==td){tdSet(st,slot,v);tdCh++}
+      if(v!==rv){const r=ra.rows[w.id]=Object.assign({h:Array(10).fill(null),asts:null,asas:null},ra.rows[w.id]);r.h=(r.h||[]).slice();while(r.h.length<10)r.h.push(null);if(slot[0]==='h')r.h[+slot.slice(1)]=v;else r[slot]=v;raCh=true}
+      if(v!==wv){const r=wn.skor[w.id]=Object.assign({},wn.skor[w.id]);r[slot[0]==='h'?'slm'+(+slot.slice(1)+1):(slot==='asts'?'sts':'sas')]=v==null?'':v;wnCh=true}
+      if(slot[0]==='h'&&v!=null)maxSlm=Math.max(maxSlm,+slot.slice(1)+1);nb[slot]=v});
+    base[w.id]=nb});
+  if(raCh){ra.t=Date.now();ra.dari='Teacher Dev';await ctx.db.doc('rp_nilai/'+raId).set(rkPJ(ra))}
+  if(wnCh){let ko=wn.kolom&&wn.kolom.length?wn.kolom.slice():(()=>{const a=[];for(let i=1;i<=ctx.jmlSLM;i++)a.push({k:'slm'+i,l:'SLM '+i,t:'slm'});a.push({k:'sts',l:'STS',t:'sts'},{k:'sas',l:'SAS',t:'sas'});return a})();
+    let n=ko.filter(x=>x.t==='slm').length;while(n<maxSlm){n++;const at=ko.findIndex(x=>x.t!=='slm');ko.splice(at<0?ko.length:at,0,{k:'slm'+n,l:'SLM '+n,t:'slm'})}
+    wn.kolom=ko;wn.diubah=Date.now();wn.dari='Teacher Dev';await ctx.db.doc('wk_nilai/'+wnId).set(rkPJ(wn))}
+  if(tdNew){SY.self=true;Hist.label='Sinkron nilai '+k;kd.nilai=Object.assign({},kd.nilai,{[sem]:tdNew});saveK(k,kd);SY.self=false;SY.perluRender=true}
+  ST.base=Object.assign({},ST.base||{},{[key]:base});ST.waktu=Date.now();Hist.muted=true;put('app/sinkron',ST);Hist.muted=false;
+  return {k,cocok:pair.length,total:kd.siswa.length,tdCh,raCh,wnCh,mode}}
+async function sySemua(manual){if(!syOn()&&!manual)return;if(SY.busy)return;SY.busy=true;SY.err='';let db;
+  try{db=await rkDb();const ctx=await syCtx(db);const out=[];for(const k of kelasList())out.push(await sySatu(ctx,k));SY.last=Date.now();SY.res=out;
+    if(manual)toast('Sinkron selesai: '+out.map(r=>r.skip?r.k+' (dilewati)':r.k+' '+r.cocok+'/'+r.total+' siswa').join(', '))}
+  catch(e){SY.err=e.message||String(e);if(manual)toast('Sinkron gagal: '+SY.err)}
+  SY.busy=false;if(SY.perluRender&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){SY.perluRender=false;render()}const el=$('#syStat');if(el)el.innerHTML=syStatTxt()}
+function syJadwal(){if(!syOn()||SY.self)return;clearTimeout(SY.timer);SY.timer=setTimeout(()=>sySemua(false),2500)}
+function syStatTxt(){if(!window.__inPlanner)return '';if(!syOn())return 'Sinkron otomatis mati.';if(SY.err)return '<span style="color:#b91c1c">Sinkron gagal: '+esc(SY.err)+'</span>';
+  return SY.busy?'Menyinkronkan…':SY.last?'Tersinkron dengan Olah Nilai Rapor &amp; Nilai/Leger · '+new Date(SY.last).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'Sinkron otomatis aktif'}
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('#syNow,#syOff');if(!t)return;
+  if(t.id==='syNow')sySemua(true);else{const st=Object.assign({},D('app/sinkron')||{});st.aktif=st.aktif===false;put('app/sinkron',st);toast(st.aktif?'Sinkron otomatis dinyalakan':'Sinkron otomatis dimatikan');if(st.aktif)sySemua(true);else render()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>sySemua(false),800)});
 /* ---------- kirim nilai ke aplikasi Olah Nilai Rapor (penyimpanan Planner yang sama) ---------- */
 let RK=null;
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('#rkKirim,#rkGo,#rkBatal');if(!t)return;if(t.id==='rkKirim')rkBuka();else if(t.id==='rkGo')rkSimpan();else if(t.id==='rkBatal')rkBatalkan()});
@@ -1885,6 +1943,7 @@ function vNilai(){
   const conv=Object.entries(s.konversi);
   let body='<div class="bar">'+kelasSel('nKelas',k)+'<button class="btn sm pri" data-act="ncoladd">'+ic('plus')+'Kolom nilai</button><span style="flex:1"></span>'+
     (nd.kolom.length&&kd.siswa.length?'<button class="btn sm" data-act="fillnilai">🪄 Isi nilai kosong</button><button class="btn sm" data-act="nprint">'+ic('print')+'Cetak</button><button class="btn sm" data-act="nexport">'+ic('dl')+'Unduh Excel</button>'+(window.__inPlanner?'<button class="btn sm pri" id="rkKirim">📨 Kirim ke Olah Nilai Rapor</button>':'')+'<button class="btn sm" data-act="ncopy">'+ic('copy')+'Salin</button>':'')+'</div>';
+  if(window.__inPlanner)body+='<div class="small" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-4px 0 10px"><span>🔄</span><span id="syStat">'+syStatTxt()+'</span><button class="btn sm" id="syNow">Sinkron sekarang</button><button class="btn sm" id="syOff">'+(syOn()?'Matikan sinkron otomatis':'Nyalakan sinkron otomatis')+'</button></div>';
   body+='<div class="card" style="margin-bottom:14px;padding:12px 16px"><div class="chips"><span class="small" style="font-weight:700;margin-right:4px">Isi cepat:</span>'+
     conv.map(([a,n])=>'<button data-act="chip" data-v="'+esc(a)+'" class="'+(ui.chip===a?'on':'')+'">'+esc(a)+' <span style="font-weight:500;opacity:.7">'+n+'</span></button>').join('')+
     '<button data-act="chip" data-v="__del" class="'+(ui.chip==='__del'?'on':'')+'">Hapus</button>'+
@@ -2794,7 +2853,7 @@ document.addEventListener('focusin',e=>{const t=e.target;if(t.classList&&t.class
 document.addEventListener('focusout',e=>{if(e.target.classList&&e.target.classList.contains('cell'))setTimeout(()=>{const a=document.activeElement;if(!(a&&a.classList&&a.classList.contains('cell')))hidePick()},120)});
 window.addEventListener('scroll',placePick,true);window.addEventListener('resize',placePick);
 
-boot();
+boot();setTimeout(()=>{if(typeof sySemua==='function')sySemua(false)},6000);
 })();
 </script>
 <script>(function(){var inP=false;try{inP=window.parent!==window&&!!window.parent.__plannerDevy}catch(e){}if(!inP)return;
