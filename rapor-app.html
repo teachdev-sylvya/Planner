@@ -136,6 +136,7 @@ function num(v){if(v==null||v==="")return null;if(typeof v==="number")return isF
 const DEFCFG={tahun:"2026/2027",semester:"Ganjil",kktp7:78,kktp8:80,kktp9:82,nh:10,mapelJenjang:null,tempat:"Tangerang",tglRapor:"",jabKepsek:"Plt. Kepala UPT SMP Negeri 5 Tangerang"};
 const S={mode:"",siswa:[],guru:{},kelas:[],mapel:[],mapelById:{},tugas:[],sek:{},cfg:clone(DEFCFG),nilai:{},view:"dasbor",sel:{kelas:"",mapel:""},undo:[],imp:null};
 const NH=()=>10;
+const NHm=mid=>{const v=(S.cfg.nhMapel||{})[mid];if(v)return Math.min(10,+v);const m=S.mapelById&&S.mapelById[mid];return m&&(/^IPA$/i.test(m.kode||'')||/pengetahuan alam/i.test(m.nama||''))?4:NH()};
 const semKey=()=>(S.cfg.tahun+"-"+S.cfg.semester).replace(/[^\w-]/g,"_");
 const kktp=t=>+S.cfg["kktp"+t]||75;
 const docId=(kid,mid,sk)=>(sk||semKey())+"__"+kid+"__"+mid;
@@ -320,7 +321,7 @@ function safeSheet(n,used){let s=String(n).replace(/[\[\]:*?\/\\]/g," ").slice(0
 
 async function addBukuNilai(wb,kid,mid,prefill,used,ag){
   const k=ag?null:kelasById(kid),m=S.mapelById[mid];if((!k&&!ag)||!m)return;
-  const t=ag?+ag.tingkat:+k.tingkat,KK=kktp(t),nh=NH(),agama=isAgamaMapel(m);
+  const t=ag?+ag.tingkat:+k.tingkat,KK=kktp(t),nh=NHm(mid),agama=isAgamaMapel(m);
   const sis=ag?ag.sis:siswaKelas(kid).filter(s=>!agama||isMuslim(s));
   const rowOf=s=>{if(!prefill)return null;const dd=getDoc(s.kelasId,mid);return dd&&dd.rows?dd.rows[s.id]:null};
   const extra=ag?{h:"Kelas",w:8}:agama?{h:"Agama",w:10}:null;
@@ -599,7 +600,7 @@ function vIsi(){
   const k=kelasById(S.sel.kelas)||S.kelas[0];if(!k)return nd;S.sel.kelas=k.id;
   const ms=mapelJenjang(+k.tingkat);if(!ms.some(m=>m.id===S.sel.mapel))S.sel.mapel=ms[0]&&ms[0].id;
   const m=S.mapelById[S.sel.mapel];if(!m)return `<div class="card">Belum ada mapel untuk kelas ini.</div>`;
-  const KK=kktp(+k.tingkat),sis=siswaKelas(k.id),d=getDoc(k.id,m.id),nh=NH(),st=stats(k.id,m.id);
+  const KK=kktp(+k.tingkat),sis=siswaKelas(k.id),d=getDoc(k.id,m.id),nh=NHm(m.id),st=stats(k.id,m.id);
   const rows=sis.map((s,i)=>{const r=(d&&d.rows&&d.rows[s.id])||blankRow();const h=hitung(r);
     const inp=(v,f)=>`<td class="${f[0]==="h"&&v==null?"":cls(v,KK)}"><input data-s="${esc(s.id)}" data-f="${f}" value="${esc(fmt(v))}" inputmode="decimal"></td>`;
     return `<tr><td>${i+1}</td><td class="nm">${esc(s.nama)}${isAgamaMapel(m)&&!isMuslim(s)?` <span class="pill c-amb" title="Nilai dari buku nilai Agama ${esc(normAgama(s.agama))}">${esc(normAgama(s.agama))}</span>`:""}</td>
@@ -627,7 +628,7 @@ AFTER.isi=()=>{
   const kid=S.sel.kelas,mid=S.sel.mapel,id=docId(kid,mid);
   $("#iDel").onclick=()=>{const k=kelasById(kid),m=S.mapelById[mid];if(!confirm(`Hapus semua nilai ${m.nama} kelas ${k.nama}? Bisa dibatalkan dengan ↶ Urungkan.`))return;pushUndo(`hapus nilai ${k.nama} ${m.kode||m.nama}`,[id]);delete S.nilai[id];saveDoc(id,true);render();toast("Nilai dihapus. Tekan ↶ Urungkan untuk membatalkan.")};
   const tb=$("#main .grid tbody");if(!tb)return;
-  const inputs=[...tb.querySelectorAll("input")];const W=NH()+2;
+  const inputs=[...tb.querySelectorAll("input")];const W=NHm(mid)+2;
   const commit=(inp)=>{const raw=inp.value.trim();const v=num(raw);
     if(raw!==""&&isNaN(v)){toast("Isi dengan angka");inp.value="";}
     const val=raw===""||isNaN(v)?null:v;

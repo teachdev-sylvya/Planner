@@ -561,6 +561,7 @@ const IC={
   dl:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
   papan:'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20l2.5-4M16 20l-2.5-4M7 10.5c1.5-2 3 1.5 4.5 0s3-2 5.5 0"/>',
   tugas:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/>',
+  sync:'<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/>',
   rekap:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3M9 12l2 2 4-4M9 17h6"/>',
   print:'<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/>',
   copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
@@ -742,12 +743,12 @@ function parseNilai(raw,kol){
 /* ---------- UI state ---------- */
 const ui={view:'beranda',kelas:null,tgl:today(),sem:null,hadirMode:'harian',rekap:'bulan',bulan:today().slice(0,7),cal:today().slice(0,7),chip:null,agKelas:'semua',setKelas:null};
 function curKelas(){const l=kelasList();if(!ui.kelas||!l.includes(ui.kelas))ui.kelas=l[0]||null;return ui.kelas}
-const VIEWS=[['beranda','Beranda','home'],['hadir','Daftar Hadir','hadir'],['nilai','Daftar Nilai','nilai'],['agenda','Agenda Mengajar','agenda'],['tugas','Kantong Tugas','tugas'],['papan','Papan Tulis','papan'],['modul','Materi & Modul','modul'],['rekap','Rekap & Evaluasi','rekap'],['kalender','Kalender Akademik','kal'],['pengaturan','Pengaturan','set']];
+const VIEWS=[['beranda','Beranda','home'],['hadir','Daftar Hadir','hadir'],['nilai','Daftar Nilai','nilai'],['agenda','Agenda Mengajar','agenda'],['tugas','Kantong Tugas','tugas'],['papan','Papan Tulis','papan'],['modul','Materi & Modul','modul'],['rekap','Rekap & Evaluasi','rekap'],['sinkron','Sinkron Nilai','sync'],['kalender','Kalender Akademik','kal'],['pengaturan','Pengaturan','set']];
 
 function nav(){
   const s=S();
   $('#side').innerHTML='<div class="brand"><div class="logo">'+LOGO+'</div><div><b>Teacher Dev</b><small>Guru '+esc(s.mapel||'IPA')+(s.tahun?' · '+esc(s.tahun):'')+'</small></div></div>'+
-    VIEWS.map(v=>'<button class="nav'+(ui.view===v[0]?' on':'')+'" data-go="'+v[0]+'" title="'+v[1]+'">'+ic(v[2])+'<span class="nl">'+v[1]+'</span><span class="ns">'+({beranda:'Beranda',hadir:'Hadir',nilai:'Nilai',agenda:'Agenda',tugas:'Tugas',papan:'Papan',modul:'Modul',rekap:'Rekap',kalender:'Kalender',pengaturan:'Atur'}[v[0]]||v[1])+'</span></button>').join('')+
+    VIEWS.map(v=>'<button class="nav'+(ui.view===v[0]?' on':'')+'" data-go="'+v[0]+'" title="'+v[1]+'">'+ic(v[2])+'<span class="nl">'+v[1]+'</span><span class="ns">'+({beranda:'Beranda',hadir:'Hadir',nilai:'Nilai',agenda:'Agenda',tugas:'Tugas',papan:'Papan',modul:'Modul',rekap:'Rekap',sinkron:'Sinkron',kalender:'Kalender',pengaturan:'Atur'}[v[0]]||v[1])+'</span></button>').join('')+
     '<div class="sideart"><svg viewBox="0 0 200 120" width="100%" fill="none"><path d="M18 112c14-22 30-30 48-34" stroke="#8ccfb3" stroke-width="3" stroke-linecap="round"/><path d="M30 98c-9-8-9-18-2-23 5 8 6 16 2 23zM44 88c-7-9-5-19 3-22 3 9 3 16-3 22z" fill="#bfe6d4" stroke="#8ccfb3" stroke-width="2"/><rect x="62" y="70" width="70" height="14" rx="4" fill="#e9defa" stroke="#a98be0" stroke-width="2.5"/><rect x="58" y="84" width="78" height="14" rx="4" fill="#fde3ea" stroke="#f3a0b8" stroke-width="2.5"/><rect x="64" y="98" width="70" height="14" rx="4" fill="#d6f2e7" stroke="#8ccfb3" stroke-width="2.5"/><path d="M152 30h16M155 30v24l-16 34a7 7 0 0 0 6 10h30a7 7 0 0 0 6-10l-16-34V30" stroke="#a98be0" stroke-width="2.5" stroke-linejoin="round"/><path d="M144 80h34l6 12a5 5 0 0 1-5 6h-36a5 5 0 0 1-5-6z" fill="#f9c6d4"/><circle cx="100" cy="36" r="4" fill="#a98be0"/><ellipse cx="100" cy="36" rx="22" ry="8" stroke="#a98be0" stroke-width="2"/><ellipse cx="100" cy="36" rx="22" ry="8" stroke="#8ccfb3" stroke-width="2" transform="rotate(60 100 36)"/><ellipse cx="100" cy="36" rx="22" ry="8" stroke="#f3a0b8" stroke-width="2" transform="rotate(120 100 36)"/><path d="M30 26l2.5 5 5 2.5-5 2.5-2.5 5-2.5-5-5-2.5 5-2.5z" fill="#f7cf6b"/><path d="M182 12c-2-3-7-1-5 3 1 2 5 5 5 5s4-3 5-5c2-4-3-6-5-3z" fill="#f6a8bd"/></svg></div><div class="foot">'+esc(s.guru||'')+'<br>'+esc(s.sekolah||'')+'</div>';
   const bn=[['beranda','Beranda','home'],['hadir','Hadir','hadir'],['nilai','Nilai','nilai'],['agenda','Agenda','agenda']];
   const more=['modul','kalender','pengaturan'].includes(ui.view);
@@ -769,7 +770,7 @@ const NAV={stack:[],last:null,lastState:null,skip:false};
 function navState(){return {view:ui.view,tgId:ui.tgId||null,tgTab:ui.tgTab||'daftar',rkKelas:ui.rkKelas||'semua',hadirMode:ui.hadirMode}}
 function navKey(st){return JSON.stringify([st.view,st.view==='tugas'?[st.tgId,st.tgTab]:0,st.view==='rekap'?st.rkKelas:0,st.view==='hadir'?st.hadirMode:0])}
 function navTrack(){const st=navState();const k=navKey(st);if(NAV.last&&NAV.last!==k&&!NAV.skip){NAV.stack.push(NAV.lastState);if(NAV.stack.length>40)NAV.stack.shift()}NAV.skip=false;NAV.last=k;NAV.lastState=st}
-const VNAME={beranda:'Beranda',hadir:'Daftar Hadir',nilai:'Daftar Nilai',agenda:'Agenda',tugas:'Kantong Tugas',papan:'Papan Tulis',modul:'Materi & Modul',rekap:'Rekap',kalender:'Kalender',pengaturan:'Pengaturan'};
+const VNAME={beranda:'Beranda',hadir:'Daftar Hadir',nilai:'Daftar Nilai',agenda:'Agenda',tugas:'Kantong Tugas',papan:'Papan Tulis',modul:'Materi & Modul',rekap:'Rekap',sinkron:'Sinkron',kalender:'Kalender',pengaturan:'Pengaturan'};
 function navBackBtn(){const p=NAV.stack[NAV.stack.length-1];if(!p)return '';return '<div class="backrow"><button class="backb" data-act="navback" title="Kembali ke menu sebelumnya">‹ Kembali<span> ke '+esc(VNAME[p.view]||'sebelumnya')+(p.view==='tugas'&&p.tgId?' (tugas)':p.view==='rekap'&&p.rkKelas!=='semua'?' '+esc(p.rkKelas):'')+'</span></button></div>'}
 function navBack(){
   if($('#fv')){fvClose();return}if($('#tv')){tvClose();return}if($('#sv')){closeSlides();return}if($('#layer').children.length){closeLayer();return}
@@ -781,7 +782,7 @@ function render(){
   pendingRender=false;hidePick();
   navTrack();
   nav();
-  const f={beranda:vBeranda,hadir:vHadir,nilai:vNilai,agenda:vAgenda,tugas:vTugas,papan:vPapan,modul:vModul,rekap:vRekap,kalender:vKalender,pengaturan:vSet}[ui.view]||vBeranda;
+  const f={beranda:vBeranda,hadir:vHadir,nilai:vNilai,agenda:vAgenda,tugas:vTugas,papan:vPapan,modul:vModul,rekap:vRekap,sinkron:vSinkron,kalender:vKalender,pengaturan:vSet}[ui.view]||vBeranda;
   const y=window.scrollY;
   $('#main').innerHTML=arsipBar()+navBackBtn()+(ui.view==='kalender'||ui.view==='papan'?'':mHint())+'<div class="vw vw-'+ui.view+'">'+f()+'</div>';
   if(ui.view==='papan')pbSetup();
@@ -1237,7 +1238,7 @@ async function syCtx(db){const [kelas,mapel,siswa,sek,cfg]=await Promise.all([rk
   const st=D('app/sinkron')||{};const mid=st.mid||(mapel.find(m=>/^IPA$/i.test(m.kode||'')||/pengetahuan alam/i.test(m.nama||''))||{}).id;
   return {db,kelas,mapel,siswa,C,mid,sem:/genap/i.test(C.semester)?'s2':'s1',semKey:(C.tahun+'-'+(/genap/i.test(C.semester)?'Genap':'Ganjil')).replace(/[^\w-]/g,'_'),jmlSLM:+(sek&&sek.jmlSLM)||4}}
 async function sySatu(ctx,k){const kd=K(k);const kw=ctx.kelas.find(x=>rkKl(x.nama)===rkKl(k));if(!kw||!ctx.mid)return {k,skip:'kelas/mapel tidak ditemukan di Sistem Kurikulum'};
-  const sem=ctx.sem;let nd=nilaiDoc(kd,sem);const kol=nd.kolom.filter(c=>c.ikut!==false&&!isUjian(c));const mode=kol.length<=10?'kolom':'bab';
+  const sem=ctx.sem;let nd=nilaiDoc(kd,sem);const kol=nd.kolom.filter(c=>c.ikut!==false&&!isUjian(c));const mode='bab';const NHS=4;const nBab=grupNilai(nd).length;
   const sisW=ctx.siswa.filter(x=>x.kelasId===kw.id&&!/keluar|mutasi|pindah|lulus|nonaktif|tidak aktif/i.test(x.status||''));
   const by={};sisW.forEach(x=>{[x.nisn,x.nis].forEach(v=>{v=String(v||'').replace(/\D/g,'');if(v)by['n'+v]=x});by['m'+rkNm(x.nama)]=x});
   const pair=[];kd.siswa.forEach(st=>{const w=[st.nisn,st.nis].map(v=>String(v||'').replace(/\D/g,'')).filter(Boolean).map(v=>by['n'+v]).find(Boolean)||by['m'+rkNm(st.nama)];if(w)pair.push({st,w})});
@@ -1248,7 +1249,8 @@ async function sySatu(ctx,k){const kd=K(k);const kw=ctx.kelas.find(x=>rkKl(x.nam
   const ST=Object.assign({},D('app/sinkron')||{});const key=k+'|'+sem;const base=JSON.parse(JSON.stringify((ST.base||{})[key]||{}));
   const ujianKol=j=>nd.kolom.find(c=>(c.jenis||'')===j);
   const tdGet=(st,slot)=>{const row=nd.data[st.id]||{};if(slot==='asts'||slot==='asas'){const c=ujianKol(slot.toUpperCase());return c?syR(nilaiAngka(row[c.id])):null}
-    const i=+slot.slice(1);if(mode==='kolom'){const c=kol[i];return c?syR(nilaiAngka(row[c.id])):null}const H=hitung(nd,st.id);const g=H.order[i];return g!=null?syR(H.avgs[g]):null};
+    const i=+slot.slice(1);if(i>=NHS)return null;const H=hitung(nd,st.id);const av=H.order.map(g=>H.avgs[g]);if(!av.length)return null;
+    if(av.length<=NHS||i<NHS-1)return av[i]!=null?syR(av[i]):null;const rest=av.slice(NHS-1).filter(v=>v!=null);return rest.length?syR(rest.reduce((a,b)=>a+b,0)/rest.length):null};
   let tdNew=null;const tdSet=(st,slot,v)=>{if(!tdNew)tdNew={kolom:nd.kolom.slice(),data:Object.assign({},nd.data)};
     let c;if(slot==='asts'||slot==='asas'){const J=slot.toUpperCase();c=tdNew.kolom.find(x=>(x.jenis||'')===J);if(!c){c={id:uid(),nama:J,jenis:J,tanggal:today(),babId:'',ikut:true};tdNew.kolom.push(c)}}
     else{const i=+slot.slice(1);const kk=tdNew.kolom.filter(x=>x.ikut!==false&&!isUjian(x));while(kk.length<=i){const nc={id:uid(),nama:'Harian '+(kk.length+1),jenis:'Formatif',tanggal:today(),babId:'',ikut:true};tdNew.kolom.push(nc);kk.push(nc)}c=kk[i]}
@@ -1261,7 +1263,7 @@ async function sySatu(ctx,k){const kd=K(k);const kw=ctx.kelas.find(x=>rkKl(x.nam
     SLOT.forEach(slot=>{const td=tdGet(st,slot),rv=raGet(w,slot),wv=wnGet(w,slot),bv=b[slot]===undefined?null:b[slot];
       const tdLock=slot[0]==='h'&&mode==='bab';
       let v;if(td!==bv||tdLock)v=td;else if(rv!==bv)v=rv;else if(wv!==bv)v=wv;else v=bv;
-      if(b[slot]===undefined&&td==null)v=rv!=null?rv:wv;
+      if(b[slot]===undefined&&td==null&&!tdLock)v=rv!=null?rv:wv;
       if(!tdLock&&v!==td){tdSet(st,slot,v);tdCh++}
       if(v!==rv){const r=ra.rows[w.id]=Object.assign({h:Array(10).fill(null),asts:null,asas:null},ra.rows[w.id]);r.h=(r.h||[]).slice();while(r.h.length<10)r.h.push(null);if(slot[0]==='h')r.h[+slot.slice(1)]=v;else r[slot]=v;raCh=true}
       if(v!==wv){const r=wn.skor[w.id]=Object.assign({},wn.skor[w.id]);r[slot[0]==='h'?'slm'+(+slot.slice(1)+1):(slot==='asts'?'sts':'sas')]=v==null?'':v;wnCh=true}
@@ -1273,12 +1275,32 @@ async function sySatu(ctx,k){const kd=K(k);const kw=ctx.kelas.find(x=>rkKl(x.nam
     wn.kolom=ko;wn.diubah=Date.now();wn.dari='Teacher Dev';await ctx.db.doc('wk_nilai/'+wnId).set(rkPJ(wn))}
   if(tdNew){SY.self=true;Hist.label='Sinkron nilai '+k;kd.nilai=Object.assign({},kd.nilai,{[sem]:tdNew});saveK(k,kd);SY.self=false;SY.perluRender=true}
   ST.base=Object.assign({},ST.base||{},{[key]:base});ST.waktu=Date.now();Hist.muted=true;put('app/sinkron',ST);Hist.muted=false;
-  return {k,cocok:pair.length,total:kd.siswa.length,tdCh,raCh,wnCh,mode}}
-async function sySemua(manual){if(!syOn()&&!manual)return;if(SY.busy)return;SY.busy=true;SY.err='';let db;
-  try{db=await rkDb();const ctx=await syCtx(db);const out=[];for(const k of kelasList())out.push(await sySatu(ctx,k));SY.last=Date.now();SY.res=out;
-    if(manual)toast('Sinkron selesai: '+out.map(r=>r.skip?r.k+' (dilewati)':r.k+' '+r.cocok+'/'+r.total+' siswa').join(', '))}
-  catch(e){SY.err=e.message||String(e);if(manual)toast('Sinkron gagal: '+SY.err)}
-  SY.busy=false;if(SY.perluRender&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){SY.perluRender=false;render()}const el=$('#syStat');if(el)el.innerHTML=syStatTxt()}
+  return {k,kelasNama:kw.nama,cocok:pair.length,total:kd.siswa.length,tak:kd.siswa.filter(x=>!pair.some(p=>p.st===x)).map(x=>x.nama),tdCh,raCh,wnCh,nBab,nKol:kol.length,waktu:Date.now()}}
+async function sySemua(manual){if(!syOn()&&!manual)return;if(SY.busy)return;SY.busy=true;SY.err='';let db;const el0=$('#syStat');if(el0)el0.innerHTML=syStatTxt();
+  const logIt=(ok,ket)=>{const L=Object.assign({},D('app/sinkron')||{});L.log=[{w:Date.now(),ok,manual:!!manual,ket},...(L.log||[])].slice(0,15);Hist.muted=true;put('app/sinkron',L);Hist.muted=false};
+  try{db=await rkDb();const ctx=await syCtx(db);if(!ctx.mid)throw new Error('Mapel IPA tidak ditemukan di Sistem Kurikulum');const out=[];for(const k of kelasList())out.push(await sySatu(ctx,k));SY.last=Date.now();SY.res=out;SY.ctxInfo={sem:ctx.C.semester+' '+ctx.C.tahun,mapel:(ctx.mapel.find(m=>m.id===ctx.mid)||{}).nama||''};
+    const ok=out.filter(r=>!r.skip),ubah=ok.filter(r=>r.tdCh||r.raCh||r.wnCh),lewat=out.filter(r=>r.skip);
+    if(manual||ubah.length||lewat.length)syNotif(!lewat.length||ok.length>0,(ubah.length?'Nilai '+ubah.map(r=>r.k).join(', ')+' diperbarui':'Semua nilai sudah sama')+(lewat.length?' · dilewati: '+lewat.map(r=>r.k).join(', '):''));
+    logIt(true,ok.map(r=>r.k+(r.tdCh||r.raCh||r.wnCh?' (berubah)':'')).join(', ')+(lewat.length?' · dilewati '+lewat.map(r=>r.k).join(', '):''))}
+  catch(e){SY.err=e.message||String(e);syNotif(false,SY.err);logIt(false,SY.err)}
+  SY.busy=false;if(ui.view==='sinkron')SY.perluRender=true;if(SY.perluRender&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){SY.perluRender=false;render()}const el=$('#syStat');if(el)el.innerHTML=syStatTxt()}
+function syNotif(ok,msg){let n=$('#syNotif');if(!n){n=document.createElement('div');n.id='syNotif';n.style.cssText='position:fixed;right:16px;bottom:90px;z-index:9999;max-width:360px;border-radius:14px;padding:12px 14px 12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:14px;line-height:1.4;display:flex;gap:10px;align-items:flex-start;cursor:pointer';n.onclick=()=>{n.remove();go('sinkron')};document.body.appendChild(n)}
+  n.style.background=ok?'#ecfdf3':'#fef2f2';n.style.border='1px solid '+(ok?'#86efac':'#fca5a5');n.style.color=ok?'#14532d':'#7f1d1d';
+  n.innerHTML='<span style="font-size:20px">'+(ok?'✅':'⚠️')+'</span><span><b>'+(ok?'Sinkron nilai berhasil':'Sinkron nilai gagal')+'</b><br>'+esc(msg)+'<br><span style="opacity:.7;font-size:12px">'+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+' · ketuk untuk detail</span></span>';
+  clearTimeout(SY.nt);SY.nt=setTimeout(()=>{const x=$('#syNotif');if(x)x.remove()},ok?8000:20000)}
+function vSinkron(){const L=D('app/sinkron')||{};const R=SY.res||[];const jam=t=>new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  if(!window.__inPlanner)return head('Sinkron Nilai','Teacher Dev ⇄ Olah Nilai Rapor ⇄ Nilai & Leger')+'<div class="card empty">Sinkron hanya bisa dari Teacher Dev di dalam Planner.</div>';
+  const right='<button class="btn pri" id="syNow">'+ic('sync')+(SY.busy?'Menyinkronkan…':'Sinkron sekarang')+'</button>';
+  let h='<div class="card" style="padding:14px 18px;margin-bottom:14px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font-size:22px">'+(SY.err?'⚠️':SY.busy?'⏳':SY.last?'✅':'🔄')+'</span><span id="syStat" style="flex:1">'+syStatTxt()+'</span><button class="btn sm" id="syOff">'+(syOn()?'Matikan sinkron otomatis':'Nyalakan sinkron otomatis')+'</button></div>'+
+    '<p class="small muted" style="margin:8px 0 0">Nilai IPA disinkronkan otomatis beberapa detik setelah nilai diubah, saat Teacher Dev dibuka, dan saat kembali ke tab ini. Setiap selesai muncul notifikasi ✅ berhasil / ⚠️ gagal di pojok kanan bawah.</p></div>';
+  h+='<div class="card" style="padding:14px 18px;margin-bottom:14px"><b>Cara nilai dipindahkan</b><ul class="small" style="margin:6px 0 0;padding-left:18px;line-height:1.6">'+
+    '<li><b>Nilai harian 1–4</b> di Olah Nilai Rapor = <b>rata-rata tiap bab</b> di Teacher Dev (urut bab). Kalau lebih dari 4 bab, bab ke-4 dst. dirata-ratakan jadi Harian 4.</li>'+
+    '<li><b>SLM 1–4</b> di Nilai &amp; Leger diisi sama dengan Harian 1–4.</li>'+
+    '<li><b>ASTS / ASAS</b> (STS / SAS) sinkron dua arah: diubah di mana pun, ikut berubah di yang lain.</li>'+
+    '<li>Nilai harian hanya mengalir dari Teacher Dev (rata-rata bab tidak bisa dipecah balik ke tugas). Kalau diubah di Olah Nilai, dikembalikan ke rata-rata Teacher Dev saat sinkron berikutnya.</li></ul></div>';
+  if(R.length)h+='<div class="card" style="padding:0;margin-bottom:14px;overflow:auto"><table class="tbl"><thead><tr><th>Kelas</th><th>Siswa cocok</th><th>Bab</th><th>Hasil sinkron terakhir</th></tr></thead><tbody>'+R.map(r=>'<tr><td><b>'+esc(r.k)+'</b>'+(r.kelasNama?'<div class="small muted">'+esc(r.kelasNama)+'</div>':'')+'</td><td>'+(r.skip?'–':r.cocok+' / '+r.total+(r.tak&&r.tak.length?'<div class="small" style="color:#b91c1c">Tidak cocok: '+esc(r.tak.join(', '))+'</div>':''))+'</td><td>'+(r.skip?'–':r.nBab+' bab'+(r.nBab>4?' <span class="small" style="color:#b45309">(bab 4+ digabung)</span>':''))+'</td><td>'+(r.skip?'<span style="color:#b91c1c">Dilewati: '+esc(r.skip)+'</span>':[r.tdCh?'Teacher Dev diperbarui ('+r.tdCh+' nilai)':'',r.raCh?'Olah Nilai Rapor diperbarui':'',r.wnCh?'Nilai &amp; Leger diperbarui':''].filter(Boolean).join('<br>')||'✓ sudah sama')+'</td></tr>').join('')+'</tbody></table><div class="small muted" style="padding:8px 14px">Semester '+esc((SY.ctxInfo||{}).sem||'')+' · '+esc((SY.ctxInfo||{}).mapel||'')+'</div></div>';
+  h+='<div class="card" style="padding:14px 18px"><b>Riwayat sinkron</b>'+((L.log||[]).length?'<ul class="small" style="margin:6px 0 0;padding-left:0;list-style:none;line-height:1.7">'+L.log.map(x=>'<li>'+(x.ok?'✅':'⚠️')+' '+jam(x.w)+(x.manual?' · manual':' · otomatis')+' — '+esc(x.ket||'')+'</li>').join('')+'</ul>':'<div class="small muted">Belum ada.</div>')+'</div>';
+  return head('Sinkron Nilai','Teacher Dev ⇄ Olah Nilai Rapor ⇄ Nilai & Leger (Sistem Kurikulum)',right)+h}
 function syJadwal(){if(!syOn()||SY.self)return;clearTimeout(SY.timer);SY.timer=setTimeout(()=>sySemua(false),2500)}
 function syStatTxt(){if(!window.__inPlanner)return '';if(!syOn())return 'Sinkron otomatis mati.';if(SY.err)return '<span style="color:#b91c1c">Sinkron gagal: '+esc(SY.err)+'</span>';
   return SY.busy?'Menyinkronkan…':SY.last?'Tersinkron dengan Olah Nilai Rapor &amp; Nilai/Leger · '+new Date(SY.last).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'Sinkron otomatis aktif'}
