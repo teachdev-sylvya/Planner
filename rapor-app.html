@@ -628,6 +628,7 @@ function vIsi(){
   const ms=mapelJenjang(+k.tingkat);if(!ms.some(m=>m.id===S.sel.mapel))S.sel.mapel=ms[0]&&ms[0].id;
   const m=S.mapelById[S.sel.mapel];if(!m)return `<div class="card">Belum ada mapel untuk kelas ini.</div>`;
   const KK=kktp(+k.tingkat),sis=siswaKelas(k.id),d=getDoc(k.id,m.id),nh=NHm(m.id),st=stats(k.id,m.id);
+  const A=S.autoCfg||(S.autoCfg={v:null,cols:["asts","asas"],mode:"kosong",cak:"kelas"});
   const rows=sis.map((s,i)=>{const r=(d&&d.rows&&d.rows[s.id])||blankRow();const h=hitung(r);
     const inp=(v,f)=>`<td class="${f[0]==="h"&&v==null?"":cls(v,KK)}"><input data-s="${esc(s.id)}" data-f="${f}" value="${esc(fmt(v))}" inputmode="decimal"></td>`;
     return `<tr><td>${i+1}</td><td class="nm">${esc(s.nama)}${isAgamaMapel(m)&&!isMuslim(s)?` <span class="pill c-amb" title="Nilai dari buku nilai Agama ${esc(normAgama(s.agama))}">${esc(normAgama(s.agama))}</span>`:""}</td>
@@ -637,7 +638,21 @@ function vIsi(){
   return `${nd}<div class="card"><div class="row">
     <select id="iK">${kelasOpts(k.id)}</select><select id="iM">${mapelOpts(+k.tingkat,m.id)}</select>
     <span class="muted">Guru: ${esc(guruKM(k.id,m.id).map(gNama).join(", ")||"-")} · KKTP ${KK}</span><span style="flex:1"></span>
-    ${IN_PLANNER?`<button class="btn sm p" id="iSync" onclick="sinkronTD()" title="Ambil nilai IPA dari Teacher Dev (harian 1–4 = rata-rata per bab) dan tukar ASTS/ASAS dua arah">🔄 Sinkron dengan Teacher Dev</button>`:""}<button class="btn sm d" id="iDel" ${d?"":"disabled"}>🗑 Hapus nilai kelas & mapel ini</button></div>
+    ${IN_PLANNER?`<button class="btn sm p" id="iSync" onclick="sinkronTD()" title="Ambil nilai IPA dari Teacher Dev (harian 1–4 = rata-rata per bab) dan tukar ASTS/ASAS dua arah">🔄 Sinkron dengan Teacher Dev</button>`:""}<button class="btn sm" id="iAutoBtn">🪄 Isi otomatis KKTP</button><button class="btn sm d" id="iDel" ${d?"":"disabled"}>🗑 Hapus nilai kelas & mapel ini</button></div>
+   <div id="iAuto" class="card" style="display:${S.autoOpen?"block":"none"};background:#fffaf0;border:1px solid #f1d9a8;margin:8px 0;padding:10px 14px">
+    <div class="row" style="gap:14px;align-items:center;flex-wrap:wrap"><b>🪄 Isi otomatis dengan KKTP</b>
+     <label>Nilai <input id="aV" type="number" min="0" max="100" step="0.5" value="${A.v!=null?A.v:KK}" style="width:70px"></label>
+     <span class="muted">Kolom:</span>${Array.from({length:nh},(_,j)=>`<label><input type="checkbox" class="aCol" value="h${j}" ${A.cols.includes("h"+j)?"checked":""}> Harian ${j+1}</label>`).join("")}
+     <label><input type="checkbox" class="aCol" value="asts" ${A.cols.includes("asts")?"checked":""}> ASTS</label><label><input type="checkbox" class="aCol" value="asas" ${A.cols.includes("asas")?"checked":""}> ASAS</label></div>
+    <div class="row" style="gap:14px;align-items:center;flex-wrap:wrap;margin-top:6px">
+     <label><input type="radio" name="aMode" value="kosong" ${A.mode!=="bawah"?"checked":""}> Sel kosong saja</label>
+     <label><input type="radio" name="aMode" value="bawah" ${A.mode==="bawah"?"checked":""}> Sel kosong + nilai di bawah KKTP dinaikkan</label>
+     <span class="muted">|</span>
+     <label><input type="radio" name="aCak" value="kelas" ${A.cak!=="tingkat"?"checked":""}> Kelas ini</label>
+     <label><input type="radio" name="aCak" value="tingkat" ${A.cak==="tingkat"?"checked":""}> Semua kelas ${esc(String(k.tingkat))} (mapel ini)</label>
+     <span style="flex:1"></span><button class="btn sm p" id="aGo">Terapkan</button><button class="btn sm" id="aTutup">Tutup</button></div>
+    ${IN_PLANNER&&/^IPA$/i.test(m.kode||"")?`<p class="muted" style="margin:6px 0 0;font-size:12px">Catatan: untuk IPA, Nilai Harian ikut Teacher Dev, jadi isian harian di sini akan tertimpa lagi saat sinkron. ASTS/ASAS ikut terkirim ke Teacher Dev.</p>`:""}
+   </div>
    <div class="row muted">Lengkap ${st.lengkap}/${st.n} · sel kosong ${st.kosong} · nilai rapor di bawah KKTP ${st.kurang} · &gt;100 ${st.over}${d&&d.sumber?` · sumber: ${esc(d.sumber)}`:""}</div>
    <p class="muted" style="margin:4px 0 8px">Ketik langsung atau tempel (Ctrl+V) blok nilai dari Excel. Tersimpan otomatis. Enter = turun ke bawah.</p>
    <div class="tw"><table class="grid"><thead><tr><th rowspan="2">No</th><th rowspan="2" class="nm l">Nama Siswa</th><th colspan="${nh}">Nilai Harian</th><th rowspan="2">Rata-rata<br>Harian</th><th rowspan="2">ASTS</th><th rowspan="2">ASAS</th><th rowspan="2">Nilai<br>Rapor</th><th rowspan="2">Ket.</th></tr>
@@ -654,6 +669,19 @@ AFTER.isi=()=>{
   $("#iM").onchange=()=>{S.sel.mapel=$("#iM").value;render()};
   const kid=S.sel.kelas,mid=S.sel.mapel,id=docId(kid,mid);
   $("#iDel").onclick=()=>{const k=kelasById(kid),m=S.mapelById[mid];if(!confirm(`Hapus semua nilai ${m.nama} kelas ${k.nama}? Bisa dibatalkan dengan ↶ Urungkan.`))return;pushUndo(`hapus nilai ${k.nama} ${m.kode||m.nama}`,[id]);delete S.nilai[id];saveDoc(id,true);render();toast("Nilai dihapus. Tekan ↶ Urungkan untuk membatalkan.")};
+  $("#iAutoBtn").onclick=()=>{S.autoOpen=!S.autoOpen;$("#iAuto").style.display=S.autoOpen?"block":"none"};
+  $("#aTutup").onclick=()=>{S.autoOpen=false;$("#iAuto").style.display="none"};
+  $("#aGo").onclick=()=>{const k=kelasById(kid),m=S.mapelById[mid],KKv=kktp(+k.tingkat);const v=num($("#aV").value);if(v==null||isNaN(v)||v<0||v>100){toast("Isi nilai 0–100");return}
+    const cols=[...document.querySelectorAll(".aCol:checked")].map(x=>x.value);if(!cols.length){toast("Pilih minimal satu kolom");return}
+    const naik=document.querySelector('[name="aMode"]:checked').value==="bawah";
+    S.autoCfg={v:+$("#aV").value===KKv?null:v,cols,mode:naik?"bawah":"kosong",cak:document.querySelector('[name="aCak"]:checked').value};
+    const kls=document.querySelector('[name="aCak"]:checked').value==="tingkat"?S.kelas.filter(x=>+x.tingkat===+k.tingkat&&mapelJenjang(+x.tingkat).some(y=>y.id===mid)):[k];
+    const ids=kls.map(x=>docId(x.id,mid));pushUndo(`isi otomatis KKTP ${m.kode||m.nama}`,ids);
+    let n=0;kls.forEach(kk=>{const did=docId(kk.id,mid);let ch=0;siswaKelas(kk.id).forEach(sw=>{const d=getDoc(kk.id,mid);const r=d&&d.rows&&d.rows[sw.id];
+      cols.forEach(f=>{const old=r?(f[0]==="h"?(r.h||[])[+f.slice(1)]:r[f]):null;if(old==null||(naik&&old<v)){setVal(kk.id,mid,sw.id,f,v);n++;ch++}})});
+      if(ch)saveDoc(did)});
+    if(!n){S.undo.pop();undoBtn();toast("Tidak ada sel yang perlu diisi");return}
+    render();toast(`${n} sel diisi ${fmt(v)} · tekan ↶ Urungkan untuk membatalkan`,4000)};
   const tb=$("#main .grid tbody");if(!tb)return;
   const inputs=[...tb.querySelectorAll("input")];const W=NHm(mid)+2;
   const commit=(inp)=>{const raw=inp.value.trim();const v=num(raw);
