@@ -293,7 +293,7 @@ async function sinkronTD(){
   const res=hasil.res||[];const ok=res.filter(r=>!r.skip),lewat=res.filter(r=>r.skip),ubah=ok.filter(r=>r.tdCh||r.raCh||r.wnCh);
   if(!hasil.ok){syncNotif(false,"Sinkron nilai gagal",esc(hasil.err||"Tidak diketahui"));return}
   const baris=ok.map(r=>`• ${esc(r.kelasNama||r.k)}: ${r.cocok}/${r.total} siswa cocok${r.nBab?` · ${r.nBab} bab`:""}${r.tdCh||r.raCh||r.wnCh?" · <b>diperbarui</b>":" · sudah sama"}${r.tak&&r.tak.length?`<br>&nbsp;&nbsp;<span style="opacity:.8">tidak cocok: ${esc(r.tak.slice(0,5).join(", "))}${r.tak.length>5?"…":""}</span>`:""}`).join("<br>");
-  syncNotif(ok.length>0,ok.length?"Sinkron nilai berhasil":"Sinkron nilai gagal",(ubah.length?`Nilai ${esc(ubah.map(r=>r.kelasNama||r.k).join(", "))} diperbarui.`:"Semua nilai sudah sama.")+(hasil.info&&hasil.info.mapel?` <span style="opacity:.8">(${esc(hasil.info.mapel)} · ${esc(hasil.info.sem||"")})</span>`:"")+"<br>"+baris+(lewat.length?`<br>Dilewati: ${esc(lewat.map(r=>r.k+" — "+r.skip).join("; "))}`:""));
+  syncNotif(ok.length>0,ok.length?"Sinkron nilai berhasil":"Sinkron nilai gagal",(!ok.length?"Tidak ada kelas yang tersinkron.":ubah.length?`Nilai ${esc(ubah.map(r=>r.kelasNama||r.k).join(", "))} diperbarui.`:"Semua nilai sudah sama.")+(hasil.info&&hasil.info.mapel?` <span style="opacity:.8">(${esc(hasil.info.mapel)} · ${esc(hasil.info.sem||"")})</span>`:"")+"<br>"+baris+(lewat.length?`<br>Dilewati: ${esc(lewat.map(r=>r.k+" — "+r.skip).join("; "))}`:""));
 }
 async function reload(){setSt("Memuat…");await loadAll();setSt("");render();toast("Data dimuat ulang")}
 

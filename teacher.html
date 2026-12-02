@@ -1237,7 +1237,7 @@ async function syCtx(db){const [kelas,mapel,siswa,sek,cfg]=await Promise.all([rk
   const C=Object.assign({tahun:'2026/2027',semester:'Ganjil'},sek&&{tahun:sek.tahun||'2026/2027',semester:sek.semester||'Ganjil'},cfg||{});
   const st=D('app/sinkron')||{};const mid=st.mid||(mapel.find(m=>/^IPA$/i.test(m.kode||'')||/pengetahuan alam/i.test(m.nama||''))||{}).id;
   return {db,kelas,mapel,siswa,C,mid,sem:/genap/i.test(C.semester)?'s2':'s1',semKey:(C.tahun+'-'+(/genap/i.test(C.semester)?'Genap':'Ganjil')).replace(/[^\w-]/g,'_'),jmlSLM:+(sek&&sek.jmlSLM)||4}}
-async function sySatu(ctx,k){const kd=K(k);const kw=ctx.kelas.find(x=>rkKl(x.nama)===rkKl(k));if(!kw||!ctx.mid)return {k,skip:'kelas/mapel tidak ditemukan di Sistem Kurikulum'};
+async function sySatu(ctx,k){const kd=K(k);const kw=ctx.kelas.find(x=>rkKl(x.nama)===rkKl(k));if(!ctx.mid)return {k,skip:'mapel IPA tidak ditemukan di Sistem Kurikulum'};if(!kw)return {k,skip:'kelas '+k+' tidak ditemukan di Sistem Kurikulum'};
   const sem=ctx.sem;let nd=nilaiDoc(kd,sem);const kol=nd.kolom.filter(c=>c.ikut!==false&&!isUjian(c));const mode='bab';const NHS=4;const nBab=grupNilai(nd).length;
   const sisW=ctx.siswa.filter(x=>x.kelasId===kw.id&&!/keluar|mutasi|pindah|lulus|nonaktif|tidak aktif/i.test(x.status||''));
   const by={};sisW.forEach(x=>{[x.nisn,x.nis].forEach(v=>{v=String(v||'').replace(/\D/g,'');if(v)by['n'+v]=x});by['m'+rkNm(x.nama)]=x});
@@ -1312,7 +1312,7 @@ let RK=null;
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('#rkKirim,#rkGo,#rkBatal');if(!t)return;if(t.id==='rkKirim')rkBuka();else if(t.id==='rkGo')rkSimpan();else if(t.id==='rkBatal')rkBatalkan()});
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset)return;if(t.id==='rkK'||t.id==='rkM'||t.id==='rkMode'||t.id==='rkSem'){RK[{rkK:'kid',rkM:'mid',rkMode:'mode',rkSem:'sem'}[t.id]]=t.value;rkPratinjau()}});
 const rkNm=x=>String(x||'').toUpperCase().replace(/[^A-Z]/g,'');
-const rkKl=x=>String(x||'').toUpperCase().replace(/KELAS/g,'').replace(/[^0-9A-Z]/g,'');
+const rkKl=x=>String(x||'').toUpperCase().replace(/KELAS/g,'').replace(/[^0-9A-Z]/g,'').replace(/^(VIII|VII|IX)(?=[A-Z])/,r=>({VII:'7',VIII:'8',IX:'9'})[r]);
 async function rkDb(){const P=window.parent;if(!(P&&P.claude&&P.claude.use))throw new Error('Hanya bisa dari dalam Planner');return await P.claude.use('db')}
 const rkPJ=x=>{try{return window.parent.JSON.parse(JSON.stringify(x))}catch(e){return JSON.parse(JSON.stringify(x))}};
 async function rkList(db,col){const q=await db.collection(col).get();return q.docs.map(d=>JSON.parse(JSON.stringify(d.data())))}
