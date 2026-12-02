@@ -1052,7 +1052,7 @@ function rkKelasPanel(k,babs){
   const dates=Object.keys(kd.absen||{});let tdk=0;dates.forEach(d=>{tdk+=Object.values(kd.absen[d]||{}).filter(v=>v==='S'||v==='I'||v==='A').length});
   const hadir=dates.length&&n?Math.round(100-tdk/(dates.length*n)*100):null;
   const nd=nilaiDoc(kd,sem);const rs=kd.siswa.map(st=>hitung(nd,st.id).rapor).filter(v=>v!=null);const avgR=rs.length?Math.round(rs.reduce((a,b)=>a+b,0)/rs.length):null;
-  const low=kd.siswa.filter(st=>{const r=hitung(nd,st.id).rapor;return r!=null&&r<kkm()}).length;
+  const low=kd.siswa.filter(st=>{const r=hitung(nd,st.id).rapor;return r!=null&&r<kkm(k)}).length;
   const TL=tgDoc(k).list.filter(t=>t.sem===sem);let masuk=0,tot=0;TL.forEach(t=>{const cc=tgCount(t,kd);masuk+=cc.masuk;tot+=cc.n});const tgPct=tot?Math.round(masuk/tot*100):null;
   const bab=defaultBab(k);const m=modulList().find(x=>x.id===bab);const np=bab?nextPert(k,bab):null;
   const ag=kd.agenda.slice().sort((a,b)=>(b.tanggal+b.jam).localeCompare(a.tanggal+a.jam))[0];const agM=ag?modulList().find(x=>x.id===ag.babId):null;
@@ -1360,7 +1360,8 @@ function tgCount(t,kd){let sudah=0,telat=0;kd.siswa.forEach(st=>{const x=tgStat(
 function fIcon(f){return f.url?'🔗':/video/.test(f.type||'')?'🎬':/pdf/.test(f.type||'')?'📄':/image/.test(f.type||'')?'🖼️':'📎'}
 function tgSemSeg(){const s=ui.tgSem||semOf(today());return '<div class="seg">'+[['s1','Ganjil'],['s2','Genap']].map(([v,l])=>'<button data-act="tgsem" data-v="'+v+'" class="'+(s===v?'on':'')+'">'+l+'</button>').join('')+'</div>'}
 /* ---------- isi nilai kosong ---------- */
-function kkm(){const s=S();return +(s.kkm||s.min||80)}
+const KKTP_DEF={7:78,8:80,9:82};
+function kkm(k){const s=S();const t=(String(k||'').match(/\d/)||[])[0];if(t&&(s['kktp'+t]||KKTP_DEF[t]))return +(s['kktp'+t]||KKTP_DEF[t]);return +(s.kkm||s.min||80)}
 function fillTargets(scope,k,id,sem){
   const ks=scope==='semuakelas'?kelasList():[k];const out=[];
   ks.forEach(kk=>{const kd=K(kk);const L=tgDoc(kk).list.filter(t=>t.sem===sem&&(scope!=='ini'||t.id===id));
@@ -1373,22 +1374,22 @@ function fillDialog(scope0,k,id){
     $('#flP').innerHTML=n?'<b>'+n+' nilai kosong</b> di '+T.length+' tugas akan diisi. Nilai yang sudah ada <b>tidak diubah</b>.<ul style="margin:6px 0 0;padding-left:18px;max-height:150px;overflow:auto">'+T.map(x=>'<li>'+esc(x.k)+' · '+esc(x.t.judul)+': '+x.empty.length+' siswa</li>').join('')+'</ul>':'Tidak ada nilai kosong. Semua sudah terisi 🎉';$('#flOk').disabled=!n};
   modal('🪄 Isi nilai yang masih kosong',
     '<div class="form"><label class="f">Cakupan<select id="flS">'+opts.map(o=>'<option value="'+o[0]+'"'+(o[0]===scope0?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select></label>'+
-    '<div class="f"><span>Nilai pengisi</span><div class="flv">'+[['kkm','KKM ('+kkm()+')',kkm()],['80','80',80],['90','90',90]].map((o,i)=>'<label class="sto'+(i===0?' on':'')+'"><input type="radio" name="flv" value="'+o[2]+'"'+(i===0?' checked':'')+'><span><b>'+o[1]+'</b></span></label>').join('')+
+    '<div class="f"><span>Nilai pengisi</span><div class="flv">'+[['kktp',(scope0==='semuakelas'?'KKTP tiap kelas':'KKTP kelas '+k+' ('+kkm(k)+')'),'kktp'],['80','80',80],['90','90',90]].map((o,i)=>'<label class="sto'+(i===0?' on':'')+'"><input type="radio" name="flv" value="'+o[2]+'"'+(i===0?' checked':'')+'><span><b>'+o[1]+'</b></span></label>').join('')+
     '<label class="sto"><input type="radio" name="flv" value="lain"><span><b>Lainnya</b></span><input type="text" id="flX" placeholder="mis. 85 atau B" style="width:90px;margin-left:auto"></label></div></div>'+
     '<div class="khn" id="flP" style="margin:0"></div>'+
     '<p class="small muted" style="margin:0">Berlaku juga di Daftar Nilai (kolom ASTS/ASAS tidak ikut). Bisa dibatalkan dengan <b>Urungkan</b>.</p></div>',
     '<button class="btn" data-act="close">Batal</button><button class="btn pri" id="flOk">Isi sekarang</button>');
-  $('#flS').onchange=draw;$$('#layer input[name=flv]').forEach(r=>r.onchange=()=>$$('#layer .flv .sto').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked)));
+  $('#flS').onchange=()=>{const l=$('#layer input[name=flv][value=kktp]');if(l)l.nextElementSibling.querySelector('b').textContent=$('#flS').value==='semuakelas'?'KKTP tiap kelas ('+kelasList().map(x=>x+'='+kkm(x)).join(', ')+')':'KKTP kelas '+k+' ('+kkm(k)+')';draw()};$$('#layer input[name=flv]').forEach(r=>r.onchange=()=>$$('#layer .flv .sto').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked)));
   $('#flX').onfocus=()=>{$('#layer input[name=flv][value=lain]').checked=true;$$('#layer .flv .sto').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked))};
   draw();
-  $('#flOk').onclick=()=>{let raw=$('#layer input[name=flv]:checked').value;if(raw==='lain')raw=$('#flX').value.trim();const pn=parseNilai(raw,{nama:'pengisi',jenis:'Tugas'});if(!pn.ok||pn.v==null){toast(pn.msg||'Isi nilai pengisi');return}
-    const T=fillTargets($('#flS').value,k,id,sem);let n=0;Hist.label='Isi nilai kosong ('+pn.v+')';
+  $('#flOk').onclick=()=>{let raw=$('#layer input[name=flv]:checked').value;if(raw==='lain')raw=$('#flX').value.trim();const perK=raw==='kktp';const pn=perK?{ok:true,v:'KKTP'}:parseNilai(raw,{nama:'pengisi',jenis:'Tugas'});if(!pn.ok||pn.v==null){toast(pn.msg||'Isi nilai pengisi');return}
+    const T=fillTargets($('#flS').value,k,id,sem);let n=0;Hist.label='Isi nilai kosong ('+pn.v+')';const VAL=kk=>perK?kkm(kk):pn.v;
     const byK={};T.forEach(x=>(byK[x.k]=byK[x.k]||[]).push(x));
     Object.entries(byK).forEach(([kk,arr])=>{const kd=K(kk);const nd=nilaiDoc(kd,sem);let dirty=false;const st=tgStored(kk);let sdirty=false;
-      arr.forEach(x=>{if(x.t.kolId&&!x.t._lost){x.empty.forEach(sid=>{const r=Object.assign({},nd.data[sid]||{});r[x.t.kolId]=pn.v;nd.data=Object.assign({},nd.data,{[sid]:r});n++});dirty=true}
-        else{const it=st.find(y=>y.id===x.t.id);if(!it)return;it.kumpul=Object.assign({},it.kumpul||{});x.empty.forEach(sid=>{it.kumpul[sid]=Object.assign({files:[]},it.kumpul[sid],{nilai:pn.v});n++});sdirty=true}});
+      arr.forEach(x=>{if(x.t.kolId&&!x.t._lost){x.empty.forEach(sid=>{const r=Object.assign({},nd.data[sid]||{});r[x.t.kolId]=VAL(kk);nd.data=Object.assign({},nd.data,{[sid]:r});n++});dirty=true}
+        else{const it=st.find(y=>y.id===x.t.id);if(!it)return;it.kumpul=Object.assign({},it.kumpul||{});x.empty.forEach(sid=>{it.kumpul[sid]=Object.assign({files:[]},it.kumpul[sid],{nilai:VAL(kk)});n++});sdirty=true}});
       if(dirty){kd.nilai=Object.assign({},kd.nilai,{[sem]:nd});saveK(kk,kd)}if(sdirty)put('tugas/'+kk,{list:st})});
-    closeLayer();render();toast(n+' nilai kosong diisi '+pn.v)};
+    closeLayer();render();toast(n+' nilai kosong diisi '+(perK?'KKTP ('+[...new Set(Object.keys(byK).map(kkm))].join('/')+')':pn.v))};
 }
 
 /* ---------- penampil file (PDF/gambar/video) di dalam aplikasi ---------- */
@@ -2541,7 +2542,7 @@ function vSet(){
   // konversi
   html+='<div class="card sec"><h2>Konversi predikat ke angka</h2><div class="form"><div class="row">'+
     Object.entries(s.konversi).map(([a,n])=>'<label class="f">Predikat '+esc(a)+'<input type="number" data-konv="'+esc(a)+'" value="'+esc(n)+'"></label>').join('')+'</div><div class="row">'+
-    '<label class="f">KKM / KKTP<input type="number" data-setf="kkm" value="'+esc(s.kkm||s.min)+'"></label><label class="f">Nilai terendah<input type="number" data-setf="min" value="'+esc(s.min)+'"></label><label class="f">Nilai tertinggi<input type="number" data-setf="max" value="'+esc(s.max)+'"></label></div>'+
+    [7,8,9].map(t=>'<label class="f">KKTP kelas '+t+'<input type="number" data-setf="kktp'+t+'" value="'+esc(s['kktp'+t]||KKTP_DEF[t])+'"></label>').join('')+'</div><div class="row">'+'<label class="f">Nilai terendah<input type="number" data-setf="min" value="'+esc(s.min)+'"></label><label class="f">Nilai tertinggi<input type="number" data-setf="max" value="'+esc(s.max)+'"></label></div>'+
     '<p class="small muted" style="margin:0">Angka yang diketik langsung di Daftar Nilai harus berada di rentang ini (kolom ASTS/ASAS boleh 0–100).</p>'+
     '<div class="small" style="font-weight:700;margin-top:4px">Bobot nilai rapor</div><div class="row">'+
     '<label class="f">Rata-rata harian<input type="number" min="0" data-bobot="h" value="'+esc(s.bobot.h)+'"></label>'+
@@ -2721,7 +2722,7 @@ document.addEventListener('change',(e)=>{
   }
   if(t.dataset.bobot){const s=S();const n=Number(t.value);if(isNaN(n)||n<0)return;s.bobot[t.dataset.bobot]=n;saveS(s);return}
   if(t.dataset.setb){const s=S();s[t.dataset.setb]=t.checked;saveS(s);return}
-  if(t.dataset.setf){const s=S();let v=t.value;if(t.dataset.setf==='min'||t.dataset.setf==='max'||t.dataset.setf==='kkm')v=Number(v);s[t.dataset.setf]=v;saveS(s);if(['guru','sekolah','mapel','tahun'].includes(t.dataset.setf))nav();return}
+  if(t.dataset.setf){const s=S();let v=t.value;if(t.dataset.setf==='min'||t.dataset.setf==='max'||t.dataset.setf==='kkm'||/^kktp/.test(t.dataset.setf))v=Number(v);s[t.dataset.setf]=v;saveS(s);if(['guru','sekolah','mapel','tahun'].includes(t.dataset.setf))nav();return}
   if(t.dataset.konv){const s=S();const n=Number(t.value);if(isNaN(n))return;s.konversi[t.dataset.konv]=n;saveS(s);return}
   if(t.dataset.bf){const s=S();const f=t.dataset.bf;let v=t.value;if(f==='bel')v=Number(v)||0;if(f==='mulai'||f==='selesai')v=belFmt(v)||v.trim();s.bel=belList().map(r=>r.id===t.dataset.bid?Object.assign({},r,{[f]:v}):r);Hist.label='Ubah jam pelajaran';saveS(s);return}
   if(t.dataset.belj){const s=S();const n=Number(t.value);if(!n)return;s.belJumat=n;saveS(s);return}
