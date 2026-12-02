@@ -1248,9 +1248,14 @@ async function sySatu(ctx,k){const kd=K(k);const kw=ctx.kelas.find(x=>rkKl(x.nam
   const wn=wn0?JSON.parse(JSON.stringify(wn0)):{id:wnId,kelasId:kw.id,mapelId:ctx.mid,kolom:null,skor:{}};wn.skor=wn.skor||{};
   const ST=Object.assign({},D('app/sinkron')||{});const key=k+'|'+sem;const base=JSON.parse(JSON.stringify((ST.base||{})[key]||{}));
   const ujianKol=j=>nd.kolom.find(c=>(c.jenis||'')===j);
+  /* harian ke-n = rata-rata Bab n (urutan bab di semester ini); bab ke-5 dst. digabung ke harian 4; tugas tanpa bab hanya dipakai kalau tidak ada bab sama sekali */
+  const mods=modulList(),modSem=mods.filter(m=>(m.semester||'s1')===sem),babSlot={};
+  grupNilai(nd).forEach(g=>{if(g==='_')return;let p=modSem.findIndex(m=>m.id===g);if(p<0){const m=mods.find(x=>x.id===g);const n=m&&String((m.kode||'')+' '+(m.judul||'')).match(/\d+/);p=n?(+n[0]-1)%(sem==='s2'&&+n[0]>NHS?NHS:1e9):-1}if(p>=0)babSlot[g]=p});
+  if(!Object.keys(babSlot).length&&grupNilai(nd).includes('_'))babSlot['_']=0;
   const tdGet=(st,slot)=>{const row=nd.data[st.id]||{};if(slot==='asts'||slot==='asas'){const c=ujianKol(slot.toUpperCase());return c?syR(nilaiAngka(row[c.id])):null}
-    const i=+slot.slice(1);if(i>=NHS)return null;const H=hitung(nd,st.id);const av=H.order.map(g=>H.avgs[g]);if(!av.length)return null;
-    if(av.length<=NHS||i<NHS-1)return av[i]!=null?syR(av[i]):null;const rest=av.slice(NHS-1).filter(v=>v!=null);return rest.length?syR(rest.reduce((a,b)=>a+b,0)/rest.length):null};
+    const i=+slot.slice(1);if(i>=NHS)return null;const H=hitung(nd,st.id);
+    const vs=H.order.filter(g=>H.avgs[g]!=null&&(babSlot[g]===i||(babSlot[g]>i&&i===NHS-1))).map(g=>H.avgs[g]);
+    return vs.length?syR(vs.reduce((a,b)=>a+b,0)/vs.length):null};
   let tdNew=null;const tdSet=(st,slot,v)=>{if(!tdNew)tdNew={kolom:nd.kolom.slice(),data:Object.assign({},nd.data)};
     let c;if(slot==='asts'||slot==='asas'){const J=slot.toUpperCase();c=tdNew.kolom.find(x=>(x.jenis||'')===J);if(!c){c={id:uid(),nama:J,jenis:J,tanggal:today(),babId:'',ikut:true};tdNew.kolom.push(c)}}
     else{const i=+slot.slice(1);const kk=tdNew.kolom.filter(x=>x.ikut!==false&&!isUjian(x));while(kk.length<=i){const nc={id:uid(),nama:'Harian '+(kk.length+1),jenis:'Formatif',tanggal:today(),babId:'',ikut:true};tdNew.kolom.push(nc);kk.push(nc)}c=kk[i]}
