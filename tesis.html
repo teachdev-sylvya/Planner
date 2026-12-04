@@ -64,7 +64,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .t0{background:#eee9f8;color:#7a6fa6}.t1{background:var(--blue);color:#2f5fc4}.t2{background:var(--peach);color:#a2620a}.t3{background:var(--mint);color:#24804b}
 .tok{background:var(--mint);color:#24804b}.tno{background:var(--pink);color:#b02c68}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:8;background:#fff;border-top:2.5px dashed var(--line);display:flex;justify-content:center;gap:2px;padding:6px 4px max(6px,env(safe-area-inset-bottom))}
-nav button{flex:1 1 0;max-width:130px;border:0;background:none;font:inherit;font-size:12px;font-weight:600;color:var(--muted);padding:4px 2px;min-height:54px;border-radius:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
+nav button{flex:1 1 0;max-width:120px;border:0;background:none;font:inherit;font-size:12px;font-weight:600;color:var(--muted);padding:4px 2px;min-height:54px;border-radius:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
 nav button b{font-size:21px;line-height:1.2;font-weight:400}
 nav button[aria-selected=true]{background:var(--lilac);color:var(--ink)}
 /* beranda */
@@ -128,6 +128,17 @@ dialog::backdrop{background:rgba(63,52,112,.35)}
 .seed{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed #efe8ff;font-size:14px}
 details summary{cursor:pointer;font-weight:600;padding:4px 0}
 body.inpl{background:#eef3fb}body.inpl .wrap{padding-top:144px;padding-bottom:90px}body.inpl nav{top:40px;box-shadow:0 -40px 0 #fff;bottom:auto;border-top:0;border-bottom:2.5px dashed var(--line);padding-top:6px;padding-bottom:6px}body.inpl #toast{bottom:auto;top:112px}
+
+/* parafrase */
+.pw{line-height:2;font-size:16px}
+.pw .sy{border-bottom:2px dotted var(--lilacD);cursor:pointer;border-radius:4px}
+.pw .sy:hover{background:var(--lilac)}
+.pw .sm{background:#fde2ec}
+.meter{height:12px;border-radius:12px;background:#efe8ff;overflow:hidden;margin:6px 0 2px}
+.meter i{display:block;height:100%;border-radius:12px}
+.var{border:2px dashed var(--line);border-radius:16px;padding:10px 12px;margin-top:10px;background:#fff}
+.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+@media(max-width:430px){nav button{font-size:10px;padding:4px 0}}
 @media(max-width:480px){.sheet{padding:48px 12px 20px}.sb{grid-template-columns:minmax(0,1fr) auto 66px}.sb .mini{display:none}}
 </style>
 </head>
@@ -150,6 +161,7 @@ body.inpl{background:#eef3fb}body.inpl .wrap{padding-top:144px;padding-bottom:90
   <section id="s-ref" hidden></section>
   <section id="s-bim" hidden></section>
   <section id="s-jad" hidden></section>
+  <section id="s-para" hidden></section>
   <section id="s-set" hidden></section>
 </div>
 </div>
@@ -159,6 +171,7 @@ body.inpl{background:#eef3fb}body.inpl .wrap{padding-top:144px;padding-bottom:90
   <button data-s="judul"><b>💡</b>Judul</button>
   <button data-s="bab"><b>📑</b>Kerangka</button>
   <button data-s="ref"><b>📚</b>Referensi</button>
+  <button data-s="para"><b>🔁</b>Parafrase</button>
   <button data-s="bim"><b>🧑‍🏫</b>Bimbingan</button>
   <button data-s="jad"><b>📅</b>Jadwal</button>
 </nav>
@@ -205,9 +218,9 @@ const MS0=['Pengajuan & persetujuan judul','Penetapan dosen pembimbing','Proposa
 
 function blank(){return{v:1,updatedAt:0,
   info:{nama:'Devy Sylvya',nim:'2509037051',prodi:'Magister Manajemen Administrasi Pendidikan',kampus:'Universitas Muhammadiyah Prof. DR. HAMKA',p1:'',p2:'',judul:'',jenis:'kuan',targetHarian:300,bahasa:'id'},
-  ideas:[],bab:mkBab('kuan'),refs:[],bimb:[],ms:MS0.map(t=>({id:uid(),t,tgl:'',done:false})),log:{}}}
+  ideas:[],para:[],bab:mkBab('kuan'),refs:[],bimb:[],ms:MS0.map(t=>({id:uid(),t,tgl:'',done:false})),log:{}}}
 function norm(d){const b=blank();d=d&&typeof d==='object'?d:{};
-  return{...b,...d,info:{...b.info,...(d.info||{})},ideas:d.ideas||[],bab:d.bab||b.bab,refs:d.refs||[],bimb:d.bimb||[],ms:d.ms||b.ms,log:d.log||{}}}
+  return{...b,...d,info:{...b.info,...(d.info||{})},ideas:d.ideas||[],para:d.para||[],bab:d.bab||b.bab,refs:d.refs||[],bimb:d.bimb||[],ms:d.ms||b.ms,log:d.log||{}}}
 
 const IN_PLANNER=(()=>{try{return window.parent!==window&&!!window.parent.__plannerDevy&&!!window.parent.claude}catch(e){return false}})();
 const PDOC='tesis/data';let PDB=null,pdbT=null;
@@ -270,7 +283,7 @@ document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(
 $('setBtn').onclick=()=>go(cur==='set'?'home':'set');
 
 function render(){const d=new Date();$('hiSub').textContent=HARI[d.getDay()]+', '+tglID(iso(d));
-  ({home:renderHome,judul:renderJudul,bab:renderBab,ref:renderRef,bim:renderBim,jad:renderJad,set:renderSet})[cur]()}
+  ({home:renderHome,judul:renderJudul,bab:renderBab,ref:renderRef,bim:renderBim,jad:renderJad,para:renderPara,set:renderSet})[cur]()}
 
 /* ================= HITUNGAN ================= */
 function progress(){let n=0,s=0;K.bab.forEach(b=>b.subs.forEach(x=>{n++;s+=SW[x.st]||0}));return n?s/n:0}
@@ -562,6 +575,112 @@ function editMs(m){openEdit({title:'Tahap',item:m,list:K.ms,onNew:x=>K.ms.push(x
 function editLog(d){if(!d)return;const o=K.log[d]||{kata:0,menit:0,cat:''};const wrap=[];if(K.log[d])wrap.push(o);
   openEdit({title:'Catatan '+tglID(d),item:o,list:wrap,onNew:x=>{K.log[d]=x;wrap.push(x)},fields:[{k:'kata',label:'Kata ditulis',type:'number'},{k:'menit',label:'Menit',type:'number'},{k:'cat',label:'Yang dikerjakan'}]});
   $('dlgDel').onclick=()=>{snap();delete K.log[d];persist();DLG.close();render();toast('Dihapus',true)}}
+
+
+/* ================= PARAFRASE ================= */
+const SINONIM=[
+['menunjukkan','memperlihatkan','mengindikasikan','menggambarkan'],['meningkatkan','menaikkan','memperbaiki','mengembangkan'],
+['menurunkan','mengurangi','menekan'],['penting','esensial','krusial','utama'],['berpengaruh','berdampak','memengaruhi'],
+['pengaruh','dampak','efek'],['hasil','temuan','capaian'],['penelitian','kajian','studi','riset'],['meneliti','mengkaji','menelaah'],
+['menjelaskan','menguraikan','memaparkan','menerangkan'],['menyatakan','mengemukakan','mengungkapkan','berpendapat'],
+['menggunakan','memakai','memanfaatkan','menerapkan'],['melakukan','melaksanakan','menjalankan'],['pelaksanaan','implementasi','penerapan'],
+['tujuan','sasaran','maksud'],['upaya','usaha','ikhtiar'],['kemampuan','kapasitas','kecakapan','kompetensi'],['proses','tahapan','rangkaian kegiatan'],
+['faktor','unsur','aspek'],['aspek','dimensi','segi'],['dapat','mampu','bisa'],['harus','perlu','wajib'],['sangat','amat','sungguh'],
+['banyak','sejumlah besar','beragam'],['berbagai','beragam','bermacam-macam'],['beberapa','sejumlah'],['selain itu','di samping itu','lebih lanjut'],
+['oleh karena itu','karena itu','dengan demikian','maka dari itu'],['namun','akan tetapi','meskipun demikian'],['sehingga','hingga','yang menyebabkan'],
+['karena','sebab','lantaran','mengingat'],['contohnya','misalnya','sebagai contoh'],['yaitu','yakni','ialah'],['merupakan','adalah','menjadi'],
+['memiliki','mempunyai'],['terdapat','ada','dijumpai'],['membuat','menyusun','menciptakan'],['membantu','mendukung','menunjang'],
+['memberikan','menyediakan','menyajikan'],['mencapai','meraih','memperoleh'],['memperoleh','mendapatkan','meraih'],['menentukan','menetapkan'],
+['mengatur','mengelola','menata'],['pengelolaan','penataan'],['perencanaan','penyusunan rencana','planning'],
+['kualitas','mutu'],['efektif','berhasil guna','tepat sasaran'],
+['efisien','berdaya guna','hemat'],['guru','pendidik','tenaga pendidik'],['siswa','peserta didik','murid'],['sekolah','satuan pendidikan','lembaga pendidikan'],
+['kepala sekolah','pimpinan sekolah'],['pembelajaran','kegiatan belajar mengajar','proses belajar'],['kinerja','performa','unjuk kerja'],
+['motivasi','dorongan','semangat'],['kebijakan','regulasi','ketentuan'],['strategi','cara','pendekatan','siasat'],['metode','cara','teknik'],
+['masalah','persoalan','permasalahan','problem'],['solusi','pemecahan','jalan keluar'],['perubahan','transformasi','pergeseran'],
+['perkembangan','kemajuan','pertumbuhan'],['tinggi','besar','signifikan'],['rendah','kecil','minim'],['baik','optimal','memadai'],
+['kurang','belum memadai','minim'],['jelas','nyata','gamblang'],['utama','pokok','primer'],['umum','luas','general'],['khusus','spesifik','tertentu'],
+['diperlukan','dibutuhkan'],['kebutuhan','keperluan'],['lingkungan','situasi','kondisi sekitar'],['kondisi','keadaan','situasi'],
+['menghadapi','menghadapkan diri pada','menanggapi'],['mendorong','memacu','memotivasi'],['menghambat','merintangi','menjadi kendala bagi'],
+['hambatan','kendala','rintangan'],['peran','fungsi','kontribusi'],['berperan','berfungsi','berkontribusi'],['bertujuan','dimaksudkan','diarahkan'],
+['mengembangkan','memajukan','membina'],['tersebut','itu','ini'],['secara','dengan cara'],['terhadap','pada','atas'],['mengenai','tentang','perihal'],
+['berdasarkan','bertolak dari','merujuk pada'],['sesuai','selaras','sejalan'],['mengalami','menghadapi','merasakan'],['pendapat','pandangan','gagasan'],
+['konsep','gagasan','ide'],['teori','pandangan teoretis'],['data','informasi','keterangan'],['analisis','telaah','kajian'],['sebagian besar','mayoritas','kebanyakan'],
+['seluruh','semua','segenap'],['setiap','tiap','masing-masing'],['cepat','pesat','segera'],['mudah','gampang','sederhana'],['sulit','sukar','rumit']];
+const SYN={};SINONIM.forEach(g=>g.forEach(w=>{if(!w.includes(' '))SYN[w]=g}));
+const AIK=LS+'-ai';const aiKey=()=>{try{return localStorage.getItem(AIK)||''}catch(e){return''}};
+const LEVEL=[['ringan','Ringan','ganti kata & sedikit susunan'],['sedang','Sedang','ubah struktur kalimat'],['kuat','Kuat','susun ulang sepenuhnya']];
+let PA={asli:'',hasil:'',lv:'sedang',ref:'',vars:[]};
+const words=t=>(t.toLowerCase().match(/[a-zà-ÿ0-9]+(?:-[a-z0-9]+)*/g)||[]);
+function overlap(a,b){const A=words(a),B=words(b);if(A.length<3||B.length<3)return{p:0,set:new Set()};
+  const g=new Set();for(let i=0;i+2<A.length;i++)g.add(A[i]+' '+A[i+1]+' '+A[i+2]);
+  let sh=0;const mark=new Set();for(let i=0;i+2<B.length;i++){if(g.has(B[i]+' '+B[i+1]+' '+B[i+2])){sh++;mark.add(i);mark.add(i+1);mark.add(i+2)}}
+  return{p:Math.round(sh/Math.max(1,B.length-2)*100),set:mark}}
+function prompt(t){const lv={ringan:'Lakukan parafrase ringan: ganti pilihan kata dengan sinonim yang tepat dan sedikit ubah susunan, tanpa mengubah struktur besar.',sedang:'Lakukan parafrase tingkat sedang: ubah struktur kalimat (misalnya aktif-pasif, urutan klausa, penggabungan atau pemecahan kalimat) dan pilihan kata.',kuat:'Lakukan parafrase menyeluruh: tulis ulang gagasan dengan susunan dan kata-kata sendiri sepenuhnya, tetap setia pada makna.'}[PA.lv];
+  return `Parafrasekan teks berikut ke dalam bahasa Indonesia ragam ilmiah yang baku (sesuai PUEBI/EYD) untuk tesis S2 Manajemen Pendidikan. ${lv} Pertahankan makna, istilah teknis, angka, dan nama; jangan menambah informasi atau opini baru. Berikan 2 versi berbeda, pisahkan dengan baris berisi === saja, tanpa judul, nomor, atau penjelasan lain.\n\nTeks:\n${t}`}
+function renderPara(){const key=aiKey(),ov=overlap(PA.asli,PA.hasil),col=ov.p<=30?'var(--mintD)':ov.p<=50?'var(--peachD)':'var(--pinkD)';
+  const R=K.refs.slice().sort((a,b)=>sortKey(a).localeCompare(sortKey(b)));
+  $('s-para').innerHTML=`<div class="grid two">
+  <div class="card c-blue"><h2>🔁 Parafrase</h2><p class="hint">Tempel kalimat atau paragraf dari sumber. Hasil parafrase tetap wajib diberi sitasi.</p>
+   <label for="pAsli">Teks asli</label><textarea id="pAsli" style="min-height:140px" placeholder="Tempel kalimat atau paragraf di sini…">${esc(PA.asli)}</textarea>
+   <div class="hint">${words(PA.asli).length} kata</div>
+   <label>Tingkat perubahan</label><div class="lv">${LEVEL.map(([k,t,d])=>`<button type="button" class="chip ${PA.lv===k?'on':''}" data-lv="${k}" title="${d}">${t}</button>`).join('')}</div>
+   <label for="pRef">Sumber (untuk sitasi)</label><select id="pRef"><option value="">— pilih dari Referensi —</option>${R.map(r=>`<option value="${r.id}" ${PA.ref===r.id?'selected':''}>${esc(inText(r).p+' '+(r.judul||'').slice(0,50))}</option>`).join('')}</select>
+   <div class="row" style="margin-top:14px">${key?`<button class="btn" id="pAI" type="button">✨ Parafrasekan</button>`:''}<button class="btn ${key?'ghost':''}" id="pClaude" type="button">Parafrase di Claude ↗</button><button class="btn ghost sm" id="pPrompt" type="button">📋 Salin perintah</button></div>
+   <p class="hint" id="pMsg">${key?'':'Tombol "Parafrase di Claude" membuka Claude dengan perintah yang sudah siap. Salin hasilnya ke kotak Hasil parafrase.'}</p>
+   <div id="pVars">${PA.vars.map((v,i)=>`<div class="var"><div class="s" style="white-space:pre-line">${esc(v)}</div><button class="btn sm ghost" data-use="${i}" type="button" style="margin-top:8px">Pakai versi ${i+1}</button></div>`).join('')}</div>
+   <details style="margin-top:12px"><summary>⚙ Parafrase langsung di aplikasi (opsional)</summary>
+     <p class="hint">Butuh kunci API Anthropic dari console.anthropic.com (berbayar terpisah dari langganan Claude). Kunci hanya disimpan di perangkat ini.</p>
+     <input id="pKey" type="password" placeholder="sk-ant-…" value="${esc(key)}" autocomplete="off"><div class="row" style="margin-top:8px"><button class="btn sm" id="pKeySv" type="button">Simpan kunci</button>${key?'<button class="btn red sm" id="pKeyDel" type="button">Hapus kunci</button>':''}</div></details></div>
+  <div class="card c-mint"><div class="ch"><h3>✍️ Hasil parafrase</h3>${PA.hasil?'<button class="mini" id="pClr" type="button">Kosongkan</button>':''}</div>
+   <textarea id="pHasil" style="min-height:140px" placeholder="Hasil dari Claude ditempel di sini, atau tulis parafrase Ibu sendiri…">${esc(PA.hasil)}</textarea>
+   <div class="cr" style="margin-top:8px"><span>Kemiripan dengan teks asli</span><b style="color:${col}">${PA.hasil?ov.p+'%':'–'}</b></div>
+   <div class="meter"><i style="width:${PA.hasil?ov.p:0}%;background:${col}"></i></div>
+   <p class="hint">${!PA.hasil?'Target: di bawah 30%.':ov.p<=30?'Bagus, sudah cukup berbeda dari aslinya.':'Masih banyak frasa yang sama (ditandai merah muda). Ubah susunan atau ketuk kata bergaris titik untuk ganti sinonim.'}</p>
+   ${PA.hasil?`<div class="pw" id="pWords">${tokensHtml(PA.hasil,ov.set)}</div><p class="hint">Ketuk kata bergaris titik untuk berganti sinonim.</p>`:''}
+   ${PA.hasil?`<label>Siap dipakai</label><div class="var" id="pFinal">${esc(finalText())}</div>
+   <div class="row" style="margin-top:10px"><button class="btn" id="pSave" type="button">💾 Simpan ke riwayat</button><button class="btn ghost" id="pCopy" type="button">📋 Salin</button></div>`:''}</div>
+  <div class="card c-lilac" style="grid-column:1/-1"><h3>🗂 Riwayat parafrase (${K.para.length})</h3>
+   ${K.para.length?K.para.map(x=>`<div class="it"><div class="ith"><div style="flex:1"><div class="t" style="font-weight:400">${esc(x.final||x.hasil)}</div>
+     <details><summary class="hint">Teks asli · ${tglID(x.tgl)}${x.bab?' · '+esc(x.bab):''}</summary><div class="s">${esc(x.asli)}</div></details></div>
+     <div class="row" style="flex-direction:column;gap:0"><button class="mini" data-pc="${x.id}" type="button" aria-label="Salin">📋</button><button class="mini" data-po="${x.id}" type="button" aria-label="Buka">✎</button><button class="mini" data-pd="${x.id}" type="button" aria-label="Hapus">🗑</button></div></div></div>`).join(''):'<p class="empty">Belum ada. Parafrase yang disimpan akan muncul di sini, lengkap dengan sitasinya.</p>'}</div></div>`;
+  const S=$('s-para');
+  $('pAsli').oninput=e=>{PA.asli=e.target.value;saveDraft()};$('pAsli').onchange=()=>renderPara();
+  $('pHasil').oninput=e=>{PA.hasil=e.target.value;saveDraft()};$('pHasil').onchange=()=>renderPara();
+  $('pRef').onchange=e=>{PA.ref=e.target.value;saveDraft();renderPara()};
+  S.onclick=async e=>{const b=e.target.closest('button,[data-w]');if(!b)return;const d=b.dataset;
+    if(d.lv){PA.lv=d.lv;saveDraft();renderPara()}
+    else if(d.w!=null)swapWord(+d.w);
+    else if(b.id==='pClaude'){if(!PA.asli.trim())return toast('Tempel teks aslinya dulu');window.open('https://claude.ai/new?q='+encodeURIComponent(prompt(PA.asli.trim())),'_blank','noopener')}
+    else if(b.id==='pPrompt'){if(!PA.asli.trim())return toast('Tempel teks aslinya dulu');copyRich(null,prompt(PA.asli.trim()))}
+    else if(b.id==='pAI')runAI();
+    else if(d.use!=null){PA.hasil=PA.vars[+d.use];saveDraft();renderPara()}
+    else if(b.id==='pClr'){PA.hasil='';PA.vars=[];saveDraft();renderPara()}
+    else if(b.id==='pKeySv'){try{localStorage.setItem(AIK,$('pKey').value.trim())}catch(x){}toast('Kunci disimpan di perangkat ini');renderPara()}
+    else if(b.id==='pKeyDel'){try{localStorage.removeItem(AIK)}catch(x){}toast('Kunci dihapus');renderPara()}
+    else if(b.id==='pCopy')copyRich(null,finalText());
+    else if(b.id==='pSave'){const r=K.refs.find(x=>x.id===PA.ref);const it={id:uid(),tgl:iso(),asli:PA.asli.trim(),hasil:PA.hasil.trim(),final:finalText(),ref:PA.ref,cite:r?inText(r).p:'',bab:r?r.bab||'':''};
+      mutate('Tersimpan ke riwayat parafrase',()=>{K.para.unshift(it)});PA={asli:'',hasil:'',lv:PA.lv,ref:'',vars:[]};saveDraft();renderPara()}
+    else if(d.pc){const x=K.para.find(y=>y.id===d.pc);copyRich(null,x.final||x.hasil)}
+    else if(d.po){const x=K.para.find(y=>y.id===d.po);PA={asli:x.asli,hasil:x.hasil,lv:PA.lv,ref:x.ref||'',vars:[]};saveDraft();renderPara();window.scrollTo({top:0,behavior:'smooth'})}
+    else if(d.pd){mutate('Parafrase dihapus',()=>{K.para=K.para.filter(y=>y.id!==d.pd)})}}}
+function finalText(){const r=K.refs.find(x=>x.id===PA.ref);let t=PA.hasil.trim();if(r){const c=inText(r).p;t=t.replace(/\s*([.!?])?\s*$/,m=>' '+c+(m.trim()||'.'))}return t}
+function tokensHtml(t,mark){let wi=-1;return t.split(/(\s+)/).map((part,pi)=>{if(/^\s+$/.test(part))return part.includes('\n')?'<br>':' ';
+  const m=part.match(/^([^A-Za-zÀ-ÿ0-9]*)([A-Za-zÀ-ÿ0-9]+(?:-[A-Za-z0-9]+)*)(.*)$/);if(!m)return esc(part);wi++;
+  const w=m[2],cls=[SYN[w.toLowerCase()]?'sy':'',mark.has(wi)?'sm':''].join(' ').trim();
+  return esc(m[1])+(cls?`<span class="${cls}" ${SYN[w.toLowerCase()]?`data-w="${pi}"`:''}>${esc(w)}</span>`:esc(w))+esc(m[3])}).join('')}
+function swapWord(pi){const parts=PA.hasil.split(/(\s+)/);const m=parts[pi].match(/^([^A-Za-zÀ-ÿ0-9]*)([A-Za-zÀ-ÿ0-9]+(?:-[A-Za-z0-9]+)*)(.*)$/);if(!m)return;
+  const g=SYN[m[2].toLowerCase()];if(!g)return;let nx=g[(g.indexOf(m[2].toLowerCase())+1)%g.length];
+  if(m[2][0]===m[2][0].toUpperCase()&&m[2][0]!==m[2][0].toLowerCase())nx=nx[0].toUpperCase()+nx.slice(1);
+  parts[pi]=m[1]+nx+m[3];PA.hasil=parts.join('');saveDraft();renderPara()}
+async function runAI(){if(!PA.asli.trim())return toast('Tempel teks aslinya dulu');const b=$('pAI');b.disabled=true;b.textContent='Memproses…';$('pMsg').textContent='';
+  try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':aiKey(),'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:2500,messages:[{role:'user',content:prompt(PA.asli.trim())}]})});
+    const d=await r.json();if(!r.ok)throw new Error(d.error&&d.error.message||('HTTP '+r.status));
+    const txt=(d.content||[]).map(c=>c.text||'').join('').trim();PA.vars=txt.split(/\n\s*===+\s*\n/).map(x=>x.trim()).filter(Boolean).slice(0,3);
+    if(!PA.hasil&&PA.vars[0])PA.hasil=PA.vars[0];saveDraft();renderPara()}
+  catch(e){b.disabled=false;b.textContent='✨ Parafrasekan';$('pMsg').textContent='Gagal: '+e.message+'. Coba tombol "Parafrase di Claude".'}}
+function saveDraft(){try{localStorage.setItem(LS+'-pdraft',JSON.stringify(PA))}catch(e){}}
+try{const d=JSON.parse(localStorage.getItem(LS+'-pdraft')||'null');if(d)PA={...PA,...d}}catch(e){}
 
 /* ================= PENGATURAN ================= */
 function renderSet(){const on=gh.token&&gh.id,ot=otherToken();
