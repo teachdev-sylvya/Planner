@@ -896,7 +896,7 @@ function vMapel(){
   return `<div class="card small" style="background:var(--pri2);border-color:#cfe2da">Struktur standar mengikuti Permendikdasmen 13/2025 (1 JP = 40 menit). <b>Sesuaikan dengan KOSP sekolah</b>, misalnya pilihan agama/seni, Mulok, dan KKA. Total intrakurikuler per minggu: VII <b>${tot(7)}</b> · VIII <b>${tot(8)}</b> · IX <b>${tot(9)}</b> JP.</div>`+crudView('mapel',`<button class="btn" onclick="seedMapel()">Isi struktur standar SMP</button>`);
 }
 function seedMapel(){const ex=new Set(all('mapel').map(m=>m.kode));const arr=MAPEL_STD.filter(x=>!ex.has(x[0])).map((x,i)=>({kode:x[0],nama:x[1],kelompok:x[2],jp7:x[3],jp8:x[4],jp9:x[5],urut:MAPEL_STD.indexOf(x)+1}));bulk('mapel',arr);toast(arr.length+' mapel ditambahkan')}
-function vSiswa(){return crudView('siswa',`<button class="btn p" onclick="sinkronDapodik()">🔄 Sinkron Dapodik</button><button class="btn" onclick="importModal('siswa')">Impor dari Excel</button><button class="btn" onclick="naikKelas()">Kenaikan kelas</button>`)}
+function vSiswa(){return crudView('siswa',`<button class="btn p" onclick="sinkronDapodik()">🔄 Sinkron Dapodik</button><button class="btn" onclick="kirimBukuNilai()" title="Kirim guru, siswa, kelas & wali, pembagian tugas, dan jadwal ke aplikasi Buku Nilai Guru">📤 Kirim ke Buku Nilai</button><button class="btn" onclick="importModal('siswa')">Impor dari Excel</button><button class="btn" onclick="naikKelas()">Kenaikan kelas</button>`)}
 function naikKelas(){
   const kl=kelasList();if(!kl.length){toast('Belum ada kelas');return}
   openModal(`<h2>Pindahkan / naikkan kelas</h2><p class="small muted">Pindahkan semua siswa aktif dari satu kelas ke kelas lain (mis. VII A → VIII A). Untuk kelas IX, pilih "Luluskan".</p>
@@ -910,7 +910,7 @@ function naikKelas(){
 function vTugas(){
   const tab=UI.tab.tugas||'guru';const c=S.cfg;
   const tabs=`<div class="tabs"><a class="${tab==='guru'?'on':''}" onclick="UI.tab.tugas='guru';render()">Beban per Guru</a><a class="${tab==='matrix'?'on':''}" onclick="UI.tab.tugas='matrix';render()">Matriks Kelas × Mapel</a></div>`;
-  const bar=`<div class="bar"><span class="muted small">Minimal beban kerja ${c.minJP} JP tatap muka/minggu termasuk ekuivalensi tugas tambahan (Permendikdasmen 11/2025). Jam tambahan diambil dari menu Tugas Tambahan.</span><span class="sp"></span><button class="btn" onclick="exportTugas()">Ekspor lampiran SK</button><button class="btn p" onclick="tugasForm()">+ Tugaskan guru</button></div>`;
+  const bar=`<div class="bar"><span class="muted small">Minimal beban kerja ${c.minJP} JP tatap muka/minggu termasuk ekuivalensi tugas tambahan (Permendikdasmen 11/2025). Jam tambahan diambil dari menu Tugas Tambahan.</span><span class="sp"></span><button class="btn" onclick="kirimBukuNilai()" title="Kirim guru, siswa, kelas & wali, pembagian tugas, dan jadwal ke aplikasi Buku Nilai Guru">📤 Kirim ke Buku Nilai</button><button class="btn" onclick="exportTugas()">Ekspor lampiran SK</button><button class="btn p" onclick="tugasForm()">+ Tugaskan guru</button></div>`;
   if(!guruList().length||!kelasList().length||!mapelList().length)return tabs+`<div class="card empty">Lengkapi dulu data <a href="#guru">Guru</a>, <a href="#kelas">Kelas</a>, dan <a href="#mapel">Mata Pelajaran</a>.</div>`;
   if(tab==='guru'){
     const rows=guruList().map(g=>{const b=bebanGuru(g);
@@ -1343,7 +1343,7 @@ function vJadwal(){
   if(tab==='susun')return tabs+vSusun();
   if(tab==='versi')return tabs+vVersi();
   if(tab==='aturan')return tabs+vAturan();
-  const bar=`<div class="bar">${clashes.size?`<span class="tag bad">${clashes.size} sel bentrok</span>`:'<span class="tag ok">Tidak ada bentrok</span>'}<span class="sp"></span><button class="btn" onclick="exportJadwal()">Ekspor</button><button class="btn d" onclick="kosongkanJadwal()">Kosongkan semua</button><button class="btn p" onclick="UI.tab.jadwal='susun';render()">⚡ Susun ulang</button></div>`;
+  const bar=`<div class="bar">${clashes.size?`<span class="tag bad">${clashes.size} sel bentrok</span>`:'<span class="tag ok">Tidak ada bentrok</span>'}<span class="sp"></span><button class="btn" onclick="kirimBukuNilai()" title="Kirim guru, siswa, kelas & wali, pembagian tugas, dan jadwal ke aplikasi Buku Nilai Guru">📤 Kirim ke Buku Nilai</button><button class="btn" onclick="exportJadwal()">Ekspor</button><button class="btn d" onclick="kosongkanJadwal()">Kosongkan semua</button><button class="btn p" onclick="UI.tab.jadwal='susun';render()">⚡ Susun ulang</button></div>`;
   if(tab==='kelas'){
     const k=get('kelas',UI.kelasSel);const jd=get('jadwal',k.id)||{id:k.id,slots:{}};
     const ts=all('tugas').filter(t=>t.kelasId===k.id&&!get('mapel',t.mapelId)?.lintas).sort((a,b)=>(get('mapel',a.mapelId)?.urut||99)-(get('mapel',b.mapelId)?.urut||99));
@@ -4164,4 +4164,5 @@ new MutationObserver(fix).observe(document.documentElement,{childList:true,subtr
 })();</script></body>
 </html>
 
+<script src="js/kirim-bukunilai.js?v=1"></script>
 </body></html>
