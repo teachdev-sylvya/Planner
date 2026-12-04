@@ -456,11 +456,11 @@ function inText(r){const g=LG(),A=parseAuth(r.penulis),y=r.tahun||g.nd;
   let nn=A.length===2?aShort(A[0])+' '+g.and+' '+aShort(A[1]):n;
   return{p:`(${n}, ${y})`,n:`${nn} (${y})`}}
 function sortKey(r){const A=parseAuth(r.penulis);return((A[0]?aShort(A[0]):r.judul||'')+' '+(r.tahun||'')).toLowerCase()}
-let refQ='',refBab='';
-function renderRef(){const babs=K.bab.map(b=>b.t.replace(/\s+(PENDAHULUAN|KAJIAN.*|METODOLOGI.*|HASIL.*|SIMPULAN.*)$/,'').trim());
+let refQ='',refBab='',refMode='kol';
+function renderRef(){if(refMode==='cari')return renderCari();const babs=K.bab.map(b=>b.t.replace(/\s+(PENDAHULUAN|KAJIAN.*|METODOLOGI.*|HASIL.*|SIMPULAN.*)$/,'').trim());
   const L=K.refs.filter(r=>(!refBab||r.bab===refBab)&&(!refQ||(r.penulis+' '+r.judul+' '+r.tahun+' '+(r.kutipan||'')+' '+(r.sumber||'')).toLowerCase().includes(refQ.toLowerCase()))).sort((a,b)=>sortKey(a).localeCompare(sortKey(b)));
   $('s-ref').innerHTML=`<div class="grid">
-   <div class="card c-mint"><div class="ch"><h2>📚 Referensi</h2><button class="btn sm" id="rAdd" type="button">+ Referensi</button></div>
+   ${refSwitch()}<div class="card c-mint"><div class="ch"><h2>📚 Referensi</h2><button class="btn sm" id="rAdd" type="button">+ Referensi</button></div>
     <p class="hint">Format otomatis APA edisi 7. Ketuk 📋 untuk menyalin (huruf miring ikut tersalin ke Word).</p>
     <input id="rQ" placeholder="🔍 Cari penulis, judul, tahun, kutipan…" value="${esc(refQ)}" style="margin-top:10px">
     <div class="chips" style="margin-top:8px"><button class="chip ${!refBab?'on':''}" data-rb="" type="button">Semua (${K.refs.length})</button>${K.bab.map(b=>{const c=K.refs.filter(r=>r.bab===b.t).length;return c?`<button class="chip ${refBab===b.t?'on':''}" data-rb="${esc(b.t)}" type="button">${esc(b.t.split(' ').slice(0,2).join(' '))} (${c})</button>`:''}).join('')}</div>
@@ -468,7 +468,7 @@ function renderRef(){const babs=K.bab.map(b=>b.t.replace(/\s+(PENDAHULUAN|KAJIAN
    <div class="card c-lilac">${L.length?L.map(r=>{const c=inText(r);return`<div class="it"><div class="apa">${apa(r)}</div>
      <div class="row" style="justify-content:space-between;margin-top:4px"><span class="cite">${esc(c.p)} · ${esc(c.n)}${r.baca?' · ✓ sudah dibaca':''}</span>
      <span class="row" style="gap:0"><button class="mini" data-cp="${r.id}" type="button" aria-label="Salin">📋</button><button class="mini" data-ci="${r.id}" type="button" aria-label="Salin sitasi">❝</button><button class="mini" data-re="${r.id}" type="button" aria-label="Ubah">✎</button></span></div>
-     ${r.kutipan?`<div class="s" style="margin-top:4px;border-left:3px solid var(--lilac);padding-left:8px">${esc(r.kutipan)}</div>`:''}</div>`}).join(''):'<p class="empty">'+(K.refs.length?'Tidak ada yang cocok.':'Belum ada referensi. Punya DOI? Tempel saja, data terisi otomatis.')+'</p>'}</div></div>`;
+     ${r.kutipan?`<div class="s" style="margin-top:4px;border-left:3px solid var(--lilac);padding-left:8px">${esc(r.kutipan)}</div>`:''}${r.abstrak?`<details><summary class="hint">Abstrak</summary><div class="s">${esc(r.abstrak)}</div></details>`:''}${r.pdf?`<a class="hint" href="${esc(r.pdf)}" target="_blank" rel="noopener">📄 Buka teks lengkap ↗</a>`:''}</div>`}).join(''):'<p class="empty">'+(K.refs.length?'Tidak ada yang cocok.':'Belum ada referensi. Punya DOI? Tempel saja, data terisi otomatis.')+'</p>'}</div></div>`;
   const S=$('s-ref');
   $('rQ').oninput=e=>{refQ=e.target.value;const pos=e.target.selectionStart;renderRef();$('rQ').focus();$('rQ').setSelectionRange(pos,pos)};
   S.onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -479,7 +479,7 @@ function renderRef(){const babs=K.bab.map(b=>b.t.replace(/\s+(PENDAHULUAN|KAJIAN
     else if(d.ci){const r=K.refs.find(x=>x.id===d.ci);copyRich(null,inText(r).p)}
     else if(b.id==='rCopyAll'){const L2=[...K.refs].sort((a,c)=>sortKey(a).localeCompare(sortKey(c)));if(!L2.length)return toast('Belum ada referensi');
       copyRich(L2.map(r=>'<p style="margin:0 0 0 0.5in;text-indent:-0.5in;line-height:2;font-family:\'Times New Roman\';font-size:12pt">'+apa(r)+'</p>').join(''),L2.map(apaText).join('\n'))}
-    else if(b.id==='rDoc')downloadDoc()}}
+    else if(b.id==='rDoc')downloadDoc();else if(d.rm){refMode=d.rm;renderRef()}}}
 async function copyRich(html,text){try{if(html&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})})])}else await navigator.clipboard.writeText(text);toast('Disalin ✓')}
   catch(e){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Disalin ✓')}catch(x){toast('Gagal menyalin')}t.remove()}}
 function downloadDoc(){const L=[...K.refs].sort((a,c)=>sortKey(a).localeCompare(sortKey(c)));if(!L.length)return toast('Belum ada referensi');
@@ -506,6 +506,7 @@ function editRef(r){const isJ=()=>r.jenis;const show=(...j)=>it=>j.includes(it.j
     {k:'doi',label:'DOI',ph:'10.xxxx/xxxx',show:show('jurnal','buku','bab','prosiding')},
     {k:'url',label:'URL (jika tidak ada DOI)'},
     {k:'bab',label:'Dipakai di bab',type:'select',opts:[''].concat(K.bab.map(b=>b.t))},
+    {k:'abstrak',label:'Abstrak',type:'textarea'},{k:'pdf',label:'Tautan teks lengkap (PDF)'},
     {k:'kutipan',label:'Kutipan / poin penting & halaman',type:'textarea',ph:'mis. Definisi supervisi akademik (hlm. 23): ...'},
     {k:'baca',label:'Status baca',type:'select',opts:[['','Belum dibaca'],['1','Sudah dibaca']]}]});
   $('doiGo').onclick=async()=>{let doi=$('doiIn').value.trim().replace(/^https?:\/\/(dx\.)?doi\.org\//i,'').replace(/^doi:\s*/i,'');if(!doi)return;
@@ -517,6 +518,60 @@ function editRef(r){const isJ=()=>r.jenis;const show=(...j)=>it=>j.includes(it.j
         sumber:ty==='jurnal'?(m['container-title']||[''])[0]:(m.publisher||''),buku:ty!=='jurnal'?(m['container-title']||[''])[0]||'':'',vol:m.volume||'',no:m.issue||'',hal:(m.page||'').replace('-','–')});
       persist();editRef(r);toast('Data dari DOI terisi ✓ Periksa lagi ya')}
     catch(e){$('doiMsg').textContent='DOI tidak ditemukan atau tidak ada internet. Isi manual saja.'}}}
+
+
+/* ================= CARI JURNAL (OpenAlex) ================= */
+const refSwitch=()=>`<div class="chips" style="margin-bottom:12px"><button class="chip ${refMode==='kol'?'on':''}" data-rm="kol" type="button">📚 Koleksi saya (${K.refs.length})</button><button class="chip ${refMode==='cari'?'on':''}" data-rm="cari" type="button">🔎 Cari jurnal</button></div>`;
+let CJ={q:'',th:'2020',bhs:'',oa:false,urut:'rel',res:[],total:0,page:1,busy:false,msg:'',open:{}};
+try{const d=JSON.parse(localStorage.getItem(LS+'-cari')||'null');if(d)CJ={...CJ,...d,res:[],busy:false,msg:''}}catch(e){}
+const saveCJ=()=>{try{localStorage.setItem(LS+'-cari',JSON.stringify({q:CJ.q,th:CJ.th,bhs:CJ.bhs,oa:CJ.oa,urut:CJ.urut}))}catch(e){}};
+const normDoi=d=>String(d||'').replace(/^https?:\/\/(dx\.)?doi\.org\//i,'').toLowerCase().trim();
+const savedDoi=()=>new Set(K.refs.map(r=>normDoi(r.doi)).filter(Boolean));
+function abstrakOf(w){const ix=w.abstract_inverted_index;if(!ix)return'';const a=[];for(const[k,v]of Object.entries(ix))v.forEach(i=>a[i]=k);return a.filter(Boolean).join(' ')}
+function toRef(w){const src=(w.primary_location||{}).source||{},bi=w.biblio||{},ty=w.type;
+  const jenis=ty==='book'?'buku':ty==='book-chapter'?'bab':ty==='dissertation'?'tesis':src.type==='conference'?'prosiding':'jurnal';
+  const hal=bi.first_page?(bi.last_page&&bi.last_page!==bi.first_page?bi.first_page+'–'+bi.last_page:bi.first_page):'';
+  return{id:uid(),jenis,penulis:(w.authorships||[]).map(a=>(a.author||{}).display_name).filter(Boolean).join('\n'),tahun:String(w.publication_year||''),
+    judul:(w.display_name||w.title||'').replace(/<[^>]+>/g,''),sumber:jenis==='jurnal'?(src.display_name||''):(src.host_organization_name||src.display_name||''),
+    buku:jenis==='bab'||jenis==='prosiding'?(src.display_name||''):'',vol:bi.volume||'',no:bi.issue||'',hal,doi:normDoi(w.doi),
+    url:w.doi?'':((w.primary_location||{}).landing_page_url||''),pdf:(w.open_access||{}).oa_url||'',abstrak:abstrakOf(w),bab:'',kutipan:'',baca:''}}
+async function cari(page){if(!CJ.q.trim()){toast('Ketik kata kunci dulu');return}CJ.busy=true;CJ.page=page||1;CJ.msg='';renderCari();
+  const f=['type:article|book|book-chapter|dissertation'];if(CJ.th)f.push('from_publication_date:'+CJ.th+'-01-01');if(CJ.bhs)f.push('language:'+CJ.bhs);if(CJ.oa)f.push('is_oa:true');
+  const sort=CJ.urut==='baru'?'&sort=publication_date:desc':CJ.urut==='kutip'?'&sort=cited_by_count:desc':'';
+  try{const r=await fetch('https://api.openalex.org/works?search='+encodeURIComponent(CJ.q.trim())+'&filter='+f.join(',')+sort+'&per_page=20&page='+CJ.page);
+    if(!r.ok)throw 0;const d=await r.json();CJ.res=d.results||[];CJ.total=(d.meta||{}).count||0;if(!CJ.res.length)CJ.msg='Tidak ada hasil. Coba kata kunci lain atau longgarkan filter.'}
+  catch(e){CJ.res=[];CJ.msg='Gagal mencari. Periksa koneksi internet lalu coba lagi.'}
+  CJ.busy=false;renderCari()}
+function renderCari(){const sv=savedDoi(),sug=[K.info.judul,...K.ideas.map(i=>i.var)].filter(Boolean).slice(0,4);
+  $('s-ref').innerHTML=refSwitch()+`<div class="grid">
+  <div class="card c-blue"><h2>🔎 Cari jurnal terkait</h2><p class="hint">Mencari dari OpenAlex — ratusan juta artikel termasuk jurnal Indonesia ber-DOI (Garuda/SINTA). Simpan yang relevan, sitasi APA langsung jadi.</p>
+   <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input id="cQ" value="${esc(CJ.q)}" placeholder="mis. supervisi akademik kinerja guru"><button class="btn" id="cGo" type="button">${CJ.busy?'…':'Cari'}</button></div>
+   ${sug.length?`<div class="chips" style="margin-top:8px">${sug.map(x=>`<button class="chip" data-sug="${esc(x)}" type="button">${esc(x.length>40?x.slice(0,40)+'…':x)}</button>`).join('')}</div>`:''}
+   <div class="r2" style="margin-top:4px"><div><label for="cTh">Terbit sejak</label><select id="cTh">${['','2015','2018','2020','2021','2022','2023','2024','2025'].map(y=>`<option value="${y}" ${CJ.th===y?'selected':''}>${y||'Semua tahun'}</option>`).join('')}</select></div>
+   <div><label for="cB">Bahasa</label><select id="cB"><option value="">Semua</option><option value="id" ${CJ.bhs==='id'?'selected':''}>Indonesia</option><option value="en" ${CJ.bhs==='en'?'selected':''}>Inggris</option></select></div></div>
+   <div class="r2"><div><label for="cU">Urutkan</label><select id="cU"><option value="rel" ${CJ.urut==='rel'?'selected':''}>Paling relevan</option><option value="baru" ${CJ.urut==='baru'?'selected':''}>Terbaru</option><option value="kutip" ${CJ.urut==='kutip'?'selected':''}>Paling banyak dikutip</option></select></div>
+   <div><label>&nbsp;</label><label class="chip" style="display:flex;align-items:center;gap:6px;margin:0"><input type="checkbox" id="cOA" ${CJ.oa?'checked':''} style="width:20px;min-height:0;margin:0">Hanya yang bisa dibaca gratis</label></div></div>
+   <details style="margin-top:12px"><summary>📥 Tempel banyak DOI sekaligus</summary><textarea id="cDois" placeholder="satu DOI per baris"></textarea><button class="btn sm" id="cDoiGo" type="button" style="margin-top:8px">Ambil & simpan semua</button></details></div>
+  <div class="card c-lilac">${CJ.busy?'<p class="empty">Mencari…</p>':CJ.msg?`<p class="empty">${esc(CJ.msg)}</p>`:!CJ.res.length?'<p class="empty">Hasil pencarian akan muncul di sini.</p>':
+   `<div class="hint" style="margin:0 0 6px">${num(CJ.total)} hasil · halaman ${CJ.page}</div>`+CJ.res.map((w,i)=>{const r=toRef(w),has=r.doi&&sv.has(r.doi),c=inText(r);
+     return`<div class="it"><div class="t">${esc(r.judul)}</div><div class="s">${esc((r.penulis.split('\n').slice(0,3).join(', '))+(r.penulis.split('\n').length>3?' dkk.':''))} · ${esc(r.tahun)}${r.sumber?' · <i>'+esc(r.sumber)+'</i>':''}</div>
+      <div class="row" style="margin-top:4px"><span class="tag">dikutip ${num(w.cited_by_count)}×</span>${r.pdf?'<span class="tag tok">akses gratis</span>':''}<span class="cite">${esc(c.p)}</span></div>
+      ${r.abstrak?`<details ${CJ.open[i]?'open':''}><summary class="hint">Abstrak</summary><div class="s">${esc(r.abstrak)}</div></details>`:''}
+      <div class="row" style="margin-top:6px">${has?'<span class="tag tok">✓ sudah di koleksi</span>':`<button class="btn sm" data-sv="${i}" type="button">+ Simpan</button>`}${r.pdf?`<a class="btn ghost sm" href="${esc(r.pdf)}" target="_blank" rel="noopener">📄 Baca</a>`:r.doi?`<a class="btn ghost sm" href="https://doi.org/${esc(r.doi)}" target="_blank" rel="noopener">Buka ↗</a>`:''}</div></div>`}).join('')+
+   `<div class="row" style="justify-content:space-between;margin-top:10px"><button class="btn ghost sm" data-pg="${CJ.page-1}" type="button" ${CJ.page<2?'disabled':''}>‹ Sebelumnya</button><button class="btn ghost sm" data-pg="${CJ.page+1}" type="button" ${CJ.page*20>=CJ.total?'disabled':''}>Berikutnya ›</button></div>`}</div></div>`;
+  const S=$('s-ref');
+  $('cQ').oninput=e=>{CJ.q=e.target.value;saveCJ()};$('cQ').onkeydown=e=>{if(e.key==='Enter')cari(1)};
+  [['cTh','th'],['cB','bhs'],['cU','urut']].forEach(([id,k])=>$(id).onchange=e=>{CJ[k]=e.target.value;saveCJ();if(CJ.res.length)cari(1)});
+  $('cOA').onchange=e=>{CJ.oa=e.target.checked;saveCJ();if(CJ.res.length)cari(1)};
+  S.onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+    if(d.rm){refMode=d.rm;renderRef()}else if(b.id==='cGo')cari(1);else if(d.sug!=null){CJ.q=d.sug;saveCJ();cari(1)}
+    else if(d.pg){cari(+d.pg);window.scrollTo({top:0,behavior:'smooth'})}
+    else if(d.sv){const r=toRef(CJ.res[+d.sv]);mutate('Disimpan ke Referensi ✓',()=>{K.refs.unshift(r)})}
+    else if(b.id==='cDoiGo'){const L=$('cDois').value.split(/[\s,;]+/).map(normDoi).filter(x=>x.startsWith('10.'));if(!L.length)return toast('Tidak ada DOI yang dikenali');
+      b.disabled=true;b.textContent='Mengambil…';const have=savedDoi(),got=[];let gagal=0;
+      for(const x of L){if(have.has(x))continue;try{const r=await fetch('https://api.openalex.org/works/doi:'+encodeURIComponent(x));if(!r.ok)throw 0;got.push(toRef(await r.json()))}catch(err){gagal++}}
+      if(got.length)mutate(got.length+' referensi disimpan'+(gagal?' · '+gagal+' DOI tidak ditemukan':''),()=>{K.refs.unshift(...got)});else{toast(gagal?'DOI tidak ditemukan':'Semua DOI sudah ada di koleksi');renderCari()}}};
+  S.querySelectorAll('details').forEach((dt,i)=>dt.ontoggle=()=>{})}
 
 /* ================= BIMBINGAN ================= */
 function renderBim(){const L=[...K.bimb].sort((a,b)=>(b.tgl||'').localeCompare(a.tgl||''));
