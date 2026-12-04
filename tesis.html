@@ -138,7 +138,13 @@ body.inpl{background:#eef3fb}body.inpl .wrap{padding-top:144px;padding-bottom:90
 .meter i{display:block;height:100%;border-radius:12px}
 .var{border:2px dashed var(--line);border-radius:16px;padding:10px 12px;margin-top:10px;background:#fff}
 .lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-@media(max-width:430px){nav button{font-size:10px;padding:4px 0}}
+nav{justify-content:flex-start;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav button{flex:1 0 64px}
+@media(min-width:640px){nav{justify-content:center}}
+@media(max-width:430px){nav button{font-size:10px;padding:4px 0;flex-basis:58px}}
+ul.pl,ol.pl{margin:4px 0 0;padding-left:20px;line-height:1.5}ul.pl li,ol.pl li{margin:4px 0}
+table.tb{border-collapse:collapse;width:100%;font-size:13px;min-width:520px}table.tb th,table.tb td{border:1px solid #e6dcff;padding:6px;vertical-align:top;text-align:left}table.tb th{background:var(--soft)}
+.sbh{border-bottom:0;padding-bottom:0}.gbtn{border:0;background:none;padding:0 2px;font-size:14px;cursor:pointer;vertical-align:middle}
+small.gtx{background:var(--soft);border-radius:10px;padding:6px 8px;margin-top:4px;color:var(--ink)!important;line-height:1.4}
 @media(max-width:480px){.sheet{padding:48px 12px 20px}.sb{grid-template-columns:minmax(0,1fr) auto 66px}.sb .mini{display:none}}
 </style>
 </head>
@@ -162,6 +168,7 @@ body.inpl{background:#eef3fb}body.inpl .wrap{padding-top:144px;padding-bottom:90
   <section id="s-bim" hidden></section>
   <section id="s-jad" hidden></section>
   <section id="s-para" hidden></section>
+  <section id="s-ped" hidden></section>
   <section id="s-set" hidden></section>
 </div>
 </div>
@@ -170,6 +177,7 @@ body.inpl{background:#eef3fb}body.inpl .wrap{padding-top:144px;padding-bottom:90
   <button data-s="home" aria-selected="true"><b>🏠</b>Beranda</button>
   <button data-s="judul"><b>💡</b>Judul</button>
   <button data-s="bab"><b>📑</b>Kerangka</button>
+  <button data-s="ped"><b>📘</b>Pedoman</button>
   <button data-s="ref"><b>📚</b>Referensi</button>
   <button data-s="para"><b>🔁</b>Parafrase</button>
   <button data-s="bim"><b>🧑‍🏫</b>Bimbingan</button>
@@ -195,31 +203,379 @@ const num=n=>(+n||0).toLocaleString('id-ID');
 
 const STAT=['Belum','Draf','Revisi','Selesai'],SW=[0,.4,.75,1];
 
-const TPL={
- kuan:[
-  ['BAB I PENDAHULUAN',['Latar Belakang Masalah','Identifikasi Masalah','Pembatasan Masalah','Rumusan Masalah','Tujuan Penelitian','Manfaat Penelitian']],
-  ['BAB II KAJIAN TEORETIS',['Deskripsi Teori (Variabel Y)','Deskripsi Teori (Variabel X1)','Deskripsi Teori (Variabel X2)','Penelitian yang Relevan','Kerangka Berpikir','Hipotesis Penelitian']],
-  ['BAB III METODOLOGI PENELITIAN',['Tujuan Operasional Penelitian','Tempat dan Waktu Penelitian','Metode Penelitian','Populasi dan Sampel','Teknik Pengumpulan Data','Instrumen Penelitian','Uji Validitas dan Reliabilitas','Teknik Analisis Data','Hipotesis Statistik']],
-  ['BAB IV HASIL PENELITIAN DAN PEMBAHASAN',['Deskripsi Data','Pengujian Persyaratan Analisis','Pengujian Hipotesis','Pembahasan Hasil Penelitian','Keterbatasan Penelitian']],
-  ['BAB V SIMPULAN, IMPLIKASI, DAN SARAN',['Simpulan','Implikasi','Saran']],
-  ['BAGIAN AWAL & AKHIR',['Abstrak (Indonesia & Inggris)','Kata Pengantar','Daftar Pustaka','Lampiran']]
- ],
- kual:[
-  ['BAB I PENDAHULUAN',['Latar Belakang Masalah','Fokus dan Subfokus Penelitian','Rumusan Masalah','Tujuan Penelitian','Manfaat Penelitian']],
-  ['BAB II KAJIAN PUSTAKA',['Deskripsi Konseptual Fokus','Deskripsi Konseptual Subfokus','Penelitian yang Relevan','Kerangka Berpikir']],
-  ['BAB III METODOLOGI PENELITIAN',['Tujuan Penelitian','Tempat dan Waktu Penelitian','Latar Penelitian','Metode dan Prosedur Penelitian','Data dan Sumber Data','Teknik dan Prosedur Pengumpulan Data','Teknik Analisis Data','Pemeriksaan Keabsahan Data']],
-  ['BAB IV HASIL PENELITIAN DAN PEMBAHASAN',['Gambaran Umum Latar Penelitian','Temuan Penelitian','Pembahasan Temuan Penelitian']],
-  ['BAB V SIMPULAN, IMPLIKASI, DAN SARAN',['Simpulan','Implikasi','Saran']],
-  ['BAGIAN AWAL & AKHIR',['Abstrak (Indonesia & Inggris)','Kata Pengantar','Daftar Pustaka','Lampiran']]
- ]
+/* ================= STRUKTUR SESUAI PEDOMAN SPs UHAMKA ================= */
+const AWAL=`#BAGIAN AWAL|awal
+Halaman Judul|cover
+Lembar Persetujuan Pembimbing|lp
+Lembar Pengesahan Penguji (tesis)|lpg
+Surat Pernyataan Keaslian Tesis|spk
+Abstrak (Bahasa Indonesia)|ab
+Abstract (Bahasa Inggris)|ab
+Kata Pengantar|kp
+Daftar Isi, Tabel, Gambar, dan Lampiran|di`;
+const AKHIR=`#DAFTAR PUSTAKA DAN LAMPIRAN|akhir
+Daftar Pustaka|dp
+Lampiran-lampiran|lm
+Riwayat Hidup|rh`;
+const TPLS={
+ kuan:{n:'Kuantitatif – korelasional/regresi (Pedoman SPs)',s:`#BAB I PENDAHULUAN|bab
+A. Latar Belakang Masalah|lb
+B. Masalah Penelitian|*
+ 1. Identifikasi Masalah|im
+ 2. Pembatasan Masalah|pm
+ 3. Perumusan Masalah|rm
+C. Kegunaan Hasil Penelitian|kg
+#BAB II KAJIAN TEORI DAN HIPOTESIS|bab
+A. Deskripsi Teori|*
+ 1. Teori tentang {Y}|dty
+ 2. Teori tentang {X1}|dtx
+ 3. Teori tentang {X2}|dtx
+B. Penelitian yang Relevan|pr
+C. Kerangka Berpikir|kb
+ 1. Hubungan {X1} dengan {Y}|kb1
+ 2. Hubungan {X2} dengan {Y}|kb1
+ 3. Hubungan {X1} dan {X2} secara bersama-sama dengan {Y}|kb1
+D. Hipotesis Penelitian|hp
+#BAB III METODOLOGI PENELITIAN|bab
+A. Tujuan Penelitian|tj
+B. Tempat dan Waktu Penelitian|*
+ 1. Tempat Penelitian|tw1
+ 2. Waktu Penelitian|tw2
+C. Metode Penelitian|mt
+ 1. Desain penelitian|ds
+ 2. Bentuk penelitian kuantitatif|mt2
+D. Populasi dan Sampel|*
+ 1. Populasi|pop
+ 2. Sampel|smp
+E. Teknik Pengumpulan Data|tpd
+F. Instrumen Penelitian|*
+ 1. {Y}|*
+  a. Definisi konseptual|dk
+  b. Definisi operasional|do
+  c. Kisi-kisi|kk
+  d. Validasi instrumen|vi
+ 2. {X1}|*
+  a. Definisi konseptual|dk
+  b. Definisi operasional|do
+  c. Kisi-kisi|kk
+  d. Validasi instrumen|vi
+ 3. {X2}|*
+  a. Definisi konseptual|dk
+  b. Definisi operasional|do
+  c. Kisi-kisi|kk
+  d. Validasi instrumen|vi
+G. Teknik Analisis Data|ta
+H. Hipotesis Statistik|hs
+#BAB IV HASIL PENELITIAN DAN PEMBAHASAN|bab
+A. Deskripsi Data|dd
+B. Pengujian Persyaratan Analisis|*
+ 1. Uji normalitas data|upa
+ 2. Uji homogenitas data|upa
+C. Pengujian Hipotesis|uh
+D. Pembahasan|pb
+E. Keterbatasan Penelitian|kt
+#BAB V KESIMPULAN, IMPLIKASI, DAN SARAN|bab
+A. Kesimpulan|ks
+B. Implikasi|ik
+C. Saran|sr`,
+  lamp:['Instrumen penelitian','Pengujian validitas dan reliabilitas instrumen','Tabulasi data variabel Y','Tabulasi data variabel X1, X2, dst.','Hasil uji persyaratan analisis','Analisis statistik korelasi','Analisis statistik regresi','Riwayat hidup mahasiswa']},
+ jalur:{n:'Kuantitatif kausal – analisis jalur (model Prof. Ghani)',s:`#BAB I PENDAHULUAN|bab
+A. Latar Belakang Masalah|lb
+B. Identifikasi Masalah|im
+C. Pembatasan Masalah|pm
+D. Rumusan Masalah|rm
+E. Kegunaan Hasil Penelitian|kg
+ 1. Kegunaan teoretis|-
+ 2. Kegunaan praktis|-
+#BAB II KAJIAN TEORI, KERANGKA BERPIKIR, DAN HIPOTESIS PENELITIAN|bab
+A. Deskripsi Teori|*
+ 1. Teori tentang {X3}|dty
+ 2. Teori tentang {X1}|dtx
+ 3. Teori tentang {X2}|dtx
+B. Kajian Penelitian yang Relevan|pr
+C. Kerangka Berpikir|kb
+ 1. Pengaruh {X1} terhadap {X3}|kb1
+ 2. Pengaruh {X2} terhadap {X3}|kb1
+ 3. Pengaruh {X1} terhadap {X2}|kb1
+D. Hipotesis Penelitian|hp
+#BAB III METODOLOGI PENELITIAN|bab
+A. Tujuan Penelitian|tj
+B. Tempat dan Waktu Penelitian|tw
+C. Metode Penelitian|mtj
+D. Populasi dan Sampel|ps
+E. Teknik Pengumpulan Data dan Instrumen|*
+ 1. {X3}|*
+  a. Definisi konseptual|dk
+  b. Definisi operasional|do
+  c. Kisi-kisi instrumen|kk
+  d. Kalibrasi instrumen|vi
+  e. Instrumen final|ifn
+ 2. {X1}|*
+  a. Definisi konseptual|dk
+  b. Definisi operasional|do
+  c. Kisi-kisi instrumen|kk
+  d. Kalibrasi instrumen|vi
+  e. Instrumen final|ifn
+ 3. {X2}|*
+  a. Definisi konseptual|dk
+  b. Definisi operasional|do
+  c. Kisi-kisi instrumen|kk
+  d. Kalibrasi instrumen|vi
+  e. Instrumen final|ifn
+F. Teknik Analisis Data|taj
+G. Hipotesis Statistik|hsj
+#BAB IV HASIL PENELITIAN DAN PEMBAHASAN|bab
+A. Deskripsi Data|dd
+B. Uji Persyaratan Analisis|upa
+C. Pengujian Hipotesis|uh
+D. Pembahasan Hasil Penelitian|pb
+E. Keterbatasan Penelitian|kt
+#BAB V KESIMPULAN, IMPLIKASI, DAN SARAN|bab
+A. Kesimpulan|ks
+B. Implikasi|ik
+C. Saran|sr`,
+  lamp:['Instrumen uji coba dan instrumen final','Hasil kalibrasi (validitas dan reliabilitas) instrumen','Tabulasi data X1, X2, X3','Hasil uji persyaratan analisis','Perhitungan analisis jalur','Surat izin dan keterangan penelitian','Riwayat hidup mahasiswa']},
+ kual:{n:'Kualitatif (Pedoman SPs)',s:`#BAB I PENDAHULUAN|bab
+A. Latar Belakang Masalah|lb
+B. Masalah Penelitian|*
+ 1. Fokus Penelitian|fk
+ 2. Ruang Lingkup Penelitian|rl
+ 3. Perumusan Masalah|rmq
+C. Kegunaan Hasil Penelitian|kg
+#BAB II KAJIAN TEORI|bab
+A. Kajian Teori untuk Rumusan Masalah 1|ktq
+B. Kajian Teori untuk Rumusan Masalah 2|ktq
+C. Penelitian yang Relevan|pr
+D. Sinopsis|sin
+#BAB III METODOLOGI PENELITIAN|bab
+A. Tujuan Penelitian|tj
+B. Tempat dan Waktu Penelitian|tw
+C. Metode Penelitian|mtq
+D. Teknik dan Instrumen Penelitian|tiq
+E. Teknik Pengolahan dan Analisis Data|taq
+F. Teknik Pemeriksaan Keabsahan Data|kd
+#BAB IV HASIL PENELITIAN DAN PEMBAHASAN|bab
+A. Latar Penelitian|lpq
+B. Temuan dan Pembahasan Rumusan Masalah 1|tm
+C. Temuan dan Pembahasan Rumusan Masalah 2|tm
+#BAB V KESIMPULAN, IMPLIKASI, DAN SARAN|bab
+A. Kesimpulan|ks
+B. Implikasi|ik
+C. Saran|sr`,
+  lamp:['Panduan/protokol observasi','Panduan/protokol wawancara','Hasil observasi','Hasil wawancara','Hasil analisis data','Riwayat hidup mahasiswa']},
+ eval:{n:'Evaluasi program (Pedoman SPs + model Prof. Ghani)',s:`#BAB I PENDAHULUAN|bab
+A. Latar Belakang Masalah|lb
+B. Masalah Evaluasi|*
+ 1. Fokus Evaluasi|fk
+ 2. Ruang Lingkup Evaluasi|rl
+ 3. Perumusan Masalah Evaluasi|rme
+C. Kegunaan Hasil Evaluasi|kg
+#BAB II KAJIAN TEORI|bab
+A. Evaluasi Program|*
+ 1. Pengertian evaluasi|ev
+ 2. Pengertian program|ev
+ 3. Pengertian evaluasi program|ev
+ 4. Tujuan program|ev
+ 5. Model-model evaluasi|evm
+B. Deskripsi Konseptual Fokus Evaluasi|ktq
+C. Kajian Penelitian yang Relevan|pr
+D. Sinopsis|sin
+#BAB III METODOLOGI EVALUASI|bab
+A. Tujuan Evaluasi|tj
+B. Tempat dan Waktu Evaluasi|*
+ 1. Tempat evaluasi|tw1
+ 2. Waktu evaluasi|tw2
+C. Metode dan Model Evaluasi|mme
+D. Subjek Evaluasi (Populasi dan Sampel bila perlu)|se
+E. Teknik dan Prosedur Pengumpulan Data|tiq
+F. Standar Evaluasi|ste
+G. Kriteria Standar Evaluasi|kre
+H. Teknik Pemeriksaan Keabsahan Data|kd
+I. Teknik Analisis Data|taq
+#BAB IV TEMUAN EVALUASI DAN PEMBAHASAN|bab
+A. Latar Penelitian/Profil Program|lpq
+B. Temuan Evaluasi|tme
+C. Hasil Evaluasi dan Pembahasan|tm
+D. Keterbatasan Penelitian|kt
+#BAB V KESIMPULAN, IMPLIKASI, DAN REKOMENDASI|bab
+A. Kesimpulan|ks
+B. Implikasi|ik
+C. Rekomendasi|sr`,
+  lamp:['Instrumen evaluasi','Data hasil evaluasi','Hasil analisis data','Riwayat hidup mahasiswa']},
+ eksp:{n:'Eksperimen (Pedoman SPs)',s:`#BAB I PENDAHULUAN|bab
+A. Latar Belakang Masalah|lb
+B. Masalah Penelitian|*
+ 1. Identifikasi Masalah|im
+ 2. Pembatasan Masalah|pm
+ 3. Perumusan Masalah|rm
+C. Kegunaan Hasil Penelitian|kg
+#BAB II KAJIAN TEORI|bab
+A. Kajian Teori|*
+ 1. Variabel dependen ({Y})|dty
+ 2. Variabel independen (perlakuan)|dtx
+ 3. Variabel moderator|dtx
+B. Kerangka Berpikir dan Hipotesis|*
+ 1. Kerangka berpikir|kb
+ 2. Hipotesis penelitian|hp
+#BAB III METODOLOGI PENELITIAN|bab
+A. Tujuan Penelitian|tj
+B. Tempat dan Waktu Penelitian|tw
+C. Desain Eksperimen|dse
+D. Populasi dan Sampel|pse
+E. Perlakuan|plk
+F. Teknik Pengumpulan Data|tpd
+G. Instrumen Pengumpulan Data|*
+ 1. Instrumen variabel terikat|*
+  a. Definisi konseptual|dk
+  b. Definisi operasional|do
+  c. Kisi-kisi|kk
+  d. Validasi instrumen|vi
+H. Hipotesis Statistik|hs
+#BAB IV HASIL PENELITIAN DAN PEMBAHASAN|bab
+A. Deskripsi Data|dd
+B. Pengujian Persyaratan Analisis|upa
+C. Pengujian Hipotesis|uh
+D. Pembahasan|pb
+E. Keterbatasan Penelitian|kt
+#BAB V KESIMPULAN, IMPLIKASI, DAN SARAN|bab
+A. Kesimpulan|ks
+B. Implikasi|ik
+C. Saran|sr`,
+  lamp:['Instrumen penelitian','Pengujian validitas dan reliabilitas','Data variabel terikat, eksperimental, moderator','Perhitungan persyaratan analisis','Pengujian hipotesis 1, 2, dst.','Riwayat hidup mahasiswa']},
+ ptk:{n:'Penelitian tindakan (Pedoman SPs)',s:`#BAB I PENDAHULUAN|bab
+A. Latar Belakang Masalah|lb
+B. Masalah Penelitian|*
+ 1. Fokus Penelitian|fk
+ 2. Ruang Lingkup Penelitian|rl
+ 3. Perumusan Masalah|rmq
+C. Kegunaan Hasil Penelitian|kg
+#BAB II KAJIAN TEORI|bab
+A. Deskripsi Konseptual Rumusan Masalah 1|ktq
+B. Deskripsi Konseptual Rumusan Masalah 2|ktq
+C. Hasil Penelitian yang Relevan|pr
+D. Hipotesis Tindakan|hpt
+#BAB III METODOLOGI PENELITIAN|bab
+A. Tujuan Penelitian|tj
+B. Tempat dan Waktu Penelitian|tw
+C. Metode Penelitian|*
+ 1. Desain siklus tindakan|dsk
+ 2. Peran peneliti dan partisipan|ppt
+ 3. Jenis data atau informasi|tiq
+ 4. Sumber data atau informasi|tiq
+ 5. Teknik dan instrumen pengumpulan data|tiq
+ 6. Pengolahan dan teknik analisis data|taq
+#BAB IV HASIL PENELITIAN DAN PEMBAHASAN|bab
+A. Deskripsi Data|dd
+B. Verifikasi Keabsahan Data|kd
+C. Analisis Data|*
+ 1. Siklus 1|skl
+ 2. Siklus 2|skl
+D. Pemetaan Hasil|*
+ 1. Pemetaan data siklus|skl
+ 2. Interpretasi hasil|pb
+#BAB V KESIMPULAN, IMPLIKASI, DAN SARAN|bab
+A. Kesimpulan|ks
+B. Implikasi|ik
+C. Saran|sr`,
+  lamp:['Siklus penelitian','Protokol observasi','Protokol wawancara','Data hasil observasi','Data hasil wawancara','Hasil analisis data','Riwayat hidup mahasiswa']}
 };
-const mkBab=k=>TPL[k].map(([t,s])=>({id:uid(),t,subs:s.map((x,i)=>({id:uid(),t:String.fromCharCode(65+i)+'. '+x,st:0,kata:0,target:0,cat:''}))}));
+const VAR_KEYS=['Y','X1','X2','X3'];
+function vName(k){const v=((K&&K.info&&K.info.vars)||{})[k.toLowerCase()];return v?`${v} (${k})`:`Variabel ${k}`}
+function mkBab(k){k=TPLS[k]?k:'kuan';const src=AWAL+'\n'+TPLS[k].s+'\n'+AKHIR;const out=[];let cur=null;
+  src.split('\n').forEach(line=>{if(!line.trim())return;
+    if(line[0]==='#'){const[t,kind]=line.slice(1).split('|');cur={id:uid(),t,k:kind,subs:[]};out.push(cur);return}
+    const lv=line.match(/^ */)[0].length;const[t0,g]=line.trim().split('|');
+    const t=t0.replace(/\{(Y|X1|X2|X3)\}/g,(m,v)=>vName(v));
+    cur.subs.push({id:uid(),t,lv,g:g==='*'?'':g,h:g==='*'?1:0,st:0,kata:0,target:0,cat:'',...(/\{/.test(t0)?{tr:t0,tc:t}:{})})});
+  return out}
+
+/* ===== Petunjuk per subbab (ringkasan Pedoman SPs UHAMKA, materi Prof. Ghani & Prof. Sugiyono) ===== */
+const G={
+ cover:'Judul ditulis huruf kapital, lalu PROPOSAL TESIS atau TESIS, "Disampaikan untuk memenuhi persyaratan menulis tesis Program Studi …" (proposal) atau "… memperoleh gelar Magister …" (tesis), Oleh, nama (kapital), NIM, PROGRAM STUDI …, SEKOLAH PASCASARJANA, UNIVERSITAS MUHAMMADIYAH PROF. DR. HAMKA, tahun.',
+ lp:'Judul, PROPOSAL TESIS/TESIS, Oleh nama & NIM, "Disetujui untuk diseminarkan" (proposal) atau "Disetujui untuk disidangkan" (tesis); tabel Pembimbing–Tanda tangan–Tanggal; Jakarta, …; Ketua Program Studi.',
+ lpg:'Khusus naskah tesis: "Dipertahankan di depan Penguji Tesis SPs UHAMKA, tanggal …"; daftar penguji (Ketua, Sekretaris, Pembimbing 1 & 2, Anggota); disahkan Direktur SPs.',
+ spk:'Pernyataan keaslian bermeterai: karya sendiri, bukan plagiat, disusun sesuai etika penelitian, bersedia dicabut gelar bila tidak benar.',
+ ab:'Dua versi (Indonesia & Inggris). Entri spasi 1: nama, judul, Tesis, Program Studi, SPs UHAMKA, bulan tahun. Tubuh spasi 1½: tujuan, hipotesis, populasi & sampel, metode & instrumen, teknik analisis, temuan, implikasi.',
+ kp:'Esai singkat: asal ide judul & proses, terima kasih kepada pembimbing, pimpinan SPs & Rektor, pihak terkait, harapan manfaat; ditutup Jakarta, tanggal, dan nama penulis.',
+ di:'Ikuti sistem penomoran: BAB (Romawi, kapital semua) → A. (Huruf Tiap Kata Kapital) → 1. (huruf awal kapital) → a. → 1) → a). Halaman bagian awal pakai angka romawi kecil di bawah tengah.',
+ lb:'Uraikan masalah yang sesungguhnya (kesenjangan harapan–kenyataan atau teori–praktik) disertai data/fakta, bukan persepsi. Tidak perlu kutipan teori. Jelaskan pentingnya masalah dipecahkan dan alasan memilih tempat penelitian. Akhiri dengan penegasan judul. (Sugiyono: latar belakang berisi masalah variabel Y yang ditunjukkan dengan data.)',
+ im:'Rinci semua masalah yang berkaitan dengan variabel terikat (Y) di latar penelitian—dalam bentuk pertanyaan/pernyataan—hasil penelitian pendahuluan. Buat cukup banyak (belasan) agar pantas dibatasi.',
+ pm:'Batasi pada variabel bebas yang dipilih beserta alasannya. Tesis kuantitatif minimal 2 variabel bebas + 1 variabel terikat (minimal 3 variabel), latar lebih dari satu organisasi.',
+ rm:'Rumuskan dalam kalimat tanya, mis. "Apakah terdapat pengaruh X1 terhadap Y pada …?". Satu rumusan untuk tiap hubungan; jumlah hipotesis nanti minimal sama dengan jumlah rumusan. Gunakan Perumus di tab Pedoman.',
+ kg:'Untuk siapa dan apa gunanya: pengembangan ilmu (teoretis), latar penelitian/pengambil kebijakan (praktis), dan pengembangan profesi peneliti.',
+ dty:'Mulai dari variabel terikat. Kaji ≥5 sumber secara komprehensif, kritis, analitis—dari yang umum menuju spesifik. Pilih grand theory atau sintesiskan beberapa teori. Akhiri dengan sintesis = definisi konseptual (dipakai di Bab III).',
+ dtx:'Sama seperti variabel terikat: ≥5 sumber, kritis & analitis, ditutup sintesis yang menjadi definisi konseptual.',
+ pr:'Telaah penelitian terdahulu: bandingkan desain, definisi konseptual/operasional, dan instrumen; tegaskan posisi & kebaruan penelitian Ibu (research gap: teori, hasil, konteks, variabel, metode).',
+ kb:'Jembatan dari kajian teori ke hipotesis. Untuk tiap hubungan: bahas Y dikaitkan dengan X, bahas X dikaitkan dengan Y, lalu simpulkan "diduga terdapat pengaruh X terhadap Y". Tidak dipakai pada penelitian kualitatif.',
+ kb1:'Bahas variabel terikat dikaitkan dengan variabel bebas, dan sebaliknya, berdasarkan teori di subbab A; tutup dengan dugaan hubungan/pengaruh.',
+ hp:'Jawaban sementara dalam kalimat pernyataan yang dapat diuji, mis. "Terdapat pengaruh positif X1 terhadap Y". Minimal sebanyak rumusan masalah.',
+ hpt:'Dugaan bahwa tindakan yang dipilih (mis. teknik/model tertentu) dapat memperbaiki masalah dalam sejumlah siklus.',
+ tj:'Turunan langsung dari rumusan masalah: "untuk mengetahui/menganalisis/menguji pengaruh …". Ringkas dan jelas.',
+ tw:'Sebutkan tempat beserta alasan ilmiah/objektif (bukan karena bekerja di situ). Waktu disajikan dalam Gantt chart: penelitian pendahuluan → proposal → seminar → instrumen → uji coba → pengumpulan data → analisis → naskah → ujian.',
+ tw1:'Lokasi + data sekunder latar (profil, kondisi) + alasan ilmiah memilih tempat; bukan alasan subjektif.',
+ tw2:'Jadwal kegiatan dalam Gantt chart beserta alasan waktu yang dipilih.',
+ mt:'Pendekatan & metode yang dipakai beserta alasannya.',
+ ds:'Gambarkan konstelasi/desain hubungan antarvariabel secara grafis (X1, X2 → Y) dan keterangannya.',
+ mt2:'Sebutkan bentuknya: survei korelasional/regresi, ex post facto, dsb., beserta rasionalnya.',
+ mtj:'Metode survei kausal dengan teknik analisis jalur; sajikan konstelasi masalah (X1 → X3, X2 → X3, X1 → X2) beserta keterangan tiap variabel.',
+ pop:'Nama, karakteristik, dan jumlah populasi; bedakan populasi target dan populasi terjangkau.',
+ smp:'Besar sampel + dasar teoretis (Slovin/Isaac–Michael/Cochran—lihat kalkulator di tab Pedoman), teknik dan langkah pengambilan sampel. Siapkan ≥30 responden uji coba instrumen di luar sampel.',
+ ps:'Populasi target & terjangkau (kerangka sampling), teknik sampling, dan ukuran sampel beserta dasarnya. Uji coba instrumen ≥30 responden di luar sampel.',
+ tpd:'Teknik sesuai jenis data: kuesioner, tes, studi dokumen berupa angka (mis. nilai rapor, data Rapor Pendidikan).',
+ dk:'Ambil dari sintesis teori di Bab II.',
+ do:'Skor apa yang diukur, dijaring dengan instrumen apa, dengan skala apa (Likert 5, Guttman 2, semantik 7, rating 4).',
+ kk:'Tabel: variabel – dimensi – indikator – nomor butir – jumlah butir. Minimal 3 butir per indikator agar tetap terwakili bila ada butir gugur.',
+ vi:'Uji coba (≥30 responden), uji validitas (teknik & kriteria), dan reliabilitas (mis. Alpha Cronbach). Untuk tes: daya beda, tingkat kesulitan, fungsi pengecoh.',
+ ifn:'Petunjuk pengisian dan butir-butir instrumen final setelah kalibrasi.',
+ ta:'Statistik deskriptif (rentang, mean, median, modus, simpangan baku, histogram); uji persyaratan (normalitas, homogenitas, linearitas); uji hipotesis (korelasi/regresi) beserta statistiknya.',
+ taj:'Deskriptif (histogram, mean, median, modus, simpangan baku, rentang teoretik) dan inferensial dengan analisis jalur; didahului uji normalitas, homogenitas, linearitas regresi.',
+ hs:'Tulis H0 dan H1 dalam lambang statistik beserta penjelasannya (lihat Perumus di tab Pedoman).',
+ hsj:'H0: β31 = 0 lawan H1: β31 > 0; H0: β32 = 0 lawan H1: β32 > 0; H0: β21 = 0 lawan H1: β21 > 0 — beserta penjelasannya.',
+ dd:'Per variabel: rentang skor, rata-rata, median, modus, simpangan baku, tabel distribusi frekuensi dan histogram beserta penjelasan.',
+ upa:'Bila memakai statistik parametrik: uji normalitas, homogenitas (dan linearitas). Tidak perlu bila nonparametrik.',
+ uh:'Untuk tiap hipotesis: (1) pernyataan hipotesis, (2) teknik, proses, dan hasil analisis, (3) keputusan diterima/ditolak, (4) penafsiran makna.',
+ pb:'Bandingkan dan adu temuan dengan teori, pendapat, dan hasil penelitian relevan. Hipotesis yang tidak teruji tetap dibahas dengan rujukan lain.',
+ kt:'Batas generalisasi hasil—bukan kelemahan pribadi (biaya, waktu, pengetahuan).',
+ ks:'Ditarik dari pembahasan, bukan pengulangan temuan; jumlah minimal sama dengan rumusan masalah.',
+ ik:'Konsekuensi logis dari tiap kesimpulan.',
+ sr:'Langkah konkret perbaikan berdasarkan hasil penelitian + saran penelitian lanjutan. Hindari saran umum yang tidak berkaitan dengan temuan.',
+ fk:'Masalah pokok yang menjadi pusat perhatian, dikaji secara holistik.',
+ rl:'Aspek-aspek fokus yang akan dipelajari (mis. faktor penyebab, strategi).',
+ rmq:'Gunakan kata tanya "mengapa", "bagaimana" sesuai ruang lingkup, mis. "Bagaimana strategi … di …?".',
+ rme:'Mis. "Bagaimanakah pemenuhan standar … pada …?" atau per komponen model (konteks, input, proses, produk).',
+ ktq:'Judul dan urutan subbab mengikuti rumusan masalah; uraian teori, pendapat, dan hasil penelitian yang relevan.',
+ sin:'Ringkasan setiap subbab kajian teori terkait rumusan masalah (pengganti kerangka berpikir/hipotesis pada penelitian kualitatif).',
+ mtq:'Jelaskan konsep penelitian kualitatif dan pendekatan/model yang dipakai (studi kasus, fenomenologi, dsb.) beserta rasionalnya.',
+ tiq:'Pengamatan, wawancara mendalam (protokol & borang wawancara), studi dokumen, kelompok fokus, informan kunci; sampel sumber data purposive/snowball.',
+ taq:'Langkah pengolahan & analisis, mis. model Miles & Huberman (kondensasi data → penyajian → penarikan kesimpulan/verifikasi), beserta alur logikanya.',
+ kd:'Triangulasi (sumber, teknik, waktu), perpanjangan keikutsertaan, ketekunan pengamatan, member check, dsb.',
+ lpq:'Latar alam dan latar sosial tempat penelitian/program secara rinci.',
+ tm:'Sajikan data temuan (observasi, wawancara, dokumen) per rumusan masalah dan langsung diikuti pembahasan dengan teori & hasil penelitian relevan.',
+ ev:'Kajian konsep evaluasi dan program dari berbagai ahli, ditutup sintesis.',
+ evm:'Bahas model-model evaluasi (Goal based, Goal free, CIPP, Countenance, Discrepancy, Kirkpatrick, dsb.).',
+ mme:'Konsep evaluasi, model evaluasi yang dipilih, dan alasan/rasionalnya.',
+ se:'Sumber informasi: stakeholder, informan, kelompok fokus, aktivitas yang diobservasi; populasi & sampel bila diperlukan.',
+ ste:'Empat standar evaluasi: kegunaan (utility), kelayakan (feasibility), kepatutan (propriety), ketepatan (accuracy).',
+ kre:'Kriteria/tolok ukur keberhasilan program untuk tiap komponen yang dievaluasi (sesuai program).',
+ tme:'Temuan evaluasi per komponen/rumusan masalah dibandingkan dengan kriteria.',
+ dse:'Pilih desain: one-shot case study, one group pretest-posttest, intact-group comparison, posttest-only control group, pretest-posttest control group, faktorial, atau time series.',
+ pse:'Jumlah & teknik penarikan kelompok eksperimen dan kontrol (random selection & random assignment); disarankan minimal 30 per kelompok.',
+ plk:'Uraian perlakuan (treatment) yang diberikan pada kelompok eksperimen: langkah, durasi, kendali.',
+ dsk:'Model siklus (rencana–tindakan–observasi–refleksi) yang dipilih dan jumlah siklus.',
+ ppt:'Peran peneliti dan partisipan (guru, kepala sekolah, siswa) dalam setiap siklus.',
+ skl:'Data, analisis, dan refleksi tiap siklus; bandingkan dengan indikator keberhasilan.',
+ dp:'Hanya sumber yang benar-benar dikutip. Spasi 1, antar-entri diberi jarak 1 spasi, baris kedua menjorok 5 ketukan, urut abjad. Gelar penulis tidak dicantumkan.',
+ lm:'Sesuai jenis penelitian (lihat daftar lampiran di template Word).',
+ rh:'Narasi riwayat hidup (lahir, pendidikan, pekerjaan, keluarga) dilengkapi foto.'
+};
+
 const MS0=['Pengajuan & persetujuan judul','Penetapan dosen pembimbing','Proposal (Bab I–III) selesai','Seminar proposal','Penyusunan & uji coba instrumen','Pengumpulan data','Analisis data & Bab IV','Bab V & naskah lengkap','Seminar hasil','Sidang tesis','Revisi akhir & penjilidan','Artikel jurnal / unggah repositori'];
 
 function blank(){return{v:1,updatedAt:0,
-  info:{nama:'Devy Sylvya',nim:'2509037051',prodi:'Magister Manajemen Administrasi Pendidikan',kampus:'Universitas Muhammadiyah Prof. DR. HAMKA',p1:'',p2:'',judul:'',jenis:'kuan',targetHarian:300,bahasa:'id'},
+  info:{nama:'Devy Sylvya',nim:'2509037051',prodi:'Magister Manajemen Administrasi Pendidikan',kampus:'Universitas Muhammadiyah Prof. DR. HAMKA',p1:'',p2:'',judul:'',jenis:'kuan',targetHarian:300,bahasa:'id',gaya:'uhamka',gelar:'Magister Pendidikan',vars:{},model:'reg2'},tplV:2,
   ideas:[],para:[],bab:mkBab('kuan'),refs:[],bimb:[],ms:MS0.map(t=>({id:uid(),t,tgl:'',done:false})),log:{}}}
 function norm(d){const b=blank();d=d&&typeof d==='object'?d:{};
+  if(d.bab&&d.tplV!==2){const pr=d.bab.every(x=>(x.subs||[]).every(y=>!y.kata&&!y.cat&&!y.st&&!y.target));if(pr){d.bab=mkBab((d.info||{}).jenis==='kual'?'kual':'kuan');d.info={...(d.info||{}),jenis:(d.info||{}).jenis==='kual'?'kual':'kuan'}}d.tplV=2}
   return{...b,...d,info:{...b.info,...(d.info||{})},ideas:d.ideas||[],para:d.para||[],bab:d.bab||b.bab,refs:d.refs||[],bimb:d.bimb||[],ms:d.ms||b.ms,log:d.log||{}}}
 
 const IN_PLANNER=(()=>{try{return window.parent!==window&&!!window.parent.__plannerDevy&&!!window.parent.claude}catch(e){return false}})();
@@ -283,11 +639,11 @@ document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(
 $('setBtn').onclick=()=>go(cur==='set'?'home':'set');
 
 function render(){const d=new Date();$('hiSub').textContent=HARI[d.getDay()]+', '+tglID(iso(d));
-  ({home:renderHome,judul:renderJudul,bab:renderBab,ref:renderRef,bim:renderBim,jad:renderJad,para:renderPara,set:renderSet})[cur]()}
+  ({home:renderHome,judul:renderJudul,bab:renderBab,ref:renderRef,bim:renderBim,jad:renderJad,para:renderPara,ped:renderPed,set:renderSet})[cur]()}
 
 /* ================= HITUNGAN ================= */
-function progress(){let n=0,s=0;K.bab.forEach(b=>b.subs.forEach(x=>{n++;s+=SW[x.st]||0}));return n?s/n:0}
-function babProg(b){return b.subs.length?b.subs.reduce((a,x)=>a+(SW[x.st]||0),0)/b.subs.length:0}
+function progress(){let n=0,s=0;K.bab.forEach(b=>b.subs.forEach(x=>{if(x.h)return;n++;s+=SW[x.st]||0}));return n?s/n:0}
+function babProg(b){const L=b.subs.filter(x=>!x.h);return L.length?L.reduce((a,x)=>a+(SW[x.st]||0),0)/L.length:0}
 function totalKata(){return K.bab.reduce((a,b)=>a+b.subs.reduce((c,x)=>c+(+x.kata||0),0),0)}
 function openRev(){let n=0;K.bimb.forEach(b=>(b.rev||[]).forEach(r=>{if(!r.done)n++}));return n}
 function streak(){let n=0,d=new Date();if(!(K.log[iso(d)]&&(+K.log[iso(d)].kata||+K.log[iso(d)].menit)))d.setDate(d.getDate()-1);
@@ -305,7 +661,7 @@ function renderHome(){const p=progress(),nm=nextMs(),t=iso(),L=K.log[t]||{},tg=+
   <div class="card c-lilac"><div class="hero">${ring(p)}<div>
     <div class="hint" style="margin:0">Judul tesis</div>
     <div class="judul-now">${K.info.judul?esc(K.info.judul):'<span class="hand">Belum ada judul — yuk kumpulkan calon judul di tab 💡 Judul.</span>'}</div>
-    <div class="hint">${num(totalKata())} kata tertulis · ${K.bab.reduce((a,b)=>a+b.subs.filter(x=>x.st===3).length,0)} dari ${K.bab.reduce((a,b)=>a+b.subs.length,0)} subbab selesai</div></div></div>
+    <div class="hint">${num(totalKata())} kata tertulis · ${K.bab.reduce((a,b)=>a+b.subs.filter(x=>!x.h&&x.st===3).length,0)} dari ${K.bab.reduce((a,b)=>a+b.subs.filter(x=>!x.h).length,0)} subbab selesai</div></div></div>
     <div class="kpi"><div><b>${streak()}</b><span>hari beruntun</span></div><div><b>${K.refs.length}</b><span>referensi</span></div><div><b>${openRev()}</b><span>revisi terbuka</span></div><div><b>${K.bimb.length}</b><span>kali bimbingan</span></div></div></div>
   <div class="card c-pink"><div class="ch"><h3>✍️ Catatan menulis hari ini</h3><span class="tag">${tg?'target '+num(tg)+' kata':'tanpa target'}</span></div>
     <div class="r2"><div><label for="hKata">Kata ditulis</label><input id="hKata" type="number" inputmode="numeric" min="0" value="${L.kata||''}" placeholder="0"></div>
@@ -361,7 +717,7 @@ function renderJudul(){const L=[...K.ideas].sort((a,b)=>(b.id===K.info.chosen)-(
   <div class="card c-peach"><h3>🧭 Rumus judul</h3>
     <p style="margin:0">Kuantitatif: <b>Pengaruh/Hubungan [Variabel X] terhadap [Variabel Y] [Subjek] di [Lokasi]</b></p>
     <p>Kualitatif: <b>[Manajemen/Implementasi/Strategi] [Fokus] di [Lokasi]</b> — biasanya dianalisis dengan POAC, CIPP, atau model lain.</p>
-    <p class="hint">Cek ke Pedoman Penulisan Tesis Prodi dan diskusikan dengan dosen pembimbing akademik sebelum mengajukan.</p>
+    <p class="hint">Tesis kuantitatif SPs UHAMKA minimal 2 variabel bebas + 1 variabel terikat dengan latar lebih dari satu organisasi. Pakai 🧩 Perumus di tab 📘 Pedoman untuk menyusun judul, rumusan masalah, dan hipotesis.</p>
     <details style="margin-top:8px"><summary>Contoh arah topik Manajemen Pendidikan</summary>${SEEDS.map((s,n)=>`<div class="seed"><span>${esc(s)}</span><button class="btn ghost sm" data-seed="${n}" type="button">+ Ambil</button></div>`).join('')}</details></div>
   </div>`;
   const S=$('s-judul');
@@ -384,32 +740,40 @@ function editIdea(i){openEdit({title:'Calon judul',item:i,list:K.ideas,fields:[
 
 /* ================= KERANGKA ================= */
 const STC=['t0','t1','t2','t3'];
-function renderBab(){const p=progress();
+let openG={};
+function renderBab(){const p=progress(),cur=K.info.jenis in TPLS?K.info.jenis:'kuan';
   $('s-bab').innerHTML=`<div class="card c-blue"><div class="ch"><h2>📑 Kerangka tesis</h2><b>${Math.round(p*100)}%</b></div>
     <div class="prog"><i style="width:${p*100}%;background:var(--blueD)"></i></div>
-    <p class="hint">Ketuk label status untuk mengganti: Belum → Draf → Revisi → Selesai. Isi jumlah kata dari Word (Tinjau › Jumlah Kata).</p>
-    <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="bAddBab" type="button">+ Bab / bagian</button><button class="btn ghost sm" id="bTpl" type="button">Ganti struktur ${K.info.jenis==='kual'?'kuantitatif':'kualitatif'}</button></div></div>
+    <p class="hint">Struktur mengikuti Pedoman Penulisan Tesis SPs UHAMKA. Ketuk 📘 untuk petunjuk tiap subbab, label status untuk mengganti (Belum → Draf → Revisi → Selesai), dan isi jumlah kata dari Word.</p>
+    <label for="bTplSel">Struktur sesuai jenis penelitian</label><div class="row" style="flex-wrap:nowrap"><select id="bTplSel">${Object.entries(TPLS).map(([k,t])=>`<option value="${k}" ${cur===k?'selected':''}>${esc(t.n)}</option>`).join('')}</select><button class="btn sm" id="bTpl" type="button">Terapkan</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="bWordP" type="button">⬇ Template proposal (Word)</button><button class="btn ghost sm" id="bWordT" type="button">⬇ Template tesis (Word)</button><button class="btn ghost sm" id="bAddBab" type="button">+ Bab / bagian</button></div>
+    <p class="hint">Nama variabel di judul subbab diisi dari 🧩 Perumus di tab 📘 Pedoman.</p></div>
    ${K.bab.map((b,bi)=>{const bp=babProg(b),kk=b.subs.reduce((a,x)=>a+(+x.kata||0),0);return`<div class="card c-${['lilac','pink','mint','peach','blue'][bi%5]} bab">
     <div class="bh"><h3>${esc(b.t)}</h3><div class="row" style="gap:0"><button class="mini" data-bup="${bi}" type="button" aria-label="Naikkan">↑</button><button class="mini" data-bed="${bi}" type="button" aria-label="Ubah bab">✎</button><button class="mini" data-badd="${bi}" type="button" aria-label="Tambah subbab">＋</button></div></div>
     <div class="prog"><i style="width:${bp*100}%"></i></div><div class="hint" style="margin:0 0 4px">${Math.round(bp*100)}% · ${num(kk)} kata</div>
-    ${b.subs.map((x,si)=>`<div class="sb"><div class="nm">${esc(x.t)}${x.cat?`<small>${esc(x.cat)}</small>`:''}${x.target?`<small>${num(x.kata)}/${num(x.target)} kata</small>`:''}</div>
+    ${b.subs.map((x,si)=>{const gd=G[x.g],pad=`padding-left:${(x.lv||0)*16}px`;return x.h?`<div class="sb sbh" style="${pad}"><div class="nm"><b>${esc(x.t)}</b></div><span></span><span></span><button class="mini" data-sed="${bi}|${si}" type="button" aria-label="Ubah">✎</button></div>`
+      :`<div class="sb" style="${pad}"><div class="nm">${esc(x.t)}${gd?` <button class="gbtn" data-g="${x.id}" type="button" aria-label="Petunjuk pedoman">📘</button>`:''}${x.cat?`<small style="white-space:pre-line">${esc(x.cat)}</small>`:''}${x.target?`<small>${num(x.kata)}/${num(x.target)} kata</small>`:''}${gd&&openG[x.id]?`<small class="gtx">${esc(gd)}</small>`:''}</div>
       <button class="stb ${STC[x.st]}" data-cyc="${bi}|${si}" type="button">${STAT[x.st]}</button>
       <input type="number" inputmode="numeric" min="0" value="${x.kata||''}" placeholder="kata" data-kata="${bi}|${si}" aria-label="Jumlah kata ${esc(x.t)}">
-      <button class="mini" data-sed="${bi}|${si}" type="button" aria-label="Ubah subbab">✎</button></div>`).join('')||'<p class="empty">Belum ada subbab.</p>'}</div>`}).join('')}`;
+      <button class="mini" data-sed="${bi}|${si}" type="button" aria-label="Ubah subbab">✎</button></div>`}).join('')||'<p class="empty">Belum ada subbab.</p>'}</div>`}).join('')}`;
   const S=$('s-bab');
   S.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-    if(b.id==='bAddBab')editBab({id:uid(),t:'',subs:[]});
-    else if(b.id==='bTpl'){const to=K.info.jenis==='kual'?'kuan':'kual';mutate('Struktur diganti ke '+(to==='kual'?'kualitatif':'kuantitatif'),()=>{K.bab=mkBab(to);K.info.jenis=to})}
+    if(b.id==='bAddBab')editBab({id:uid(),t:'',k:'bab',subs:[]});
+    else if(b.id==='bTpl')applyTpl($('bTplSel').value);
+    else if(b.id==='bWordP')exportTemplate('proposal');else if(b.id==='bWordT')exportTemplate('tesis');
+    else if(d.g){openG[d.g]=!openG[d.g];renderBab()}
     else if(d.cyc){const[bi,si]=d.cyc.split('|');mutate('',()=>{const x=K.bab[bi].subs[si];x.st=(x.st+1)%4})}
     else if(d.bed)editBab(K.bab[+d.bed]);
     else if(d.bup){const i=+d.bup;if(i>0)mutate('',()=>{[K.bab[i-1],K.bab[i]]=[K.bab[i],K.bab[i-1]]})}
-    else if(d.badd){const bb=K.bab[+d.badd];editSub(bb,{id:uid(),t:'',st:0,kata:0,target:0,cat:''})}
+    else if(d.badd){const bb=K.bab[+d.badd];editSub(bb,{id:uid(),t:'',lv:0,st:0,kata:0,target:0,cat:''})}
     else if(d.sed){const[bi,si]=d.sed.split('|');editSub(K.bab[bi],K.bab[bi].subs[si])}};
   S.querySelectorAll('[data-kata]').forEach(el=>el.addEventListener('change',()=>{const[bi,si]=el.dataset.kata.split('|');mutate('',()=>{const x=K.bab[bi].subs[si];x.kata=+el.value||0;if(x.kata>0&&x.st===0)x.st=1})}))}
 function editBab(b){openEdit({title:'Bab / bagian',item:b,list:K.bab,onNew:x=>K.bab.push(x),fields:[{k:'t',label:'Nama bab',ph:'mis. BAB VI ...'}]})}
 function editSub(bab,x){const L=bab.subs;openEdit({title:'Subbab',item:x,list:L,onNew:y=>L.push(y),
-  extra:L.includes(x)?`<div class="row"><button class="btn ghost sm" id="sUp" type="button">↑ Naikkan</button><button class="btn ghost sm" id="sDn" type="button">↓ Turunkan</button></div>`:'',
+  extra:(G[x.g]?`<div class="var" style="margin-top:0"><div class="hint" style="margin:0">📘 Petunjuk pedoman</div><div class="s">${esc(G[x.g])}</div></div>`:'')+(L.includes(x)?`<div class="row" style="margin-top:8px"><button class="btn ghost sm" id="sUp" type="button">↑ Naikkan</button><button class="btn ghost sm" id="sDn" type="button">↓ Turunkan</button></div>`:''),
   fields:[{k:'t',label:'Nama subbab',ph:'mis. G. Definisi Operasional'},
+    {k:'lv',label:'Tingkat',type:'select',opts:[[0,'A. Subbab'],[1,'1. Bagian'],[2,'a. Subbagian'],[3,'1) Seksi']],set:(it,v)=>it.lv=+v},
+    {k:'h',label:'Jenis baris',type:'select',opts:[[0,'Ditulis (ada status & jumlah kata)'],[1,'Judul pengelompok saja']],set:(it,v)=>it.h=+v},
     {k:'st',label:'Status',type:'select',opts:STAT.map((s,i)=>[i,s]),set:(it,v)=>it.st=+v},
     {k:'kata',label:'Jumlah kata sekarang',type:'number'},{k:'target',label:'Target kata (opsional)',type:'number'},
     {k:'cat',label:'Catatan / yang masih kurang',type:'textarea'}]});
@@ -432,10 +796,10 @@ function authList(L){if(!L.length)return'';const f=L.map(aFull);
   if(f.length<=20)return f.slice(0,-1).join(', ')+', & '+f[f.length-1];
   return f.slice(0,19).join(', ')+', . . . '+f[f.length-1]}
 const dotEnd=s=>/[.?!]$/.test(s)?s:s+'.';
-function apa(r){const g=LG(),A=parseAuth(r.penulis),yr=r.tahun||g.nd,it=s=>'<i>'+esc(s)+'</i>';
+function apa(r){const g=LG(),A=parseAuth(r.penulis),yr=yrOf(r),it=s=>'<i>'+esc(s)+'</i>';
   let au=authList(A).trim();const tt=(r.judul||'').trim();
   let out='';const link=r.doi?('https://doi.org/'+r.doi.replace(/^https?:\/\/(dx\.)?doi\.org\//i,'')):(r.url||'');
-  const yrPart=r.jenis==='web'&&r.tglWeb?`(${esc(r.tahun||g.nd)}, ${esc(r.tglWeb)})`:`(${esc(yr)})`;
+  const yrPart=r.jenis==='web'&&r.tglWeb?`(${esc(yr)}, ${esc(r.tglWeb)})`:`(${esc(yr)})`;
   const head=au?esc(dotEnd(au))+' '+yrPart+'. ':'';
   if(r.jenis==='jurnal'){const src=[it(r.sumber||''),r.vol?it(r.vol)+(r.no?'('+esc(r.no)+')':''):'',r.hal?esc(r.hal):''].filter(Boolean).join(', ');
     out=(au?head+esc(dotEnd(tt)):it(dotEnd(tt))+' '+yrPart+'.')+' '+(src?src+'.':'')}
@@ -458,16 +822,17 @@ function inText(r){const g=LG(),A=parseAuth(r.penulis),y=r.tahun||g.nd;
 function sortKey(r){const A=parseAuth(r.penulis);return((A[0]?aShort(A[0]):r.judul||'')+' '+(r.tahun||'')).toLowerCase()}
 let refQ='',refBab='',refMode='kol';
 function renderRef(){if(refMode==='cari')return renderCari();const babs=K.bab.map(b=>b.t.replace(/\s+(PENDAHULUAN|KAJIAN.*|METODOLOGI.*|HASIL.*|SIMPULAN.*)$/,'').trim());
-  const L=K.refs.filter(r=>(!refBab||r.bab===refBab)&&(!refQ||(r.penulis+' '+r.judul+' '+r.tahun+' '+(r.kutipan||'')+' '+(r.sumber||'')).toLowerCase().includes(refQ.toLowerCase()))).sort((a,b)=>sortKey(a).localeCompare(sortKey(b)));
+  const L=K.refs.filter(r=>(!refBab||r.bab===refBab)&&(!refQ||(r.penulis+' '+r.judul+' '+r.tahun+' '+(r.kutipan||'')+' '+(r.sumber||'')).toLowerCase().includes(refQ.toLowerCase())));
+  const Ls=sortRefs(L);
   $('s-ref').innerHTML=`<div class="grid">
    ${refSwitch()}<div class="card c-mint"><div class="ch"><h2>📚 Referensi</h2><button class="btn sm" id="rAdd" type="button">+ Referensi</button></div>
-    <p class="hint">Format otomatis APA edisi 7. Ketuk 📋 untuk menyalin (huruf miring ikut tersalin ke Word).</p>
+    <p class="hint">Format otomatis <b>${GAYA()==='apa'?'APA edisi 7':'Pedoman SPs UHAMKA'}</b> (ganti di ⚙︎). 📋 salin entri, ❝ salin sitasi${GAYA()==='uhamka'?' (Nama, tahun, h. …)':''}${GAYA()==='uhamka'?', ¹ salin catatan kaki':''}. Huruf miring ikut tersalin ke Word.</p>
     <input id="rQ" placeholder="🔍 Cari penulis, judul, tahun, kutipan…" value="${esc(refQ)}" style="margin-top:10px">
     <div class="chips" style="margin-top:8px"><button class="chip ${!refBab?'on':''}" data-rb="" type="button">Semua (${K.refs.length})</button>${K.bab.map(b=>{const c=K.refs.filter(r=>r.bab===b.t).length;return c?`<button class="chip ${refBab===b.t?'on':''}" data-rb="${esc(b.t)}" type="button">${esc(b.t.split(' ').slice(0,2).join(' '))} (${c})</button>`:''}).join('')}</div>
     <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="rCopyAll" type="button">📋 Salin daftar pustaka</button><button class="btn ghost sm" id="rDoc" type="button">⬇ Unduh untuk Word</button></div></div>
-   <div class="card c-lilac">${L.length?L.map(r=>{const c=inText(r);return`<div class="it"><div class="apa">${apa(r)}</div>
+   <div class="card c-lilac">${Ls.length?Ls.map(r=>{const c=citeOf(r);return`<div class="it"><div class="apa">${fmtRef(r)}</div>
      <div class="row" style="justify-content:space-between;margin-top:4px"><span class="cite">${esc(c.p)} · ${esc(c.n)}${r.baca?' · ✓ sudah dibaca':''}</span>
-     <span class="row" style="gap:0"><button class="mini" data-cp="${r.id}" type="button" aria-label="Salin">📋</button><button class="mini" data-ci="${r.id}" type="button" aria-label="Salin sitasi">❝</button><button class="mini" data-re="${r.id}" type="button" aria-label="Ubah">✎</button></span></div>
+     <span class="row" style="gap:0"><button class="mini" data-cp="${r.id}" type="button" aria-label="Salin">📋</button><button class="mini" data-ci="${r.id}" type="button" aria-label="Salin sitasi">❝</button>${GAYA()==='uhamka'?`<button class="mini" data-fn="${r.id}" type="button" aria-label="Salin catatan kaki" title="Catatan kaki">¹</button>`:''}<button class="mini" data-re="${r.id}" type="button" aria-label="Ubah">✎</button></span></div>
      ${r.kutipan?`<div class="s" style="margin-top:4px;border-left:3px solid var(--lilac);padding-left:8px">${esc(r.kutipan)}</div>`:''}${r.abstrak?`<details><summary class="hint">Abstrak</summary><div class="s">${esc(r.abstrak)}</div></details>`:''}${r.pdf?`<a class="hint" href="${esc(r.pdf)}" target="_blank" rel="noopener">📄 Buka teks lengkap ↗</a>`:''}</div>`}).join(''):'<p class="empty">'+(K.refs.length?'Tidak ada yang cocok.':'Belum ada referensi. Punya DOI? Tempel saja, data terisi otomatis.')+'</p>'}</div></div>`;
   const S=$('s-ref');
   $('rQ').oninput=e=>{refQ=e.target.value;const pos=e.target.selectionStart;renderRef();$('rQ').focus();$('rQ').setSelectionRange(pos,pos)};
@@ -475,23 +840,24 @@ function renderRef(){if(refMode==='cari')return renderCari();const babs=K.bab.ma
     if(b.id==='rAdd')editRef({id:uid(),jenis:'jurnal',penulis:'',tahun:'',judul:'',bab:''});
     else if(d.rb!=null){refBab=d.rb;renderRef()}
     else if(d.re)editRef(K.refs.find(r=>r.id===d.re));
-    else if(d.cp){const r=K.refs.find(x=>x.id===d.cp);copyRich('<p>'+apa(r)+'</p>',apaText(r))}
-    else if(d.ci){const r=K.refs.find(x=>x.id===d.ci);copyRich(null,inText(r).p)}
-    else if(b.id==='rCopyAll'){const L2=[...K.refs].sort((a,c)=>sortKey(a).localeCompare(sortKey(c)));if(!L2.length)return toast('Belum ada referensi');
-      copyRich(L2.map(r=>'<p style="margin:0 0 0 0.5in;text-indent:-0.5in;line-height:2;font-family:\'Times New Roman\';font-size:12pt">'+apa(r)+'</p>').join(''),L2.map(apaText).join('\n'))}
+    else if(d.cp){const r=K.refs.find(x=>x.id===d.cp);copyRich('<p>'+fmtRef(r)+'</p>',fmtText(r))}
+    else if(d.ci){const r=K.refs.find(x=>x.id===d.ci);copyRich(null,citeOf(r).p)}
+    else if(d.fn){const r=K.refs.find(x=>x.id===d.fn);copyRich(null,footOf(r))}
+    else if(b.id==='rCopyAll'){const L2=sortRefs(K.refs);if(!L2.length)return toast('Belum ada referensi');
+      copyRich(L2.map(r=>'<p style="margin:0 0 12pt 1.25cm;text-indent:-1.25cm;line-height:1;font-family:\'Times New Roman\';font-size:12pt">'+fmtRef(r)+'</p>').join(''),L2.map(fmtText).join('\n\n'))}
     else if(b.id==='rDoc')downloadDoc();else if(d.rm){refMode=d.rm;renderRef()}}}
 async function copyRich(html,text){try{if(html&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})})])}else await navigator.clipboard.writeText(text);toast('Disalin ✓')}
   catch(e){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Disalin ✓')}catch(x){toast('Gagal menyalin')}t.remove()}}
-function downloadDoc(){const L=[...K.refs].sort((a,c)=>sortKey(a).localeCompare(sortKey(c)));if(!L.length)return toast('Belum ada referensi');
-  const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page{size:21.5cm 33cm;margin:4cm 3cm 3cm 4cm}body{font-family:'Times New Roman';font-size:12pt}p.r{margin:0 0 0 1.27cm;text-indent:-1.27cm;line-height:150%}h1{text-align:center;font-size:12pt;font-weight:bold;margin-bottom:24pt}</style></head><body><h1>DAFTAR PUSTAKA</h1>${L.map(r=>'<p class="r">'+apa(r)+'</p>').join('')}</body></html>`;
+function downloadDoc(){const L=sortRefs(K.refs);if(!L.length)return toast('Belum ada referensi');
+  const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page WordSection1{size:21cm 29.7cm;margin:4cm 2cm 3cm 4cm}div.WordSection1{page:WordSection1}body{font-family:'Times New Roman';font-size:12pt}p.r{margin:0 0 12pt 1.25cm;text-indent:-1.25cm;line-height:100%}h1{text-align:center;font-size:12pt;font-weight:bold;margin-bottom:24pt}</style></head><body><div class="WordSection1"><h1>DAFTAR PUSTAKA</h1>${L.map(r=>'<p class="r">'+fmtRef(r)+'</p>').join('')}</div></body></html>`;
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+html],{type:'application/msword'}));a.download='Daftar Pustaka.doc';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 function editRef(r){const isJ=()=>r.jenis;const show=(...j)=>it=>j.includes(it.jenis);
-  const SL={jurnal:'Nama jurnal',buku:'Penerbit',bab:'Penerbit',prosiding:'Penerbit',tesis:'Universitas',web:'Nama situs / media',regulasi:'Lembaga penerbit'};
+  const SL={jurnal:'Nama jurnal',buku:'Penerbit',bab:'Penerbit',prosiding:'Penerbit',tesis:'Universitas',web:'Nama situs / media',regulasi:'Lembaran/Berita Negara atau lembaga penerbit'};
   const ctl=openEdit({title:'Referensi',item:r,list:K.refs,
    extra:`<label for="doiIn">Isi otomatis dari DOI (opsional)</label><div class="row" style="flex-wrap:nowrap"><input id="doiIn" placeholder="10.xxxx/xxxxx atau tautan doi.org"><button class="btn sm" id="doiGo" type="button">Ambil</button></div><p class="hint" id="doiMsg">DOI biasanya ada di halaman depan artikel jurnal.</p>`,
    fields:[
     {k:'jenis',label:'Jenis sumber',type:'select',opts:JENIS,redraw:()=>{$('w-sumber').querySelector('label').textContent=SL[r.jenis]||'Sumber'}},
-    {k:'penulis',label:'Penulis (satu nama per baris)',type:'textarea',ph:'Sugiyono\nE. Mulyasa\nHoy, Wayne K.\n[Kementerian Pendidikan Dasar dan Menengah]',hint:'Tulis nama lengkap seperti di sumber. Nama lembaga diberi kurung siku [ ].'},
+    {k:'penulis',label:'Penulis (satu nama per baris)',type:'textarea',ph:'Sugiyono\nE. Mulyasa\nHoy, Wayne K.\n[Kementerian Pendidikan Dasar dan Menengah]',hint:'Tulis nama lengkap seperti di sumber, tanpa gelar. Nama lembaga diberi kurung siku [ ]. Peraturan perundang-undangan: kosongkan penulis.'},
     {k:'tahun',label:'Tahun',ph:'2024',type:'text'},
     {k:'tglWeb',label:'Tanggal & bulan terbit (web/berita)',ph:'12 Maret',show:show('web')},
     {k:'judul',label:'Judul',type:'textarea',ph:'Judul artikel/buku'},
@@ -500,6 +866,7 @@ function editRef(r){const isJ=()=>r.jenis;const show=(...j)=>it=>j.includes(it.j
     {k:'edisi',label:'Edisi (jika bukan edisi pertama)',ph:'2nd / ke-3',show:show('buku')},
     {k:'jenisKarya',label:'Jenis karya',type:'select',opts:['Tesis magister','Disertasi doktoral','Master\'s thesis','Doctoral dissertation'],show:show('tesis')},
     {k:'sumber',label:SL[r.jenis]||'Sumber'},
+    {k:'kota',label:'Kota terbit (gaya SPs UHAMKA)',ph:'Jakarta / Bandung',show:show('buku','bab','prosiding','tesis','regulasi')},
     {k:'vol',label:'Volume',show:show('jurnal')},{k:'no',label:'Nomor (issue)',show:show('jurnal')},
     {k:'hal',label:'Halaman',ph:'45–60 atau e1234',show:show('jurnal','bab','prosiding')},
     {k:'db',label:'Repositori / database',show:show('tesis'),ph:'Repository UHAMKA'},
@@ -507,6 +874,7 @@ function editRef(r){const isJ=()=>r.jenis;const show=(...j)=>it=>j.includes(it.j
     {k:'url',label:'URL (jika tidak ada DOI)'},
     {k:'bab',label:'Dipakai di bab',type:'select',opts:[''].concat(K.bab.map(b=>b.t))},
     {k:'abstrak',label:'Abstrak',type:'textarea'},{k:'pdf',label:'Tautan teks lengkap (PDF)'},
+    {k:'hk',label:'Halaman yang dikutip (untuk sitasi "h. …")',ph:'mis. 27 atau 27–29'},
     {k:'kutipan',label:'Kutipan / poin penting & halaman',type:'textarea',ph:'mis. Definisi supervisi akademik (hlm. 23): ...'},
     {k:'baca',label:'Status baca',type:'select',opts:[['','Belum dibaca'],['1','Sudah dibaca']]}]});
   $('doiGo').onclick=async()=>{let doi=$('doiIn').value.trim().replace(/^https?:\/\/(dx\.)?doi\.org\//i,'').replace(/^doi:\s*/i,'');if(!doi)return;
@@ -519,6 +887,239 @@ function editRef(r){const isJ=()=>r.jenis;const show=(...j)=>it=>j.includes(it.j
       persist();editRef(r);toast('Data dari DOI terisi ✓ Periksa lagi ya')}
     catch(e){$('doiMsg').textContent='DOI tidak ditemukan atau tidak ada internet. Isi manual saja.'}}}
 
+
+/* ================= GAYA SITASI: SPs UHAMKA / APA 7 ================= */
+const GAYA=()=>K.info.gaya==='apa'?'apa':'uhamka';
+let _suf={k:'',m:{}};
+function sufMap(){const key=K.updatedAt+':'+K.refs.length;if(_suf.k===key)return _suf.m;const grp={},m={};
+  K.refs.forEach(r=>{const A=parseAuth(r.penulis);if(!A.length||!r.tahun)return;const g=A.map(aShort).join('|').toLowerCase()+'#'+r.tahun;(grp[g]=grp[g]||[]).push(r)});
+  Object.values(grp).forEach(L=>{if(L.length<2)return;L.sort((a,b)=>(a.judul||'').localeCompare(b.judul||''));L.forEach((r,i)=>m[r.id]=String.fromCharCode(97+i))});
+  _suf={k:key,m};return m}
+const yrOf=r=>(r.tahun||(GAYA()==='apa'?LG().nd:'t.t.'))+(r.tahun?(sufMap()[r.id]||''):'');
+function uhAuth(A){const f=A.map(aFull);if(!f.length)return'';if(f.length===1)return f[0];return f.slice(0,-1).join(', ')+' & '+f[f.length-1]}
+function natName(x){x=String(x||'').trim();if(/^\[.*\]$/.test(x))return x.slice(1,-1);if(x.includes(',')){const[l,f]=x.split(',').map(s=>s.trim());return(f?f+' ':'')+l}return x}
+function uhamka(r){const A=parseAuth(r.penulis),it=s=>'<i>'+esc(s)+'</i>',y=esc(yrOf(r)),tt=(r.judul||'').trim();
+  const au=A.length?esc(dotEnd(uhAuth(A))):'';const kp=[r.kota,r.sumber].filter(Boolean).map(esc).join(': ');
+  const link=r.doi?('https://doi.org/'+normDoi(r.doi)):(r.url||'');let o='';
+  if(r.jenis==='regulasi'&&!A.length){o=esc(dotEnd(tt))+(r.sumber?' '+esc(dotEnd(r.sumber)):'')}
+  else if(r.jenis==='jurnal'){const vn=(r.vol?esc(r.vol):'')+(r.no?'('+esc(r.no)+')':'');
+    o=(au?au+' '+y+'. ':'')+esc(dotEnd(tt))+(au?'':' '+y+'.')+' '+it(r.sumber||'')+(vn?' '+vn:'')+(r.hal?': '+esc(r.hal):'')+'.'}
+  else if(r.jenis==='bab'||r.jenis==='prosiding'){const E=String(r.editor||'').split('\n').map(natName).filter(Boolean);
+    o=au+' '+y+'. '+esc(dotEnd(tt))+' Dalam '+it(r.buku||'')+(E.length?'. '+esc(E.join(' & '))+' (Ed.)':'')+'. '+(kp?kp:'')+(r.hal?', hal. '+esc(r.hal):'')+'.'}
+  else if(r.jenis==='tesis'){o=au+' '+y+'. '+it(dotEnd(tt))+' '+esc(/disert/i.test(r.jenisKarya||'')?'Disertasi':'Tesis')+'. '+(kp?kp+'.':'')}
+  else if(r.jenis==='web'){o=(au?au+' '+y+'. ':'')+it(dotEnd(tt))+(au?'':' '+y+'.')+(r.sumber?' '+esc(dotEnd(r.sumber)):'')}
+  else{const ed=r.edisi?' '+esc(r.edisi)+' ed.':'';o=(au?au+' '+y+'. ':'')+it(tt)+(ed?'.'+ed:'.')+(au?'':' '+y+'.')+(kp?' '+kp+'.':'')}
+  o=o.replace(/\s+/g,' ').replace(/\.\./g,'.').replace(/ \./g,'.').trim();if(link)o+=' '+esc(link);return o}
+function fmtRef(r){return GAYA()==='apa'?apa(r):uhamka(r)}
+function fmtText(r){const d=document.createElement('div');d.innerHTML=fmtRef(r);return d.textContent}
+function citeOf(r){if(GAYA()==='apa'){const c=inText(r),s=sufMap()[r.id]||'';return s?{p:c.p.replace(/\)$/,s+')'),n:c.n.replace(/\)$/,s+')')}:c}
+  const A=parseAuth(r.penulis),y=yrOf(r),h=r.hk?', h. '+r.hk:', h. …';
+  const n=!A.length?'“'+(r.judul||'').split(' ').slice(0,4).join(' ')+'”':A.length===1?aShort(A[0]):A.length===2?aShort(A[0])+' & '+aShort(A[1]):aShort(A[0])+' et al.';
+  return{p:`(${n}, ${y}${h})`,n:`${n} (${y}${h})`}}
+function footOf(r){const N=String(r.penulis||'').split('\n').map(natName).filter(Boolean);
+  const au=N.length>3?N[0]+' et al.':N.length?(N.length===1?N[0]:N.slice(0,-1).join(', ')+' & '+N[N.length-1]):'';
+  const kp=[r.kota,r.sumber].filter(Boolean).join(': ');const y=yrOf(r);let s;
+  if(r.jenis==='jurnal')s=`${au?au+'. ':''}${y}. ${dotEnd(r.judul||'')} ${r.sumber||''}${r.vol?' '+r.vol:''}${r.no?'('+r.no+')':''}`;
+  else if(r.jenis==='regulasi'&&!N.length)s=`${r.judul||''}${r.sumber?'. '+r.sumber:''}`;
+  else s=`${au?au+'. ':''}${y}. ${dotEnd(r.judul||'')}${kp?' '+kp:''}`;
+  return(s+(r.hk?', hal. '+r.hk:'')+'.').replace(/\s+/g,' ').replace(/\.\./g,'.')}
+const sortRefs=L=>[...L].sort((a,b)=>{const ka=GAYA()==='uhamka'&&a.jenis==='regulasi'&&!parseAuth(a.penulis).length?(a.judul||''):sortKey(a),kb=GAYA()==='uhamka'&&b.jenis==='regulasi'&&!parseAuth(b.penulis).length?(b.judul||''):sortKey(b);return ka.toLowerCase().localeCompare(kb.toLowerCase())||(sufMap()[a.id]||'').localeCompare(sufMap()[b.id]||'')});
+
+/* ================= TAB PEDOMAN ================= */
+const PED_SEC=[['fmt','📐 Format naskah'],['alur','🧭 Alur & syarat'],['jenis','🔀 Pilih jenis penelitian'],['rumus','🧩 Perumus rumusan & hipotesis'],['sampel','🔢 Ukuran sampel'],['stat','📊 Memilih statistik'],['rapor','🏫 Rapor Pendidikan'],['kutip','❝ Kutipan & etika'],['berkas','📎 Berkas bahan']];
+let pedSec='fmt',wiz=[];
+const pedCard=(c,h,body)=>`<div class="card c-${c}">${h?`<h3>${h}</h3>`:''}${body}</div>`;
+const ul=a=>'<ul class="pl">'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+function renderPed(){
+  const nav=`<div class="chips" style="margin-bottom:12px">${PED_SEC.map(([k,t])=>`<button class="chip ${pedSec===k?'on':''}" data-ps="${k}" type="button">${t}</button>`).join('')}</div>`;
+  $('s-ped').innerHTML=`<div class="card c-lilac" style="margin-bottom:14px"><h2>📘 Pedoman penulisan</h2><p class="hint">Ringkasan Pedoman Penulisan Tesis SPs UHAMKA (UHAMKA Press, 2013), template proposal Prof. Abd. Rahman A. Ghani, materi Prof. Sugiyono, dan Buku Saku Rapor Pendidikan. Pedoman ini terbitan 2013—bila prodi/pembimbing memberi ketentuan yang lebih baru, ikuti yang terbaru.</p></div>${nav}<div class="grid" id="pedBody">${PED[pedSec]()}</div>`;
+  const S=$('s-ped');S.onclick=pedClick;S.oninput=pedInput;S.onchange=pedChange;if(pedSec==='berkas')listFiles()}
+const PED={
+ fmt:()=>pedCard('blue','📐 Format naskah tesis SPs UHAMKA',ul([
+   '<b>Kertas</b> HVS putih A4 (21 × 29,7 cm), 80 gram.',
+   '<b>Huruf</b> Times New Roman 12, hitam (grafik boleh berwarna).',
+   '<b>Spasi</b> 2 untuk naskah; abstrak: entri 1 spasi, tubuh 1½ spasi; kutipan langsung ≥4 baris dan daftar pustaka 1 spasi.',
+   '<b>Margin</b> atas 4 cm, kiri 4 cm, kanan 2 cm, bawah 3 cm.',
+   '<b>Nomor halaman</b>: bagian awal (abstrak s.d. daftar tabel) angka romawi kecil di bawah tengah; isi s.d. lampiran & riwayat hidup angka Arab. Halaman judul bab di bawah tengah, halaman lain di kanan atas.',
+   '<b>Penomoran judul</b>: BAB I (Romawi, kapital semua) → A. Subbab (Huruf Awal Tiap Kata Kapital) → 1. Bagian (huruf awal kalimat kapital) → a. → 1) → a).',
+   '<b>Tabel</b>: "Tabel nomor" dan judul di tengah atas; sumber di bawah tabel. <b>Gambar/grafik</b>: keterangan, nomor, judul di tengah bawah.',
+   '<b>Bahasa</b> Indonesia ragam ilmiah baku (EYD/PUEBI & KBBI). Proposal memakai ungkapan rencana ("akan…"); setelah menjadi tesis ditulis sebagai laporan.',
+   '<b>Sampul</b> hard cover: Program Studi Administrasi Pendidikan berwarna <b>merah</b>, lambang & huruf perak.'
+ ]))+pedCard('mint','⬇ Template Word sesuai pedoman',`<p class="hint" style="margin-top:0">Berisi halaman judul, lembar persetujuan, daftar isi otomatis, bab & subbab dari Kerangka, petunjuk pedoman tiap subbab, daftar pustaka dari Referensi, dan daftar lampiran—sudah diatur A4, Times New Roman 12, spasi 2, margin 4-4-2-3.</p>
+   <label class="rv" style="font-weight:400"><input type="checkbox" id="tpGuide" ${K.info.tplGuide!==false?'checked':''}><span>Sertakan petunjuk pedoman (teks abu-abu, hapus saat menulis)</span></label>
+   <div class="row" style="margin-top:10px"><button class="btn" data-tpl="proposal" type="button">⬇ Proposal tesis</button><button class="btn ghost" data-tpl="tesis" type="button">⬇ Naskah tesis lengkap</button></div>
+   <p class="hint">Di Word: klik kanan daftar isi › Perbarui Bidang. Nama pembimbing diambil dari ⚙︎ Pengaturan.</p>`),
+ alur:()=>pedCard('peach','🧭 Alur proposal sampai sidang',ul([
+   'Boleh menyusun proposal setelah menyelesaikan semester 2 dan lulus Metode Penelitian dengan IPK ≥ 2,75; seminar proposal setelah semua mata kuliah selesai (IPK ≥ 2,75).',
+   'Ajukan judul ke Direktur SPs melalui Kaprodi dengan 2 usulan nama pembimbing → SK pembimbing → konsultasi → konsep proposal → disetujui pembimbing untuk diseminarkan.',
+   '<b>Seminar proposal</b>: 4 penguji (2 di antaranya pembimbing), ±45 menit; presentasi 5 menit. Yang dinilai: lingkup & rumusan masalah, relevansi teori, metodologi, instrumentasi, teknik analisis, teknik penulisan & bahasa, penguasaan materi.',
+   'Setelah lulus: susun instrumen → konsultasi → <b>uji coba instrumen</b> (≥30 responden di luar sampel) → instrumen valid & reliabel → penelitian.',
+   'Tabulasi & analisis → konsultasi → konsep tesis → disetujui kedua pembimbing → SK ujian.',
+   '<b>Sidang tesis</b>: 2 pembimbing + 2 penguji, ±60 menit (presentasi 10 menit). Lulus bila rata-rata nilai keempat penguji minimal 75.',
+   'Proposal = Bab I–III. Proposal yang disusun baik ≈ 70% laporan penelitian.'
+ ])+`<button class="btn ghost sm" data-msped="1" type="button">Pakai alur ini di tab 📅 Jadwal</button>`)+
+ pedCard('lilac','🎓 Ciri tesis (S2)',ul([
+   'Memotret & menganalisis fenomena secara komprehensif dengan teori yang ada; tingkatnya <b>mengembangkan/inovasi</b> dan teruji (Sugiyono).',
+   'Kuantitatif: minimal 2 variabel bebas + 1 variabel terikat (atau sebaliknya), latar lebih dari satu organisasi.',
+   'Boleh metode campuran (mis. penelitian evaluasi atau tindakan).',
+   'Kiat Prof. Sugiyono: niat & kerja rutin, paham apa yang diteliti, paham metode, ikuti panduan prodi, komunikasi baik dengan pembimbing, rajin menulis.'
+ ])),
+ jenis:()=>{const Q=[['sebab','Apakah Ibu ingin menguji hubungan sebab–akibat (pengaruh)?'],['perlakuan','Apakah peneliti memberi perlakuan/tindakan?'],['kontrol','Apakah ada kelompok kontrol pembanding?'],['timbal','Apakah ingin melihat hubungan timbal balik atau prediksi?'],['deskr','Apakah ingin menggambarkan/menilai suatu kondisi atau program?']];
+   const R={eksp:['Eksperimen','eksp'],ptk:['Penelitian tindakan','ptk'],expf:['Ex post facto / survei kausal (analisis jalur)','jalur'],kor:['Korelasional / regresi','kuan'],des:['Deskriptif kualitatif–evaluatif (mis. evaluasi program) atau kualitatif','eval'],lain:['Penelitian sejarah, dsb. — diskusikan dengan pembimbing','']};
+   let step='sebab',res=null;const a=Object.fromEntries(wiz);
+   if('sebab' in a){if(a.sebab){if(!('perlakuan' in a))step='perlakuan';else if(a.perlakuan){if(!('kontrol' in a))step='kontrol';else res=a.kontrol?'eksp':'ptk'}else res='expf'}
+     else{if(!('timbal' in a))step='timbal';else if(a.timbal)res='kor';else if(!('deskr' in a))step='deskr';else res=a.deskr?'des':'lain'}}
+   const q=Q.find(x=>x[0]===step);
+   return pedCard('pink','🔀 Penentu jenis penelitian',`<p class="hint" style="margin-top:0">Berdasarkan bagan "Jenis penelitian apa?" (Prof. Ghani).</p>
+     ${wiz.map(([k,v])=>`<div class="s">• ${esc(Q.find(x=>x[0]===k)[1])} <b>${v?'Ya':'Tidak'}</b></div>`).join('')}
+     ${res?`<div class="var"><div class="hint" style="margin:0">Jenis yang sesuai:</div><div class="judul-now">${R[res][0]}</div>${R[res][1]?`<button class="btn sm" data-usetpl="${R[res][1]}" type="button" style="margin-top:8px">Pakai struktur ${esc(TPLS[R[res][1]].n)}</button>`:''}</div>`
+       :`<div class="var"><div class="t">${esc(q[1])}</div><div class="row" style="margin-top:8px"><button class="btn sm" data-wz="${step}|1" type="button">Ya</button><button class="btn ghost sm" data-wz="${step}|0" type="button">Tidak</button></div></div>`}
+     ${wiz.length?'<button class="btn ghost sm" data-wzr="1" type="button" style="margin-top:10px">↺ Ulangi</button>':''}`)+
+   pedCard('blue','📚 Jenis penelitian menurut pedoman',ul(['<b>Eksperimen</b>: pra-eksperimen, kuasi eksperimen, eksperimen murni.','<b>Ex post facto</b>: melacak sebab–akibat tanpa perlakuan.','<b>Survei</b>: data dari populasi/sampel (sensus bila seluruh populasi).','<b>Deskriptif</b>: memotret keadaan secara faktual & sistematis.','<b>Tindakan</b> (action research): perbaikan praktik melalui siklus.','<b>Evaluasi</b>: menilai kebijakan/program dengan standar tertentu (model Goal based, Goal free, CIPP, dsb.).','Sugiyono: kuantitatif (level deskriptif → komparatif → asosiatif → model jalur/SEM), kualitatif (deskripsi, keunikan, proses, kategorisasi, konstruksi, makna), kombinasi (sequential explanatory/exploratory), R&D.']))},
+ rumus:()=>{const v=K.info.vars||{},m=K.info.model||'reg2',o=genRumus();
+   return pedCard('mint','🧩 Perumus judul, rumusan masalah & hipotesis',`<p class="hint" style="margin-top:0">Pola mengikuti contoh Pedoman SPs (Tampilan 2) dan template Prof. Ghani. Hasilnya bisa disalin, disimpan sebagai calon judul, atau langsung diisikan ke catatan Kerangka.</p>
+     <label for="gM">Model</label><select id="gM">${[['reg2','Pengaruh X1 dan X2 terhadap Y (regresi ganda)'],['reg3','Pengaruh X1, X2, X3 terhadap Y'],['jalur','Analisis jalur: X1, X2 → X3 dan X1 → X2 (Ghani)'],['kual','Kualitatif: fokus & ruang lingkup'],['eval','Evaluasi program (CIPP)']].map(([k,t])=>`<option value="${k}" ${m===k?'selected':''}>${t}</option>`).join('')}</select>
+     ${m==='kual'||m==='eval'?`<label>${m==='eval'?'Nama program':'Fokus penelitian'}</label><input data-v="y" value="${esc(v.y||'')}" placeholder="${m==='eval'?'mis. Program Adiwiyata':'mis. manajemen kurikulum'}">
+       ${m==='kual'?`<label>Ruang lingkup (pisahkan dengan koma)</label><input data-v="aspek" value="${esc(v.aspek||'')}" placeholder="mis. perencanaan, pelaksanaan, evaluasi">`:''}`
+     :`<div class="r2"><div><label>${m==='jalur'?'X3 (variabel terikat)':'Y (variabel terikat)'}</label><input data-v="${m==='jalur'?'x3':'y'}" value="${esc(m==='jalur'?v.x3||'':v.y||'')}" placeholder="mis. kinerja guru"></div><div><label>X1</label><input data-v="x1" value="${esc(v.x1||'')}" placeholder="mis. supervisi akademik"></div></div>
+       <div class="r2"><div><label>X2</label><input data-v="x2" value="${esc(v.x2||'')}" placeholder="mis. motivasi kerja"></div>${m==='reg3'?`<div><label>X3</label><input data-v="x3" value="${esc(v.x3||'')}"></div>`:'<div></div>'}</div>`}
+     <div class="r2"><div><label>Subjek</label><input data-v="subjek" value="${esc(v.subjek||'')}" placeholder="mis. guru SMP Negeri"></div><div><label>Lokasi</label><input data-v="lokasi" value="${esc(v.lokasi||'')}" placeholder="mis. Kota Tangerang"></div></div>
+     <p class="hint">Tersimpan otomatis. Nama variabel juga dipakai di judul subbab Kerangka.</p>`)+
+   pedCard('lilac','Hasil',`<div class="judul-now">${esc(o.judul)}</div>
+     ${o.parts.map(([h,L])=>`<h3>${h}</h3><ol class="pl">${L.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>`).join('')}
+     ${o.note?`<p class="hint">${o.note}</p>`:''}
+     <div class="row" style="margin-top:10px"><button class="btn sm" data-gcopy="1" type="button">📋 Salin semua</button><button class="btn ghost sm" data-gidea="1" type="button">💡 Simpan jadi calon judul</button><button class="btn ghost sm" data-gfill="1" type="button">📑 Isi ke catatan Kerangka</button></div>`)+
+   pedCard('peach','Tips merumuskan (Sugiyono)',ul(['Level rumusan masalah kuantitatif: <b>deskriptif</b> (seberapa tinggi X?), <b>komparatif</b> (adakah perbedaan?), <b>asosiatif</b> (seberapa besar pengaruh?), <b>struktural</b> (apakah model terbukti empiris?).','Sumber masalah: penyimpangan teori–praktik, rencana–pelaksanaan, aturan–pelaksanaan, research gap, dan potensi.','<b>Research gap</b>: teori, hasil penelitian, konteks, variabel, metode.','<b>Lima kebaruan</b>: substansi, tempat penelitian, metode, software analisis data, teori.']))},
+ sampel:()=>{const s=K.info.smp||{N:'',e:'0.05'},N=+s.N||0,e=+s.e,z={'0.01':2.576,'0.05':1.96,'0.1':1.645}[s.e]||1.96;
+   const sl=N?Math.ceil(N/(1+N*e*e)):0,co=Math.ceil(z*z*0.25/(e*e));
+   return pedCard('blue','🔢 Kalkulator ukuran sampel',`<div class="r2"><div><label for="smN">Jumlah populasi (N)</label><input id="smN" type="number" inputmode="numeric" value="${esc(s.N)}" placeholder="mis. 250"></div>
+     <div><label for="smE">Taraf kesalahan (e)</label><select id="smE">${[['0.01','1%'],['0.05','5%'],['0.1','10%']].map(([k,t])=>`<option value="${k}" ${s.e===k?'selected':''}>${t}</option>`).join('')}</select></div></div>
+     <div class="kpi" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><b>${N?sl:'–'}</b><span>Slovin/Yamane: n = N / (1 + N·e²)</span></div><div><b>${co}</b><span>Cochran (populasi tak diketahui): n = z²·p·q / e²</span></div></div>
+     ${ul(['Isaac & Michael: lihat Tabel 3 Pedoman (hlm. 24); bila N tidak ada di tabel ambil angka di atasnya.','Korelasional minimal 30; eksperimen minimal 15 per kelompok (disarankan 30); survei minimal 100.','Tambah <b>≥30 responden uji coba</b> instrumen di luar sampel (korelasional minimal 60 orang total).','Perhitungkan tingkat pengembalian kuesioner (return rate) dengan menaikkan jumlah sampel.'])}`)+
+   pedCard('mint','Teknik sampling (Sugiyono)',ul(['<b>Probability</b>: simple random, stratified random, area/cluster random, multistage.','<b>Non-probability</b>: purposive, snowball, insidental, kuota, sampling jenuh/total, sistematis.','Kualitatif: sumber data dipilih purposive dan snowball sesuai situasi sosial (pelaku, aktivitas, tempat).']))},
+ stat:()=>pedCard('peach','📊 Memilih teknik statistik (Sugiyono)',`<div style="overflow-x:auto"><table class="tb"><tr><th>Data</th><th>Deskriptif 1 sampel</th><th>Komparatif 2 sampel</th><th>Komparatif &gt;2 sampel</th><th>Asosiatif / model</th></tr>
+   <tr><td>Nominal</td><td>Binomial, χ² 1 sampel</td><td>McNemar, Fisher exact, χ² 2 sampel</td><td>Cochran Q, χ² k sampel</td><td>Koefisien kontingensi C</td></tr>
+   <tr><td>Ordinal</td><td>Run test</td><td>Sign test, Wilcoxon, median test</td><td>Friedman/Kruskal–Wallis (ANOVA nonparametrik)</td><td>Spearman, Kendall Tau</td></tr>
+   <tr><td>Interval/rasio</td><td>t-test 1 sampel</td><td>t-test berpasangan/independen</td><td>ANOVA</td><td>Korelasi, regresi, jalur, SEM</td></tr></table></div>
+   <p class="hint">Statistik parametrik (interval/rasio) mensyaratkan uji normalitas, homogenitas, dan linearitas. Alat bantu: SPSS, SmartPLS, R Studio.</p>`)+
+   pedCard('lilac','Analisis data kualitatif',ul(['<b>Miles & Huberman</b>: kondensasi data (memilih, memfokuskan, menyederhanakan, mengabstraksi, mentransformasi) → penyajian data → penarikan kesimpulan/verifikasi.','Model lain: Spradley, Creswell, Robert Yin, Sugiyono (eksplorasi → reduksi → klasifikasi → konstruksi → tema).'])),
+ rapor:()=>pedCard('mint','🏫 Rapor Pendidikan sebagai bahan tesis',`<p class="hint" style="margin-top:0">Rapor Pendidikan menyajikan hasil evaluasi sistem pendidikan (pengganti Rapor Mutu) dari Asesmen Nasional, Dapodik, data GTK, ARKAS/SIPLah, dll.—tanpa input dari sekolah. Cocok sebagai data sekunder/studi dokumen dan sumber variabel penelitian Manajemen Pendidikan.</p>
+   <h3>5 dimensi (dikdasmen)</h3>${ul(['<b>A</b> Mutu & relevansi hasil belajar (literasi, numerasi, karakter) — output','<b>B</b> Pemerataan pendidikan yang bermutu — output','<b>C</b> Kompetensi & kinerja GTK (sertifikasi, guru penggerak, pelatihan, UKG, pemenuhan guru) — input','<b>D</b> Mutu & relevansi pembelajaran: kualitas pembelajaran, refleksi & perbaikan pembelajaran oleh guru, kepemimpinan instruksional, iklim keamanan, iklim kebinekaan & inklusivitas, pemanfaatan TIK — proses','<b>E</b> Pengelolaan sekolah partisipatif, transparan, akuntabel: partisipasi warga sekolah, pemanfaatan sumber daya untuk mutu, TIK untuk anggaran — input'])}
+   <h3>Cara membaca & memakai</h3>${ul(['Label warna: biru (sangat baik), hijau (baik), kuning (cukup), merah (kurang); bandingkan dengan satuan pendidikan serupa.','Perencanaan Berbasis Data (PBD): identifikasi masalah → refleksi akar masalah (analisis indikator input & proses) → benahi melalui RKAS.','Hasil AN tidak untuk memeringkat sekolah dan tidak memuat nilai individu siswa.'])}
+   <div class="row" style="margin-top:10px"><button class="btn sm" data-addreg="1" type="button">+ Tambahkan regulasi terkait ke Referensi</button><button class="btn ghost sm" data-addseed="1" type="button">💡 Tambah ide topik ke Judul</button></div>`),
+ kutip:()=>pedCard('pink','❝ Teknik mengutip SPs UHAMKA',ul([
+   'Setiap kutipan wajib menyebut sumber; sumber di Daftar Pustaka hanya yang benar-benar dikutip (minimal sekali).',
+   '<b>Catatan badan</b>: Sudarmanto (2001, h. 27) … atau … (Sudarmanto, 2001, h. 27). <b>Nomor halaman tetap ditulis</b> walaupun kutipan tidak langsung—ini berbeda dari APA.',
+   'Penulis sama, tahun sama → 2009a, 2009b (otomatis di aplikasi). Gelar penulis tidak dicantumkan.',
+   'Kutipan langsung < 4 baris masuk paragraf dengan tanda petik; ≥ 4 baris dibuat blok, spasi 1, menjorok.',
+   'Bagian yang dihilangkan diganti titik elipsis (…); sisipan peneliti dalam [ ]; kesalahan asli diberi [<i>sic</i>].',
+   '<b>Catatan kaki</b> (format lama tesis SPs): nama asli tidak dibalik, tahun, judul miring, kota: penerbit, hal. …; Ibid, op. cit., loc. cit.',
+   'Daftar pustaka: Nama belakang, inisial. Tahun. <i>Judul buku</i>. Kota: Penerbit. — artikel: Nama. Tahun. Judul artikel. <i>Nama Jurnal</i> Vol(No): halaman.'
+ ])+`<p class="hint">Gaya sitasi aplikasi sekarang: <b>${GAYA()==='apa'?'APA edisi 7':'SPs UHAMKA'}</b>. Ganti di ⚙︎ Pengaturan bila pembimbing meminta APA/Mendeley.</p>`)+
+ pedCard('lilac','⚖️ Etika penelitian',ul(['Hasil benar sesuai data/fakta—tanpa rekayasa; validitas & reliabilitas tinggi.','Lindungi hak subjek: anonimitas, privasi, kerahasiaan; hindari kerugian fisik/psikologis.','Susun proposal & laporan sesuai pedoman, konsultasi intensif dengan pembimbing, mendapat persetujuan Human Subject Board.','Jujur dan hindari plagiarisme; replikasi penelitian harus izin peneliti terdahulu, dinyatakan jelas, beda latar/sampel, dan memakai bahasa sendiri.'])),
+ berkas:()=>pedCard('blue','📎 Berkas bahan tesis',`<p class="hint" style="margin-top:0">Simpan PDF pedoman, materi kuliah, dan jurnal di sini supaya mudah dibuka saat menulis. Berkas disimpan di perangkat ini saja (tidak ikut sinkron karena ukurannya besar)—unggah juga di perangkat lain bila perlu.</p>
+   <label class="btn" style="margin:8px 0 0">+ Tambah berkas<input type="file" id="fIn" multiple hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,image/*"></label>
+   <div id="fList" style="margin-top:10px"><p class="empty">Memuat…</p></div>`)
+};
+function genRumus(){const v=K.info.vars||{},m=K.info.model||'reg2',w=x=>x&&x.trim()?x.trim():null;
+  const Y=w(v.y)||'Y',X1=w(v.x1)||'X1',X2=w(v.x2)||'X2',X3=w(v.x3)||'X3',sj=w(v.subjek)||'',lk=w(v.lokasi)||'';
+  const tail=(sj?' '+sj:'')+(lk?(sj?' di ':' di ')+lk:'');const up=s=>s.toUpperCase();
+  if(m==='kual'){const asp=(v.aspek||'').split(',').map(s=>s.trim()).filter(Boolean);const L=asp.length?asp:['pelaksanaan'];
+    return{judul:up(`${Y}${tail?' '+tail.trim().replace(/^di /,'di '):''}`)+' (STUDI KUALITATIF)',parts:[['Fokus penelitian',[`${Y}${tail}`]],['Ruang lingkup',L],['Perumusan masalah',L.map(a=>`Bagaimana ${a} ${Y}${tail}?`)],['Tujuan penelitian',L.map(a=>`Untuk mendeskripsikan dan menganalisis ${a} ${Y}${tail}.`)]],note:'Penelitian kualitatif tidak memerlukan kerangka berpikir dan hipotesis; kajian teori diakhiri sinopsis.'}}
+  if(m==='eval'){const C=[['konteks','context'],['masukan','input'],['proses','process'],['hasil','product']];
+    return{judul:up(`Evaluasi ${Y}${tail} (model CIPP)`),parts:[['Fokus evaluasi',[`Pelaksanaan ${Y}${tail}`]],['Perumusan masalah evaluasi',C.map(([a,b])=>`Bagaimanakah evaluasi ${a} (${b}) ${Y}${tail}?`)],['Tujuan evaluasi',C.map(([a])=>`Untuk mengetahui ketercapaian komponen ${a} ${Y}${tail} dibandingkan dengan kriteria yang ditetapkan.`)]],note:'Lengkapi dengan standar evaluasi (utilitas, kelayakan, kepatutan, ketepatan) dan kriteria keberhasilan tiap komponen di Bab III.'}}
+  if(m==='jalur'){const H=[[X1,X3,'31'],[X2,X3,'32'],[X1,X2,'21']];
+    return{judul:up(`Pengaruh ${X1} dan ${X2} terhadap ${X3}${tail}`),parts:[
+      ['Rumusan masalah',H.map(([a,b])=>`Apakah terdapat pengaruh ${a} terhadap ${b}${tail}?`)],
+      ['Tujuan penelitian',H.map(([a,b])=>`Untuk menganalisis dan menguji pengaruh ${a} terhadap ${b}${tail}.`)],
+      ['Hipotesis penelitian',H.map(([a,b])=>`Terdapat pengaruh langsung positif ${a} terhadap ${b}.`)],
+      ['Hipotesis statistik',H.map(([a,b,k])=>`H₀: β${k} = 0 ; H₁: β${k} > 0 (β${k} = koefisien jalur ${a} terhadap ${b})`)]],note:`Keterangan: X1 = ${X1}; X2 = ${X2}; X3 = ${X3}. Konstelasi: X1 → X3, X2 → X3, X1 → X2.`}}
+  const Xs=m==='reg3'?[X1,X2,X3]:[X1,X2],ks=Xs.map((_,i)=>i+1);
+  const all=Xs.length===2?`${Xs[0]} dan ${Xs[1]}`:`${Xs[0]}, ${Xs[1]}, dan ${Xs[2]}`;
+  return{judul:up(`Pengaruh ${all} terhadap ${Y}${tail}`),parts:[
+    ['Rumusan masalah',[...Xs.map(x=>`Apakah terdapat pengaruh ${x} terhadap ${Y}${tail}?`),`Apakah terdapat pengaruh ${all} secara bersama-sama terhadap ${Y}${tail}?`]],
+    ['Tujuan penelitian',[...Xs.map(x=>`Untuk mengetahui pengaruh ${x} terhadap ${Y}${tail}.`),`Untuk mengetahui pengaruh ${all} secara bersama-sama terhadap ${Y}${tail}.`]],
+    ['Hipotesis penelitian',[...Xs.map(x=>`Terdapat pengaruh positif ${x} terhadap ${Y}.`),`Terdapat pengaruh positif ${all} secara bersama-sama terhadap ${Y}.`]],
+    ['Hipotesis statistik',[...ks.map(k=>`H₀: βy${k} = 0 ; H₁: βy${k} > 0`),`H₀: ${ks.map(k=>'βy'+k).join(' = ')} = 0 ; H₁: minimal satu βyi ≠ 0`]]],
+    note:`Keterangan: Y = ${Y}; ${Xs.map((x,i)=>'X'+(i+1)+' = '+x).join('; ')}; β = koefisien regresi. Sugiyono menambahkan rumusan deskriptif bila perlu, mis. "Seberapa tinggi ${Y}?".`}}
+function rumusText(){const o=genRumus();return o.judul+'\n\n'+o.parts.map(([h,L])=>h.toUpperCase()+'\n'+L.map((x,i)=>(i+1)+'. '+x).join('\n')).join('\n\n')+(o.note?'\n\n'+o.note:'')}
+function refreshVarTitles(){K.bab.forEach(b=>b.subs.forEach(x=>{if(!x.tr)return;const nt=x.tr.replace(/\{(Y|X1|X2|X3)\}/g,(m,v)=>vName(v));if(x.t===x.tc||!x.tc){x.t=nt}x.tc=nt}))}
+let pedT=null,pedSnap=false;
+function pedInput(e){const el=e.target;
+  if(el.dataset.v!=null){if(!pedSnap){snap();pedSnap=true}K.info.vars=K.info.vars||{};K.info.vars[el.dataset.v]=el.value;refreshVarTitles();persist();clearTimeout(pedT);pedT=setTimeout(()=>{const id=document.activeElement&&document.activeElement.dataset.v,pos=document.activeElement&&document.activeElement.selectionStart;renderPed();if(id!=null){const n=$('s-ped').querySelector(`[data-v="${id}"]`);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}}},700)}
+  else if(el.id==='smN'){K.info.smp={...(K.info.smp||{e:'0.05'}),N:el.value};persist();clearTimeout(pedT);pedT=setTimeout(()=>{renderPed();const n=$('smN');n.focus();n.setSelectionRange&&0},600)}}
+function pedChange(e){const el=e.target;
+  if(el.id==='gM'){mutate('',()=>{K.info.model=el.value})}
+  else if(el.id==='smE'){K.info.smp={...(K.info.smp||{N:''}),e:el.value};persist();renderPed()}
+  else if(el.id==='tpGuide'){K.info.tplGuide=el.checked;persist()}
+  else if(el.id==='fIn')addFiles(el.files)}
+function pedClick(e){const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.ps){pedSec=d.ps;renderPed()}
+  else if(d.tpl)exportTemplate(d.tpl);
+  else if(d.wz){const[k,v]=d.wz.split('|');wiz.push([k,v==='1']);renderPed()}
+  else if(d.wzr){wiz=[];renderPed()}
+  else if(d.usetpl){applyTpl(d.usetpl)}
+  else if(d.gcopy)copyRich(null,rumusText());
+  else if(d.gidea){const o=genRumus(),v=K.info.vars||{};mutate('Disimpan sebagai calon judul 💡',()=>{K.ideas.unshift({id:uid(),judul:o.judul.charAt(0)+o.judul.slice(1).toLowerCase(),var:[v.x1,v.x2,v.x3,v.y].filter(Boolean).join(', '),metode:{kual:'Kualitatif (studi kasus)',eval:'Evaluasi program (CIPP, dll.)'}[K.info.model]||'Kuantitatif (survei/korelasional)',lokasi:[v.subjek,v.lokasi].filter(Boolean).join(' di '),status:'Ide',skor:{}})})}
+  else if(d.gfill){const o=genRumus(),P=Object.fromEntries(o.parts),fill={rm:P['Rumusan masalah']||P['Perumusan masalah'],rmq:P['Perumusan masalah'],rme:P['Perumusan masalah evaluasi'],tj:P['Tujuan penelitian']||P['Tujuan evaluasi'],hp:P['Hipotesis penelitian'],hs:P['Hipotesis statistik'],hsj:P['Hipotesis statistik']};let n=0;
+    mutate('',()=>{K.bab.forEach(bb=>bb.subs.forEach(x=>{const L=fill[x.g];if(L&&L.length){x.cat=L.map((s,i)=>(i+1)+'. '+s).join('\n');n++}}))});toast(n?n+' subbab di Kerangka terisi ✓':'Tidak ada subbab yang cocok di Kerangka',!!n)}
+  else if(d.msped){mutate('Tahapan jadwal diganti sesuai alur pedoman',()=>{const old=K.ms;K.ms=MS1.map(t=>{const o=old.find(m=>m.t===t);return o||{id:uid(),t,tgl:'',done:false}})})}
+  else if(d.addreg){const have=new Set(K.refs.map(r=>(r.judul||'').toLowerCase()));const add=REGS.filter(r=>!have.has(r.judul.toLowerCase())).map(r=>({id:uid(),bab:'',baca:'',...r}));
+    if(!add.length)return toast('Semua regulasi sudah ada di Referensi');mutate(add.length+' regulasi ditambahkan ke Referensi',()=>{K.refs.unshift(...add)})}
+  else if(d.addseed){const have=new Set(K.ideas.map(i=>i.judul));const add=RP_SEEDS.filter(s=>!have.has(s)).map(s=>({id:uid(),judul:s,var:'',metode:'',lokasi:'',status:'Ide',skor:{},cat:'Ide dari indikator Rapor Pendidikan'}));
+    if(!add.length)return toast('Ide topik sudah ada di tab Judul');mutate(add.length+' ide topik ditambahkan ke tab Judul',()=>{K.ideas.push(...add)})}
+  else if(d.fo)openFile(d.fo);else if(d.fd)delFile(d.fd)}
+const MS1=['Penelitian pendahuluan & bank calon judul','Pengajuan judul + 2 usulan pembimbing ke Direktur SPs (via Kaprodi)','SK pembimbing terbit','Konsep proposal (Bab I–III) & konsultasi','Proposal disetujui untuk diseminarkan','Seminar proposal','Revisi proposal','Penyusunan & konsultasi instrumen','Uji coba instrumen (≥30 responden)','Pengumpulan data penelitian','Tabulasi & analisis data','Konsep tesis (Bab IV–V) & konsultasi','Tesis disetujui pembimbing & SK ujian','Sidang tesis','Revisi akhir & penjilidan (sampul merah)','Artikel jurnal / unggah repositori'];
+const REGS=[
+ {jenis:'regulasi',penulis:'',tahun:'2003',judul:'Undang-Undang Republik Indonesia Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional',sumber:'Lembaran Negara Republik Indonesia Tahun 2003 Nomor 78'},
+ {jenis:'regulasi',penulis:'',tahun:'2021',judul:'Peraturan Pemerintah Republik Indonesia Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan',sumber:'Lembaran Negara Republik Indonesia Tahun 2021 Nomor 87'},
+ {jenis:'regulasi',penulis:'',tahun:'2022',judul:'Peraturan Pemerintah Republik Indonesia Nomor 4 Tahun 2022 tentang Perubahan atas Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan',sumber:'Lembaran Negara Republik Indonesia Tahun 2022 Nomor 14'},
+ {jenis:'regulasi',penulis:'',tahun:'2022',judul:'Peraturan Menteri Pendidikan, Kebudayaan, Riset, dan Teknologi Republik Indonesia Nomor 9 Tahun 2022 tentang Evaluasi Sistem Pendidikan oleh Pemerintah Pusat dan Pemerintah Daerah terhadap Pendidikan Anak Usia Dini, Pendidikan Dasar, dan Pendidikan Menengah',sumber:'Berita Negara Republik Indonesia Tahun 2022 Nomor 308'},
+ {jenis:'buku',penulis:'[Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi]',tahun:'',judul:'Buku Saku Merdeka Belajar ke-19: Rapor Pendidikan Indonesia untuk Satuan Pendidikan',kota:'Jakarta',sumber:'Kemendikbudristek',url:'https://raporpendidikan.kemdikbud.go.id/'}];
+const RP_SEEDS=['Pengaruh kepemimpinan instruksional kepala sekolah dan refleksi guru terhadap kualitas pembelajaran (indikator Rapor Pendidikan) di SMP Negeri','Implementasi Perencanaan Berbasis Data (PBD) dari Rapor Pendidikan dalam penyusunan RKAS di SMP','Pengaruh iklim keamanan dan iklim kebinekaan sekolah terhadap karakter peserta didik','Pemanfaatan sumber daya sekolah untuk peningkatan mutu: studi Rapor Pendidikan dimensi E','Hubungan kualitas pembelajaran dengan capaian literasi dan numerasi (Asesmen Nasional) SMP'];
+function applyTpl(k){const pristine=K.bab.every(b=>b.subs.every(x=>!x.kata&&!x.cat&&!x.st));
+  mutate('Struktur diganti: '+TPLS[k].n+(pristine?'':' — catatan lama bisa dikembalikan dengan Urungkan'),()=>{K.bab=mkBab(k);K.info.jenis=k;K.tplV=2})}
+
+/* ===== Berkas (IndexedDB, per perangkat) ===== */
+let _db=null;
+function fdb(){return _db?Promise.resolve(_db):new Promise((ok,no)=>{const r=indexedDB.open('ruang-tesis-berkas',1);r.onupgradeneeded=()=>r.result.createObjectStore('f',{keyPath:'id'});r.onsuccess=()=>{_db=r.result;ok(_db)};r.onerror=()=>no(r.error)})}
+const ftx=(m,fn)=>fdb().then(db=>new Promise((ok,no)=>{const t=db.transaction('f',m),s=t.objectStore('f'),q=fn(s);t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)}));
+const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.ceil(n/1024)+' KB';
+async function listFiles(){const el=$('fList');if(!el)return;try{const L=(await ftx('readonly',s=>s.getAll()))||[];L.sort((a,b)=>b.tgl-a.tgl);
+  el.innerHTML=L.length?L.map(f=>`<div class="it"><div class="ith"><div style="flex:1"><div class="t">${/pdf/i.test(f.type)?'📄':'📎'} ${esc(f.name)}</div><div class="s">${kb(f.size)} · ${tglID(iso(new Date(f.tgl)))}</div></div><div class="row" style="gap:0;flex-wrap:nowrap"><button class="btn ghost sm" data-fo="${f.id}" type="button">Buka</button><button class="mini" data-fd="${f.id}" type="button" aria-label="Hapus">🗑</button></div></div></div>`).join(''):'<p class="empty">Belum ada berkas. Tambahkan PDF pedoman tesis, materi metode penelitian, dll.</p>'}
+  catch(e){el.innerHTML='<p class="empty">Penyimpanan berkas tidak tersedia di peramban ini.</p>'}}
+async function addFiles(fl){const A=[...(fl||[])];if(!A.length)return;try{for(const f of A)await ftx('readwrite',s=>s.put({id:uid(),name:f.name,size:f.size,type:f.type,tgl:Date.now(),blob:f}));toast(A.length+' berkas disimpan ✓');listFiles()}catch(e){toast('Gagal menyimpan berkas (ruang penyimpanan penuh?)')}}
+async function openFile(id){const f=await ftx('readonly',s=>s.get(id));if(!f)return;const u=URL.createObjectURL(f.blob);const w=window.open(u,'_blank');if(!w){const a=document.createElement('a');a.href=u;a.download=f.name;a.click()}setTimeout(()=>URL.revokeObjectURL(u),60000)}
+async function delFile(id){const f=await ftx('readonly',s=>s.get(id));if(!f)return;await ftx('readwrite',s=>s.delete(id));listFiles();
+  const t=$('toast');t.innerHTML='<span>Berkas dihapus</span><button type="button">Urungkan</button>';t.hidden=false;t.querySelector('button').onclick=async()=>{t.hidden=true;await ftx('readwrite',s=>s.put(f));listFiles()};clearTimeout(tT);tT=setTimeout(()=>t.hidden=true,5000)}
+
+/* ===== Template Word sesuai pedoman ===== */
+function exportTemplate(mode){const I=K.info,tesis=mode==='tesis',guide=I.tplGuide!==false,lamp=(TPLS[I.jenis]||TPLS.kuan).lamp;
+  const judul=(I.judul||'JUDUL TESIS').toUpperCase(),prodi=String(I.prodi||'Administrasi Pendidikan').replace(/^Magister\s+/i,''),yr=new Date().getFullYear();
+  const gp=t=>guide&&t?`<p class="g">[Petunjuk pedoman: ${esc(t)}]</p>`:'',pb='<br clear=all style="page-break-before:always">';
+  const sig=(rows)=>`<table class="sg"><tr><th>${rows[0][0]}</th><th>Tanda tangan</th><th>Tanggal</th></tr>${rows.slice(1).map(r=>`<tr><td>${esc(r[0])}${r[1]?'<br>'+esc(r[1]):''}</td><td>………………</td><td>…………</td></tr>`).join('')}</table>`;
+  const cover=`<div class="c"><p class="cj">${esc(judul)}</p><p class="cb">${tesis?'TESIS':'PROPOSAL TESIS'}</p><p class="cs">Disampaikan untuk memenuhi persyaratan<br>${tesis?'memperoleh gelar '+esc(I.gelar||'Magister Pendidikan'):'menulis tesis Program Studi '+esc(prodi)}</p><p class="cs">Oleh</p><p class="cb">${esc((I.nama||'').toUpperCase())}<br>NIM ${esc(I.nim||'')}</p><p class="cb" style="margin-top:110pt">PROGRAM STUDI ${esc(prodi.toUpperCase())}<br>SEKOLAH PASCASARJANA<br>UNIVERSITAS MUHAMMADIYAH PROF. DR. HAMKA<br>${tesis?'JAKARTA<br>':''}${yr}</p></div>`;
+  const pemb=[['Pembimbing'],[I.p1||'Nama Pembimbing I, gelar'],[I.p2||'Nama Pembimbing II, gelar']];
+  const persetujuan=`${pb}<p class="h">LEMBAR PERSETUJUAN</p><p class="cj">${esc(judul)}</p><p class="cb">${tesis?'TESIS':'PROPOSAL TESIS'}</p><p class="cs">Oleh<br>${esc((I.nama||'').toUpperCase())}<br>NIM ${esc(I.nim||'')}</p><p class="cs">Disetujui untuk ${tesis?'disidangkan':'diseminarkan'}</p>${sig(pemb)}<p class="r">Jakarta, ……………………</p><p class="r">Ketua Program Studi ${esc(prodi)}<br>Sekolah Pascasarjana<br>Universitas Muhammadiyah Prof. DR. HAMKA<br><br><br><br>……………………………………</p>`;
+  const pengesahan=tesis?`${pb}<p class="h">LEMBAR PENGESAHAN</p><p class="cj">${esc(judul)}</p><p class="cb">TESIS</p><p class="cs">Oleh<br>${esc((I.nama||'').toUpperCase())}<br>NIM ${esc(I.nim||'')}</p><p class="cs">Dipertahankan di Depan Penguji Tesis Sekolah Pascasarjana<br>Universitas Muhammadiyah Prof. DR. HAMKA<br>Tanggal ……………………</p>${sig([['Penguji Tesis'],['……………………','(Ketua Penguji)'],['……………………','(Sekretaris Penguji)'],[I.p1||'……………………','(Anggota Penguji, Pembimbing 1)'],[I.p2||'……………………','(Anggota Penguji, Pembimbing 2)'],['……………………','(Anggota Penguji 1)'],['……………………','(Anggota Penguji 2)']])}<p class="r">Jakarta, ……………………<br>Direktur Sekolah Pascasarjana<br>Universitas Muhammadiyah Prof. DR. HAMKA<br><br><br><br>……………………………………</p>`
+   +`${pb}<p class="h">SURAT PERNYATAAN</p><p class="n">Yang bertanda tangan di bawah ini:</p><table class="id"><tr><td>Nama</td><td>: ${esc(I.nama||'')}</td></tr><tr><td>NIM</td><td>: ${esc(I.nim||'')}</td></tr><tr><td>Program Studi</td><td>: ${esc(prodi)}<br>&nbsp; Sekolah Pascasarjana Universitas Muhammadiyah Prof. DR. HAMKA</td></tr><tr><td>Judul Tesis</td><td>: ${esc(I.judul||'……………………')}</td></tr></table><p class="n">Demi Allah dengan ini saya menyatakan bahwa:</p><p class="n">1. Tesis ini merupakan hasil karya saya sendiri, bukan plagiat dari karya orang lain atau dibuatkan oleh orang lain.<br>2. Tesis ini disusun dengan mengacu kepada norma-norma Etika Penelitian.<br>3. Jika pernyataan saya ternyata tidak benar, saya mempersilakan Sekolah Pascasarjana untuk mencabut ijazah dan gelar saya.</p><p class="n">Demikianlah Surat Pernyataan ini saya buat dengan sebenarnya untuk diketahui oleh pihak-pihak yang berkepentingan.</p><p class="r">Jakarta, ……………………<br>Penulis,<br>[meterai]<br><br>${esc(I.nama||'')}</p>`
+   +`${pb}<p class="h">ABSTRAK</p><p class="e">${esc(I.nama||'')}, ${esc(I.judul||'Judul Tesis')}. Tesis. Program Studi ${esc(prodi)}, Sekolah Pascasarjana Universitas Muhammadiyah Prof. DR. HAMKA. [Bulan] ${yr}.</p><p class="a">[Tujuan penelitian …] [Hipotesis …] [Populasi dan sampel …] [Metode dan instrumen …] [Teknik analisis data …] [Temuan …] [Implikasi …]</p><p class="e"><i>Kata kunci:</i> …</p>`
+   +`${pb}<p class="h">ABSTRACT</p><p class="e">${esc(I.nama||'')}, [Title in English]. Thesis. Educational Administration Study Program, Graduate School of Universitas Muhammadiyah Prof. DR. HAMKA. [Month] ${yr}.</p><p class="a">[Objective … Hypothesis … Population and sample … Method and instrument … Data analysis … Findings … Implications …]</p><p class="e"><i>Keywords:</i> …</p>`
+   +`${pb}<p class="h">KATA PENGANTAR</p>${gp(G.kp)}<p>[Asal ide judul dan proses penyusunan tesis …]</p><p>[Terima kasih kepada ${esc(I.p1||'Pembimbing I')} dan ${esc(I.p2||'Pembimbing II')} …]</p><p>[Terima kasih kepada pimpinan Sekolah Pascasarjana dan Rektor UHAMKA …]</p><p>[Harapan manfaat tesis …]</p><p class="r">Jakarta, ……………………<br><br>${esc(I.nama||'')}</p>`:'';
+  const toc=`${pb}<p class="h">DAFTAR ISI</p><p class=MsoToc1><!--[if supportFields]><span style='mso-element:field-begin'></span> TOC \\o "1-3" \\h \\z \\u <span style='mso-element:field-separator'></span><![endif]--><span>Klik kanan di sini › Perbarui Bidang (Update Field) untuk membuat daftar isi otomatis.</span><!--[if supportFields]><span style='mso-element:field-end'></span><![endif]--></p><p class="h" style="margin-top:24pt">DAFTAR TABEL</p><p class="g">[Tabel 1: … ……… halaman]</p><p class="h">DAFTAR GAMBAR</p><p class="g">[Gambar 1: … ……… halaman]</p><p class="h">DAFTAR LAMPIRAN</p><p class="g">[Lampiran 1: … ……… halaman]</p>`;
+  let babs=K.bab.filter(b=>b.k==='bab'||(!b.k&&/^BAB\s/i.test(b.t)));if(!tesis)babs=babs.slice(0,3);
+  const body=babs.map(b=>{const m=b.t.match(/^(BAB\s+[IVXLC]+)\s*[.:]?\s*(.*)$/i);const head=m?`<h1>${esc(m[1].toUpperCase())}<br>${esc(m[2].toUpperCase())}</h1>`:`<h1>${esc(b.t)}</h1>`;
+    return pb+head+b.subs.map(x=>{const lv=x.lv||0,tag=lv===0?'h2':lv===1?'h3':'h4';return`<${tag} style="margin-left:${lv*0.75}cm">${esc(x.t)}</${tag}>${gp(G[x.g])}${x.cat?`<p class="g">[Catatan saya: ${esc(x.cat).replace(/\n/g,'<br>')}]</p>`:''}${x.h?'':'<p>…</p>'}`}).join('')}).join('');
+  const R=sortRefs(K.refs);
+  const dp=`${pb}<h1>DAFTAR PUSTAKA</h1>${R.length?R.map(r=>`<p class="dp">${fmtRef(r)}</p>`).join(''):'<p class="g">[Belum ada referensi di aplikasi.]</p>'}`;
+  const lm=`${pb}<h1>LAMPIRAN-LAMPIRAN</h1>${lamp.filter(l=>tesis||!/riwayat/i.test(l)).map((l,i)=>`<p class="n">Lampiran ${i+1}. ${esc(l)}</p>`).join('')}${tesis?`${pb}<h1>RIWAYAT HIDUP</h1>${gp(G.rh)}<p>[Foto]</p><p>${esc(I.nama||'')}, lahir di …</p>`:''}`;
+  const css=`@page WordSection1{size:21cm 29.7cm;margin:4cm 2cm 3cm 4cm;mso-page-orientation:portrait}div.WordSection1{page:WordSection1}body{font-family:'Times New Roman',serif;font-size:12pt}
+p{margin:0;line-height:200%;text-align:justify;text-indent:1.25cm}h1{font-size:12pt;text-align:center;font-weight:bold;line-height:150%;margin:0 0 24pt}h2,h3,h4{font-size:12pt;font-weight:bold;margin:12pt 0 0;line-height:200%}
+p.g{color:#7f7f7f;font-style:italic;text-indent:0;line-height:115%;margin:2pt 0 6pt}p.c,div.c p{text-align:center;text-indent:0}.c{text-align:center}p.cj{text-align:center;text-indent:0;font-weight:bold;line-height:150%;margin:24pt 0}p.cb{text-align:center;text-indent:0;font-weight:bold;line-height:150%;margin:18pt 0}p.cs{text-align:center;text-indent:0;line-height:150%;margin:18pt 0}
+p.h{text-align:center;text-indent:0;font-weight:bold;margin:0 0 18pt}p.r{text-indent:0;margin:24pt 0 0 8cm;line-height:150%;text-align:left}p.n{text-indent:0;line-height:150%;margin:6pt 0}p.e{text-indent:0;line-height:100%;margin:0 0 12pt}p.a{line-height:150%}
+p.dp{text-indent:-1.25cm;margin:0 0 12pt 1.25cm;line-height:100%}table.sg{border-collapse:collapse;width:100%;margin:12pt 0}table.sg td,table.sg th{border:1px solid #000;padding:4pt 6pt;font-size:12pt;font-weight:normal;vertical-align:middle;line-height:115%}table.sg th{text-align:center;height:.7cm}table.id td{padding:2pt 6pt;vertical-align:top;font-size:12pt}`;
+  const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(judul)}</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]--><style>${css}</style></head><body><div class="WordSection1">${cover}${persetujuan}${pengesahan}${toc}${body}${dp}${lm}</div></body></html>`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+html],{type:'application/msword'}));a.download=(tesis?'Template Tesis':'Template Proposal Tesis')+' - '+(I.nama||'Devy')+'.doc';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Template Word diunduh ✓')}
 
 /* ================= CARI JURNAL (OpenAlex) ================= */
 const refSwitch=()=>`<div class="chips" style="margin-bottom:12px"><button class="chip ${refMode==='kol'?'on':''}" data-rm="kol" type="button">📚 Koleksi saya (${K.refs.length})</button><button class="chip ${refMode==='cari'?'on':''}" data-rm="cari" type="button">🔎 Cari jurnal</button></div>`;
@@ -679,7 +1280,7 @@ function renderPara(){const key=aiKey(),ov=overlap(PA.asli,PA.hasil),col=ov.p<=3
    <label for="pAsli">Teks asli</label><textarea id="pAsli" style="min-height:140px" placeholder="Tempel kalimat atau paragraf di sini…">${esc(PA.asli)}</textarea>
    <div class="hint">${words(PA.asli).length} kata</div>
    <label>Tingkat perubahan</label><div class="lv">${LEVEL.map(([k,t,d])=>`<button type="button" class="chip ${PA.lv===k?'on':''}" data-lv="${k}" title="${d}">${t}</button>`).join('')}</div>
-   <label for="pRef">Sumber (untuk sitasi)</label><select id="pRef"><option value="">— pilih dari Referensi —</option>${R.map(r=>`<option value="${r.id}" ${PA.ref===r.id?'selected':''}>${esc(inText(r).p+' '+(r.judul||'').slice(0,50))}</option>`).join('')}</select>
+   <label for="pRef">Sumber (untuk sitasi)</label><select id="pRef"><option value="">— pilih dari Referensi —</option>${R.map(r=>`<option value="${r.id}" ${PA.ref===r.id?'selected':''}>${esc(citeOf(r).p+' '+(r.judul||'').slice(0,50))}</option>`).join('')}</select>
    <div class="row" style="margin-top:14px">${key?`<button class="btn" id="pAI" type="button">✨ Parafrasekan</button>`:''}<button class="btn ${key?'ghost':''}" id="pClaude" type="button">Parafrase di Claude ↗</button><button class="btn ghost sm" id="pPrompt" type="button">📋 Salin perintah</button></div>
    <p class="hint" id="pMsg">${key?'':'Tombol "Parafrase di Claude" membuka Claude dengan perintah yang sudah siap. Salin hasilnya ke kotak Hasil parafrase.'}</p>
    <div id="pVars">${PA.vars.map((v,i)=>`<div class="var"><div class="s" style="white-space:pre-line">${esc(v)}</div><button class="btn sm ghost" data-use="${i}" type="button" style="margin-top:8px">Pakai versi ${i+1}</button></div>`).join('')}</div>
@@ -713,12 +1314,12 @@ function renderPara(){const key=aiKey(),ov=overlap(PA.asli,PA.hasil),col=ov.p<=3
     else if(b.id==='pKeySv'){try{localStorage.setItem(AIK,$('pKey').value.trim())}catch(x){}toast('Kunci disimpan di perangkat ini');renderPara()}
     else if(b.id==='pKeyDel'){try{localStorage.removeItem(AIK)}catch(x){}toast('Kunci dihapus');renderPara()}
     else if(b.id==='pCopy')copyRich(null,finalText());
-    else if(b.id==='pSave'){const r=K.refs.find(x=>x.id===PA.ref);const it={id:uid(),tgl:iso(),asli:PA.asli.trim(),hasil:PA.hasil.trim(),final:finalText(),ref:PA.ref,cite:r?inText(r).p:'',bab:r?r.bab||'':''};
+    else if(b.id==='pSave'){const r=K.refs.find(x=>x.id===PA.ref);const it={id:uid(),tgl:iso(),asli:PA.asli.trim(),hasil:PA.hasil.trim(),final:finalText(),ref:PA.ref,cite:r?citeOf(r).p:'',bab:r?r.bab||'':''};
       mutate('Tersimpan ke riwayat parafrase',()=>{K.para.unshift(it)});PA={asli:'',hasil:'',lv:PA.lv,ref:'',vars:[]};saveDraft();renderPara()}
     else if(d.pc){const x=K.para.find(y=>y.id===d.pc);copyRich(null,x.final||x.hasil)}
     else if(d.po){const x=K.para.find(y=>y.id===d.po);PA={asli:x.asli,hasil:x.hasil,lv:PA.lv,ref:x.ref||'',vars:[]};saveDraft();renderPara();window.scrollTo({top:0,behavior:'smooth'})}
     else if(d.pd){mutate('Parafrase dihapus',()=>{K.para=K.para.filter(y=>y.id!==d.pd)})}}}
-function finalText(){const r=K.refs.find(x=>x.id===PA.ref);let t=PA.hasil.trim();if(r){const c=inText(r).p;t=t.replace(/\s*([.!?])?\s*$/,m=>' '+c+(m.trim()||'.'))}return t}
+function finalText(){const r=K.refs.find(x=>x.id===PA.ref);let t=PA.hasil.trim();if(r){const c=citeOf(r).p;t=t.replace(/\s*([.!?])?\s*$/,m=>' '+c+(m.trim()||'.'))}return t}
 function tokensHtml(t,mark){let wi=-1;return t.split(/(\s+)/).map((part,pi)=>{if(/^\s+$/.test(part))return part.includes('\n')?'<br>':' ';
   const m=part.match(/^([^A-Za-zÀ-ÿ0-9]*)([A-Za-zÀ-ÿ0-9]+(?:-[A-Za-z0-9]+)*)(.*)$/);if(!m)return esc(part);wi++;
   const w=m[2],cls=[SYN[w.toLowerCase()]?'sy':'',mark.has(wi)?'sm':''].join(' ').trim();
@@ -742,12 +1343,14 @@ function renderSet(){const on=gh.token&&gh.id,ot=otherToken();
   $('s-set').innerHTML=`<div class="grid two">
   <div class="card c-lilac"><h2>⚙︎ Identitas tesis</h2>
    <label for="iNama">Nama</label><input id="iNama" data-i="nama" value="${esc(K.info.nama)}">
-   <div class="r2"><div><label>NIM</label><input data-i="nim" value="${esc(K.info.nim)}"></div><div><label>Jenis penelitian</label><select data-i="jenis"><option value="kuan" ${K.info.jenis!=='kual'?'selected':''}>Kuantitatif</option><option value="kual" ${K.info.jenis==='kual'?'selected':''}>Kualitatif</option></select></div></div>
+   <div class="r2"><div><label>NIM</label><input data-i="nim" value="${esc(K.info.nim)}"></div><div><label>Jenis penelitian</label><input value="${esc((TPLS[K.info.jenis]||TPLS.kuan).n)}" disabled></div></div>
    <label>Program studi</label><input data-i="prodi" value="${esc(K.info.prodi)}">
+   <label>Gelar yang diperoleh (untuk halaman judul tesis)</label><input data-i="gelar" value="${esc(K.info.gelar||'')}" placeholder="Magister Pendidikan">
+   <label>Gaya sitasi & daftar pustaka</label><select data-i="gaya"><option value="uhamka" ${GAYA()==='uhamka'?'selected':''}>Pedoman SPs UHAMKA (Nama, tahun, h.)</option><option value="apa" ${GAYA()==='apa'?'selected':''}>APA edisi 7</option></select>
    <label>Pembimbing I</label><input data-i="p1" value="${esc(K.info.p1)}"><label>Pembimbing II</label><input data-i="p2" value="${esc(K.info.p2)}">
    <label>Judul tesis</label><textarea data-i="judul" placeholder="Bisa juga dipilih dari tab Judul (⭐)">${esc(K.info.judul)}</textarea>
-   <label>Bahasa daftar pustaka</label><select data-i="bahasa"><option value="id" ${K.info.bahasa!=='en'?'selected':''}>Indonesia (Dalam, hlm., dkk.)</option><option value="en" ${K.info.bahasa==='en'?'selected':''}>Inggris (In, pp., et al.)</option></select>
-   <p class="hint">Semua isian tersimpan otomatis. Mengganti jenis penelitian di sini tidak mengubah kerangka; untuk itu pakai tombol di tab Kerangka.</p></div>
+   <label>Bahasa daftar pustaka (gaya APA)</label><select data-i="bahasa"><option value="id" ${K.info.bahasa!=='en'?'selected':''}>Indonesia (Dalam, hlm., dkk.)</option><option value="en" ${K.info.bahasa==='en'?'selected':''}>Inggris (In, pp., et al.)</option></select>
+   <p class="hint">Semua isian tersimpan otomatis. Jenis penelitian & struktur bab diganti dari tab 📑 Kerangka.</p></div>
   <div class="card c-mint">${PDB?`<h2>🔄 Penyimpanan</h2><p class="ok-line">✓ Menyatu dengan Planner Devy</p><p class="hint">Data tesis ikut tersimpan terenkripsi dan tersinkron bersama data Planner di semua perangkat.</p>`:`<h2>🔄 Sinkron antarperangkat</h2>${on?`<p class="ok-line">✓ Tersambung ke GitHub</p><p class="hint">Data tersimpan sebagai gist privat di akun Ibu dan tersinkron otomatis ke HP, tablet, dan laptop.</p>
      <div class="row" style="margin-top:10px"><button class="btn sm" id="ghNow" type="button">Sinkron sekarang</button><button class="btn red sm" id="ghOff" type="button">Putuskan</button></div>`
    :`<p class="hint" style="margin-top:0">${ot?'Token GitHub dari aplikasi Ibu yang lain ditemukan di perangkat ini.':'Tempel token GitHub (izin <i>gist</i>) — sama dengan yang dipakai di Buku Kas / Jejak Hijrah.'}</p>
