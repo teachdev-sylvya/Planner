@@ -36,6 +36,21 @@
   }
   const hidup = (rows) => (rows || []).filter(r => String(r.hapus || "") !== "1");
 
+  /* ---------- sumber pembagian tugas & jadwal ----------
+     Saat sebuah cadangan (skenario) sedang dibuka, S.data.tugas/jadwal berisi cadangan itu,
+     sedangkan data utama tersimpan di skenario "sk_utama". */
+  let SUMBER = "utama";
+  const UTAMA = "sk_utama";
+  const skAktif = () => (S.cfg && S.cfg.skAktif) || UTAMA;
+  const namaSkn = id => id === UTAMA ? "Data utama (semester berjalan)" : ((get("skenario", id) || {}).nama || "Cadangan");
+  function sumber() {
+    if (SUMBER === "utama" && skAktif() !== UTAMA) {
+      const u = get("skenario", UTAMA);
+      if (u && u.tugas) return { tugas: u.tugas || {}, jadwal: u.jadwal || {} };
+    }
+    return { tugas: S.data.tugas || {}, jadwal: S.data.jadwal || {} };
+  }
+
   /* ---------- susun data dari Planner ---------- */
   function siapkan(BNdata) {
     const users = BNdata.users || [];
@@ -44,7 +59,8 @@
     const cocokGuru = g => byNama[normNama(g.nama)] || byInti[intiNama(g.nama)] || null;
 
     // guru yang dipakai: punya tugas mengajar atau jadi wali kelas
-    const dipakai = new Set([...all("tugas").map(t => t.guruId), ...all("kelas").map(k => k.waliId)].filter(Boolean));
+    const SB = sumber();
+    const dipakai = new Set([...Object.values(SB.tugas).map(t => t.guruId), ...all("kelas").map(k => k.waliId)].filter(Boolean));
     const guru = guruList().filter(g => dipakai.has(g.id) && String(g.nama || "").trim());
     const guruBaru = guru.filter(g => !cocokGuru(g));
 
@@ -76,8 +92,9 @@
     const kelas = kelasList().map(k => { const u = uOf(k.waliId); return u ? { id: normKelas(k.nama), waliId: u.id, wali: u.nama, hapus: "" } : null; }).filter(Boolean);
 
     // pembagian tugas
+    const SB = sumber();
     const tugasMap = {}, tugas = [];
-    all("tugas").forEach(t => {
+    Object.values(SB.tugas).forEach(t => {
       const u = uOf(t.guruId), k = get("kelas", t.kelasId), m = get("mapel", t.mapelId);
       if (!u || !k || !m) return;
       const mapel = canonMapel(m.nama || m.kode), kl = normKelas(k.nama), id = `${u.id}|${mapel}|${kl}`;
@@ -90,11 +107,11 @@
     // jadwal: tiap slot "indeksHari-jamKe" di tiap kelas
     const jadwal = []; let slotTanpaGuru = 0;
     const waktu = {}; (S.cfg.hari || []).forEach(h => { waktu[h] = {}; try { rowsHari(h).forEach(r => { if (r.t === "jp" && r.j) { const p = String(r.w || "").split(/\s*[–—-]\s*/); waktu[h][r.j] = [p[0] || "", p[1] || ""]; } }); } catch (e) {} });
-    all("jadwal").forEach(jd => {
+    Object.values(SB.jadwal).forEach(jd => {
       const k = get("kelas", jd.id); if (!k) return; const kl = normKelas(k.nama);
       Object.entries(jd.slots || {}).forEach(([slot, tid]) => {
         const [hi, j] = slot.split("-").map(Number); const hari = (S.cfg.hari || [])[hi]; if (!hari || !j) return;
-        const t = get("tugas", tid); if (!t) return;            // tugas sudah dihapus di Planner
+        const t = SB.tugas[tid]; if (!t) return;                // tugas sudah dihapus di Planner
         const tm = tugasMap[tid];
         const m = get("mapel", t.mapelId); const mapel = tm ? tm.mapel : (m ? canonMapel(m.nama || m.kode) : "");
         if (!mapel) return;
@@ -109,7 +126,12 @@
   /* ---------- tampilan ---------- */
   let LAST = null; // cadangan untuk Urungkan
   function simpanAuth(ingat) { try { localStorage.setItem(LSK, JSON.stringify(ingat ? AUTH : { user: AUTH.user })); } catch (e) {} }
-  function bacaAuth() { try { Object.assign(AUTH, JSON.parse(localStorage.getItem(LSK) || "{}")); } catch (e) {} }
+  function bacaAuth() {
+    try { Object.assign(AUTH, JSON.parse(localStorage.getItem(LSK) || "{}")); } catch (e) {}
+    if (!AUTH.pin) {   // login Buku Nilai Guru di perangkat ini (alamat situsnya sama)
+      try { const a = JSON.parse(localStorage.getItem("bn_auth") || "{}"); if (a && a.pin) { AUTH.user = a.user || AUTH.user; AUTH.pin = a.pin; AUTH._dariBN = true; } } catch (e) {}
+    }
+  }
 
   window.kirimBukuNilai = function () {
     bacaAuth();
@@ -120,12 +142,19 @@
         <label>Nama login wakasek di Buku Nilai<input id="bnU" value="${esc(AUTH.user || "Wakasek Kurikulum")}"></label>
         <label>PIN wakasek Buku Nilai<input id="bnP" type="password" inputmode="numeric" value="${esc(AUTH.pin || "")}" autocomplete="off"></label>
       </div>
-      <label class="small" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="bnIngat" ${AUTH.pin ? "checked" : ""}> Ingat PIN di perangkat ini</label>
+      <label class="small" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="bnIngat" ${AUTH.pin && !AUTH._dariBN ? "checked" : ""}> Ingat PIN di perangkat ini</label>
+      ${AUTH._dariBN ? '<div class="small muted" style="margin-top:4px">✓ Login diambil dari Buku Nilai Guru yang pernah dibuka di perangkat ini.</div>' : ""}
+      ${skAktif() !== UTAMA ? `<div class="card" style="margin:10px 0 0;background:#fff4d6;border-color:#e0b100">
+        <b>📁 Sedang membuka cadangan “${esc(namaSkn(skAktif()))}”.</b> Pembagian tugas &amp; jadwal mana yang dikirim?
+        <label style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="radio" name="bnSb" value="utama" checked> ${esc(namaSkn(UTAMA))} <span class="muted small">(disarankan)</span></label>
+        <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="bnSb" value="aktif"> Cadangan yang sedang terbuka: ${esc(namaSkn(skAktif()))}</label></div>` : ""}
       <div id="bnInfo" class="small" style="margin-top:12px"></div>
       <div class="mfoot"><button class="btn" onclick="closeModal()">Tutup</button><button class="btn" id="bnCek">Periksa dulu</button><button class="btn p" id="bnGo" disabled>Kirim sekarang</button></div>`, true);
     const info = document.getElementById("bnInfo");
     let rencana = null, BNdata = null;
-    const ambilAuth = () => { AUTH.user = document.getElementById("bnU").value.trim() || "Wakasek Kurikulum"; AUTH.pin = document.getElementById("bnP").value.trim(); };
+    const ambilAuth = () => { AUTH.user = document.getElementById("bnU").value.trim() || "Wakasek Kurikulum"; AUTH.pin = document.getElementById("bnP").value.trim();
+      const r = document.querySelector('input[name="bnSb"]:checked'); SUMBER = r ? (r.value === "aktif" ? "aktif" : "utama") : "utama"; };
+    document.querySelectorAll('input[name="bnSb"]').forEach(r => r.onchange = () => { rencana = null; document.getElementById("bnGo").disabled = true; info.innerHTML = '<span class="muted">Pilihan diubah — klik “Periksa dulu” lagi.</span>'; });
 
     document.getElementById("bnCek").onclick = async () => {
       ambilAuth(); if (!AUTH.pin) { toast("Isi PIN wakasek Buku Nilai dulu"); return; }
@@ -142,7 +171,7 @@
             <li>Guru: ${P.guru.length} orang ${P.guruBaru.length ? `· <b>${P.guruBaru.length} guru baru</b> akan dibuatkan PIN (${esc(P.guruBaru.slice(0, 6).map(g => g.nama).join(", "))}${P.guruBaru.length > 6 ? "…" : ""})` : "· semua sudah terdaftar, PIN tidak berubah"}</li>
             <li>Siswa aktif: ${P.siswa.length} siswa · ${P.tetap} sudah ada di Buku Nilai (nilainya tetap tersambung)${P.hilang ? ` · <span style="color:#b4235a">${P.hilang} siswa lama di Buku Nilai tidak ada di Planner dan akan dikeluarkan dari daftar</span>` : ""}${P.tanpaKelas ? ` · ${P.tanpaKelas} siswa belum punya kelas (dilewati)` : ""}</li>
             <li>Kelas &amp; wali kelas: ${kelasList().filter(k => k.waliId).length} kelas</li>
-            <li>Pembagian tugas: ${all("tugas").length} kelas-mapel</li>
+            <li>Pembagian tugas: ${Object.keys(sumber().tugas).length} kelas-mapel <span class="muted">(${esc(SUMBER === "utama" ? namaSkn(UTAMA) : namaSkn(skAktif()))})</span></li>
             <li>Jadwal: ${T.jadwal.length} jam pelajaran${!P.guruBaru.length && T.slotTanpaGuru ? ` · ${T.slotTanpaGuru} jam belum cocok dengan guru` : ""}</li>
           </ul></div>`;
         document.getElementById("bnGo").disabled = false;
