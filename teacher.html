@@ -7,7 +7,7 @@
   var PRE="td_";
   function P(){try{return (window.parent&&window.parent!==window&&window.parent.claude&&window.parent.claude.use)?window.parent.claude:null}catch(e){return null}}
   var inPlanner=false;try{inPlanner=window.parent!==window&&!!window.parent.__plannerDevy}catch(e){}
-  if(!inPlanner){try{window.__claudeX=window.claude}catch(e){}return}
+  if(!inPlanner){if(window.top===window&&!/[?&]lokal=1/.test(location.search)){/* dibuka langsung (mis. dari dashboard): buka lewat Planner agar datanya sama & tersinkron */try{localStorage.setItem('pd2:last',JSON.stringify({p:'teacher'}))}catch(e){}location.replace('./');return}try{window.__claudeX=window.claude}catch(e){}return}
   window.__inPlanner=true;
   /* data dari iframe harus dibuat ulang di "dunia" planner, kalau tidak server menolak (invalid_argument) */
   var PJ=null;try{PJ=window.parent.JSON}catch(e){}
@@ -3572,5 +3572,6 @@ function fix(){
     var txt=document.createElement('div');while(br.firstChild)txt.appendChild(br.firstChild);br.appendChild(w);br.appendChild(txt);br.classList.add('pl-row')}
 }
 new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',fix);setTimeout(fix,500);
-})();</script></body>
+})();</script><script src="js/gabung-lokal-td.js?v=1"></script>
+</body>
 </html>
