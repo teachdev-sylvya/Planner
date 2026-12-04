@@ -197,7 +197,8 @@ const PAGES={
   keuangan:{title:"Keuangan",tab:"#1f7a5a",icon:"💰"},
   catatan:{title:"Catatan",tab:"#c95b8e",icon:"📝"},
   teacher:{title:"Teacher Dev",tab:"#2a9d8f",icon:"🧪",app:"teacher.html?v=38"},
-  wkapp:{title:"Sistem Kurikulum",tab:"#5b4590",icon:"📋",app:"wakasek.html?v=45"}
+  wkapp:{title:"Sistem Kurikulum",tab:"#5b4590",icon:"📋",app:"wakasek.html?v=45"},
+  tesis:{title:"Tesis",tab:null,icon:"🎓",app:"tesis.html?v=1"}
 };
 function pageKey(pg){if(pg&&pg.cv)return pg.p+"~sampul";if(pg&&pg.x)return pg.p+"~"+pg.x;return pageKeyBase0(pg)}
 function pageKeyBase0(pg){
@@ -1559,7 +1560,7 @@ function s2Row(it,showMk){const m=MKN[mkOf(it)],j=JENIS[it.jenis];
   return `<div class="s2r ${it.done?"done":""}" data-id="${it.id}"><input type="checkbox" class="ck" data-done="${it.id}" ${it.done?"checked":""}>
     <div class="s2m"><div class="tt">${showMk&&m?`<span class="mkc" style="background:${m.c}">${m.s}</span>`:""}${esc(it.title)}${it.prio==="tinggi"&&!it.done?` <span class="badge late">penting</span>`:""}</div>
     <div class="mt">📅 ${fmtShort(parseD(it.date))}${it.start?" "+it.start:""}${j?` · ${j[0]} ${j[1]}`:""}${it.anggota?` · 👥 ${esc(it.anggota)}`:""}${it.notes?" · "+esc(it.notes):""}</div>${luaranHTML(it)}</div><div class="s2act">${dueTxt(it)}<span class="s2btn"><button type="button" data-s2edit="${it.id}" title="Ubah tugas">✏️ Ubah</button><button type="button" data-s2del="${it.id}" title="Hapus tugas">🗑️ Hapus</button></span></div></div>`}
-const s2Tabs=()=>`<div class="s2tabs"><button data-s2tab="all" class="${s2Tab==="all"?"on":""}">📚 Semua</button>${MK.map(m=>`<button data-s2tab="${m.k}" class="${s2Tab===m.k?"on":""}" style="--mc:${m.c}"><i style="background:${m.c}"></i>${m.s}</button>`).join("")}</div>`;
+const s2Tabs=()=>`<div class="s2tabs"><button data-s2tab="all" class="${s2Tab==="all"?"on":""}">📚 Semua</button>${MK.map(m=>`<button data-s2tab="${m.k}" class="${s2Tab===m.k?"on":""}" style="--mc:${m.c}"><i style="background:${m.c}"></i>${m.s}</button>`).join("")}<button data-openapp="tesis" style="--mc:#8b6cf0"><i style="background:#8b6cf0"></i>🎓 Tesis</button></div>`;
 function nextMeet(mk){const today=ymd(new Date());return items.filter(i=>i.kind==="agenda"&&i.cat==="s2"&&mkOf(i)===mk&&i.date>=today).sort((a,b)=>(a.date+(a.start||"")).localeCompare(b.date+(b.start||"")))[0]}
 function ujianList(){const today=ymd(new Date());return items.filter(i=>i.cat==="s2"&&i.kind==="agenda"&&/^s2-ujian|ETS|EAS|UTS|UAS/i.test(i.id+" "+i.title)&&i.date>=today).sort((a,b)=>a.date.localeCompare(b.date))}
 function deadlineAll(){const L=s2Tasks().filter(i=>!i.done).sort(byDue),now=new Date(),wk=ymd(addDays(now,7));
@@ -1600,6 +1601,7 @@ function pgS2(){
     return header("Kuliah S2","Belajar adalah investasi yang tidak pernah rugi.")+tabs+
       box("📚 Mata Kuliah Semester II",auto("mkc",mkCards),"sky")+
       box("⏰ Deadline Semua Mata Kuliah",auto("s2dl",deadlineAll))+
+      box("🎓 Tesis",`<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between"><div style="flex:1;min-width:200px">Calon judul, kerangka bab & progres, referensi APA 7, catatan bimbingan, jadwal tahapan, dan target menulis harian.</div><button type="button" class="tb primary" data-openapp="tesis">Buka Ruang Tesis ›</button></div>`,"note")+
       `<div class="cols c2">${box("Agenda 2 Minggu ke Depan",auto("up",upcoming))}${box("Ide Makalah & Bacaan",ta("ide",8),"note")}</div>`+box("Catatan",ta("catatan",6));
   }
   const m=MKN[s2Tab];
@@ -1842,20 +1844,21 @@ function hookApp(key,fr){appDiag(key,fr);
 }
 function appBack(){
   const H=appHist[cur.p];if(!H||!H.length)return false;const t=H.pop();
-  const fr=$(cur.p==="teacher"?"#frame-teacher":"#frame-wakasek");let w,d;try{w=fr.contentWindow;d=fr.contentDocument}catch(e){return false}
+  const fr=frameOf(cur.p);let w,d;try{w=fr.contentWindow;d=fr.contentDocument}catch(e){return false}
   appBacking=true;
   if(cur.p==="teacher"){const b=d.querySelector(`.side [data-go="${t}"]`)||d.querySelector(`[data-go="${t}"]`);if(b)b.click();else appBacking=false}
   else w.location.hash=t;
   $("#backBtn").disabled=!H.length&&!navStack.length;return true;
 }
+const frameOf=p=>$(p==="teacher"?"#frame-teacher":p==="tesis"?"#frame-tesis":"#frame-wakasek");
 function showApp(){
   setMode("type");document.body.classList.add("appmode");clearSel();
   const P=PAGES[cur.p];
   $("#crumb").textContent=P.title;$("#backBtn").disabled=!navStack.length;
-  $("#apptabs").innerHTML=Object.entries(PAGES).filter(([k,p])=>p.tab).map(([k,p])=>`<button class="${k===cur.p?"on":""}" data-goapp="${k}" style="background:${p.tab}">${p.icon||""} ${p.title}</button>`).join("");
+  $("#apptabs").innerHTML=Object.entries(PAGES).filter(([k,p])=>p.tab).map(([k,p])=>`<button class="${k===cur.p||(cur.p==="tesis"&&k==="s2")?"on":""}" data-goapp="${k}" style="background:${p.tab}">${p.icon||""} ${p.title}</button>`).join("");
   document.querySelectorAll(".appframe").forEach(f=>f.classList.remove("on"));
-  const fr=$(cur.p==="teacher"?"#frame-teacher":"#frame-wakasek");
-  if(!fr.getAttribute("src")){const key=cur.p;fr.addEventListener("load",()=>hookApp(key,fr));fr.setAttribute("src",P.app)}
+  const fr=frameOf(cur.p);
+  if(!fr.getAttribute("src")){const key=cur.p;if(key!=="tesis")fr.addEventListener("load",()=>hookApp(key,fr));fr.setAttribute("src",P.app)}
   $("#backBtn").disabled=!navStack.length&&!(appHist[cur.p]||[]).length;
   fr.classList.add("on");
   renderMigr();sizeApp();try{updNav()}catch(e){}window.scrollTo({top:0});
@@ -1876,7 +1879,7 @@ async function renderMigr(){
   sizeApp();
 }
 function openRestore(){
-  const fr=$(cur.p==="teacher"?"#frame-teacher":"#frame-wakasek");let w,d;try{w=fr.contentWindow;d=fr.contentDocument}catch(e){}
+  const fr=frameOf(cur.p);let w,d;try{w=fr.contentWindow;d=fr.contentDocument}catch(e){}
   if(!w||!d){toast("Aplikasinya masih dimuat, coba sebentar lagi.");return}
   if(cur.p==="teacher"){const b=d.querySelector('[data-go="pengaturan"]');if(b)b.click()}else{w.location.hash="pengaturan"}
   let n=0;const find=()=>{const c=[...d.querySelectorAll(".card")].find(x=>/Cadangan data/.test(x.textContent));
@@ -2201,7 +2204,7 @@ function jumpHTML(){const today=ymd(new Date()),dsel=cur.d||today;
   const J=o=>esc(JSON.stringify(o));
   const card=([k,p])=>{let chips="";
     const ex=extraList(k);if(ex.length)chips+=ex.map((e,i)=>{const n=notesCache[k+"~"+e.id];const t=(n&&n.f&&n.f.judul)||e.title||("Halaman "+(i+2));return `<button data-jgo="${J({p:k,x:e.id})}">${e.t==="blank"?"📝":"📄"} ${esc(t)}</button>`}).join("");
-    if(k==="s2")chips+=MK.map(m=>`<button data-jgo="${J({p:"s2"})}" data-jmk="${m.k}"><i style="background:${m.c}"></i>${m.s}</button>`).join("");
+    if(k==="s2")chips+=MK.map(m=>`<button data-jgo="${J({p:"s2"})}" data-jmk="${m.k}"><i style="background:${m.c}"></i>${m.s}</button>`).join("")+`<button data-jgo="${J({p:"tesis"})}">🎓 Tesis</button>`;
     if(k==="catatan"){const n=Math.max(1,catMax());for(let i=1;i<=Math.min(n,30);i++)chips+=`<button data-jgo="${J({p:"catatan",n:i})}">Hal. ${i}</button>`}
     return `<div class="jcard" data-jtxt="${esc((p.title+" "+(SECKICK[k]||"")+" "+(k==="s2"?MK.map(m=>m.n+" "+m.s).join(" "):"")).toLowerCase())}" style="--c:${p.tab}">
       <div class="jh"><span class="jn">${String(PNUM[k]).padStart(2,"0")}</span><b>${p.icon||""} ${p.title}</b></div>
