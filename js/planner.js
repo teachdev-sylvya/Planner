@@ -196,7 +196,7 @@ const PAGES={
   ibadah:{title:"Ibadah",tab:"#b07d2b",icon:"🕌"},
   keuangan:{title:"Keuangan",tab:"#1f7a5a",icon:"💰"},
   catatan:{title:"Catatan",tab:"#c95b8e",icon:"📝"},
-  teacher:{title:"Teacher Dev",tab:"#2a9d8f",icon:"🧪",app:"teacher.html?v=57"},
+  teacher:{title:"Teacher Dev",tab:"#2a9d8f",icon:"🧪",app:"teacher.html?v=58"},
   wkapp:{title:"Sistem Kurikulum",tab:"#5b4590",icon:"📋",app:"wakasek.html?v=47"},
   tesis:{title:"Tesis",tab:null,icon:"🎓",app:"tesis.html?v=4"}
 };

@@ -7,7 +7,7 @@ d.push(slide('lilac','Sampul','',[
   r(.95,1.25,3.3,.5,'E9DEFA',null,{rd:.25}),t(.95,1.25,3.3,.5,'BAB 6 · 3 JP',15,{f:'H',c:'5A3D9C'}),
   t(.95,2,6.3,2.5,'Bioteknologi di Dapur Kita',50,{lh:1.08,va:'a',...H,...K}),
   t(.95,4.55,6,.8,'IPA Kelas IX\nSMP Negeri 5 Tangerang',18,{c:'6C5F80',...K}),
-  ...[['🦠','Mikroba','pekerja yang tak terlihat','pink'],['🍞','Fermentasi','bahan berubah jadi makanan','peach'],['👩‍🍳','Proyek','praktik di rumah, pameran di sekolah','mint']].flatMap(([e,a,b,c],i)=>{const n=N[c],y=.95+i*1.92;return [r(7.6,y,4.8,1.76,n.m,n.l,{rd:.25}),t(7.75,y,1.5,1.76,e,48),t(9.3,y+.25,3,.6,a,25,{c:n.k,...H,...K}),t(9.3,y+.85,3,.75,b,17,{va:'a',...K})]})],
+  ...[['🦠','Mikroba','pekerja yang tak terlihat','pink'],['🍞','Fermentasi','bahan berubah jadi makanan','peach'],['👩‍🍳','Proyek','praktik di rumah, dinilai guru di sekolah','mint']].flatMap(([e,a,b,c],i)=>{const n=N[c],y=.95+i*1.92;return [r(7.6,y,4.8,1.76,n.m,n.l,{rd:.25}),t(7.75,y,1.5,1.76,e,48),t(9.3,y+.25,3,.6,a,25,{c:n.k,...H,...K}),t(9.3,y+.85,3,.75,b,17,{va:'a',...K})]})],
  {judul:'Bioteknologi di Dapur Kita',catatan:'SIAPKAN: Panduan Proyek sejumlah kelompok (cetak Folio). Pada pertemuan ini tidak ada praktikum di kelas. Bagian terpenting adalah 30 menit merancang, karena siswa pulang membawa rencana yang sudah disetujui guru.'}));
 
 const tj=[['Menjelaskan pengertian bioteknologi konvensional','pink'],['Menentukan mikroba yang berperan pada suatu produk','biru'],['Merancang proyek makanan hasil fermentasi','mint']];
@@ -53,13 +53,13 @@ d.push(slide('pink',TAG,'Bioteknologi atau bukan?',ya.flatMap(([e,a,k,b],i)=>{co
  {dua:1,catatan:'Pertanyaan kuncinya: adakah makhluk hidup yang bekerja mengubah bahannya? Ini juga syarat produk proyek nanti.'}));
 
 d.push(slide('lilac','PROYEK KELOMPOK','Dapur Bioteknologi 9',[
-  ...[['🍽️','Produk','Dibuat di rumah, dibawa ke sekolah, lalu dicicipi para guru','30%','peach'],['🎬','Video','Rekaman saat kelompok praktik, 3–5 menit','30%','biru'],['📄','Laporan','Rencana, data, pembahasan, dan kesimpulan','40%','mint']].flatMap(([e,a,b,p,c],i)=>{const n=N[c],x=.8+i*3.98;return [r(x,1.9,3.74,3.75,n.m,n.l,{rd:.25}),t(x,2,3.74,1.15,e,52),t(x+.1,3.15,3.54,.6,a,27,{c:n.k,...H}),t(x+.2,3.78,3.34,1.1,b,18,{va:'a',lh:1.22}),r(x+1.17,4.95,1.4,.52,n.bg,n.l,{rd:.2}),t(x+1.17,4.95,1.4,.52,p,20,{c:n.k,...H})]}),
+  ...[['🍽️','Produk','Dibawa ke ruang guru, lalu dicicipi guru satu per satu','30%','peach'],['🎬','Video','Rekaman saat kelompok praktik, 3–5 menit','30%','biru'],['📄','Laporan','Rencana, data, pembahasan, dan kesimpulan','40%','mint']].flatMap(([e,a,b,p,c],i)=>{const n=N[c],x=.8+i*3.98;return [r(x,1.9,3.74,3.75,n.m,n.l,{rd:.25}),t(x,2,3.74,1.15,e,52),t(x+.1,3.15,3.54,.6,a,27,{c:n.k,...H}),t(x+.2,3.78,3.34,1.1,b,18,{va:'a',lh:1.22}),r(x+1.17,4.95,1.4,.52,n.bg,n.l,{rd:.2}),t(x+1.17,4.95,1.4,.52,p,20,{c:n.k,...H})]}),
   r(.8,5.9,11.7,.95,'E9DEFA',null),t(1.1,5.9,11.1,.95,'Saat guru mencicipi, kalian menjelaskan cara pembuatannya. Penjelasan ikut dinilai.',21,{b:1})],
- {catatan:'Nilai produk berasal dari rata-rata semua guru pencicip. Bobot dapat diubah sesuai kebutuhan, lalu sesuaikan juga di lembar rekap.'}));
+ {catatan:'Nilai produk berasal dari rata-rata semua guru yang mencicipi. Bobot dapat diubah sesuai kebutuhan, lalu sesuaikan juga di lembar rekap.'}));
 
 const pl=[['🥣','Yogurt','6–10 jam','2 hari sebelumnya'],['🍚','Tape ketan','2–3 hari','4 hari sebelumnya'],['🍩','Donat','45–60 menit','sore sebelumnya'],['🍞','Roti','1–2 jam','sore sebelumnya'],['🫘','Tempe','1–2 hari','4 hari sebelumnya'],['💡','Ide sendiri','cek ke guru','sesuai produk']];
 d.push(slide('peach','PROYEK KELOMPOK','Pilih satu produk',pl.flatMap(([e,a,b,c],i)=>{const n=N[L[i%5]],x=.8+(i%3)*3.98,y=1.9+Math.floor(i/3)*2.1;return [r(x,y,3.74,1.92,n.m,n.l),t(x+.1,y+.05,1.15,1.82,e,42),t(x+1.25,y+.15,2.4,.5,a,23,{c:n.k,...H,...K}),t(x+1.25,y+.65,2.4,1.2,[['Fermentasi: ',{b:1}],b+'\n',['Mulai: ',{b:1}],c],15,{va:'a',lh:1.25,...K})]}).concat([r(.8,6.12,11.7,.75,'FDE8D7',null),t(1.1,6.12,11.1,.75,'Satu kelas usahakan ada minimal empat produk yang berbeda.',20,{b:1})]),
- {catatan:'Undi kalau dua kelompok menginginkan produk yang sama dan kelas belum memenuhi empat jenis. Tempe yang dicicipi harus sudah digoreng atau dikukus. "Mulai" dihitung dari hari pameran, sudah termasuk waktu cadangan.'}));
+ {catatan:'Undi kalau dua kelompok menginginkan produk yang sama dan kelas belum memenuhi empat jenis. Tempe yang dicicipi harus sudah digoreng atau dikukus. "Mulai" dihitung dari hari penilaian, sudah termasuk waktu cadangan.'}));
 
 const am=[['🧼','Cuci tangan dan alat dengan sabun'],['👨‍👩‍👧','Didampingi orang dewasa saat memakai kompor'],['✅','Semua bahan halal dan belum kedaluwarsa'],['🏷️','Tulis alergen: susu, telur, gandum, kedelai'],['🧊','Yogurt dan tape dibawa dalam keadaan dingin'],['🚫','Bau busuk atau berjamur aneh? Jangan dicicipi']];
 d.push(slide('mint','PROYEK KELOMPOK','Enam aturan makanan aman',am.flatMap(([e,a],i)=>{const x=.8+(i%3)*3.98,y=1.9+Math.floor(i/3)*2.5;return [r(x,y,3.74,2.3,'EDF9F4','8CCFB3'),t(x,y+.12,3.74,.95,e,42),t(x+.2,y+1.1,3.34,1.05,a,20,{b:1,lh:1.2})]}),
@@ -78,6 +78,8 @@ d.push(slide('pink','PROYEK KELOMPOK','Isi video dan laporan',[
   t(7.03,2.7,5.25,4,['Judul, tujuan, dan hipotesis','Alat, bahan, dan cara kerja','Tabel pengamatan dan foto','Pembahasan proses fermentasi','Kesimpulan dan saran guru','Pembagian tugas anggota'].map(x=>'• '+x).join('\n'),20,{va:'a',lh:1.5,...K})],
  {catatan:'Video dikumpulkan ke folder Google Drive kelas, tidak perlu diunggah ke media sosial. Rekam mendatar dan cari tempat yang terang. Format laporan sudah tersedia, siswa tinggal mengisi.'}));
 
+d.push(proses('lilac','PROYEK KELOMPOK','Di ruang guru: hampiri satu per satu',[['🙏','Salam dan izin','Sapa, kenalkan kelompok, lalu tanyakan apakah guru bersedia.'],['🏷️','Tunjukkan label','Sebutkan bahan dan alergennya, lalu sajikan satu porsi kecil.'],['🗣️','Jelaskan','Cara pembuatan, mikrobanya, dan perubahan yang terjadi.'],['📝','Minta nilai','Serahkan lembar penilaian, catat saran, ucapkan terima kasih.']],[['Target 5 guru, sekitar 6 menit per guru. ',{b:1,c:'5A3D9C'}],'Bergantian menjelaskan, sehingga setiap anggota pernah berbicara.'],{catatan:'Seluruh kegiatan di ruang guru sekitar 30–40 menit. Minimal 3 guru per kelompok. Supaya tidak menumpuk, tiap kelompok mulai dari guru yang berbeda. Guru yang sedang sibuk atau tidak berkenan jangan dipaksa; siswa pindah ke guru lain dan kembali nanti.'}));
+
 d.push(slide('mint','PROYEK KELOMPOK','Saatnya merancang (30 menit)',[
   ...['Pilih produk dan resepnya.','Tentukan mikroba dan bahan bakunya.','Tentukan pembanding dan hipotesis.','Bagi tugas: bahan, memasak, merekam, menulis.','Tentukan tempat, tanggal, dan pendamping.'].flatMap((x,i)=>{const y=1.9+i*.8,n=N[L[i]];return [r(.8,y,7.5,.7,n.m,n.l,{rd:.16}),{k:'o',x:.95,y:y+.1,w:.5,h:.5,f:n.bg,l:n.l},t(.95,y+.1,.5,.5,String(i+1),17,{c:n.k,...H}),t(1.65,y,6.5,.7,x,20,{b:1,...K})]}),
   r(8.6,1.9,3.9,3.9,'EDF9F4','8CCFB3',{rd:.25}),t(8.6,2.05,3.9,1.2,'⏱️',56),t(8.6,3.3,3.9,.9,'30 menit',38,{c:'1F6B4F',...H}),t(8.8,4.25,3.5,1.4,'Isi Lembar Rencana di Panduan Proyek',20,{b:1,va:'a'}),
@@ -93,14 +95,14 @@ d.push(slide('lilac',TAG,'Tiket keluar',[
   ...[['Tuliskan satu produk bioteknologi dan mikrobanya.','pink'],['Apa peran mikroba pada produk kelompokmu?','biru'],['Apa tugasmu dalam proyek ini?','mint']].flatMap(([x,c],i)=>{const n=N[c],px=.8+i*3.98;return [r(px,1.9,3.74,2.9,n.m,n.l),t(px+.25,2.05,1,.6,String(i+1),28,{c:n.k,...H,...K}),t(px+.25,2.7,3.28,1.95,x,21,{b:1,va:'a',lh:1.25,...K})]}),
   r(.8,5.1,11.7,1.65,'E9DEFA','C9B3EE'),t(1.1,5.1,11.1,1.65,[['Inti pelajaran hari ini\n',{b:1,c:'5A3D9C'}],'Bioteknologi konvensional memanfaatkan mikroba secara langsung. Lewat fermentasi, mikroba mengubah bahan menjadi produk baru.'],20,{lh:1.35,...K})],
  {catatan:'Pertanyaan ketiga memastikan setiap anak tahu tugasnya sebelum pulang.'}));
-d.push(B.lanjut(TAG,{judul:'Proyek di rumah, lalu Pameran Dapur Bioteknologi',ringkas:['Pertemuan berikutnya belajar seperti biasa, cukup membawa buku siswa','Di rumah: praktik, rekam video, dan isi tabel pengamatan','Hari pameran: sajikan, jelaskan, dan terima nilai dari guru-guru'],js:'🎒 Dibawa tiap kelompok saat pameran',
- siswa:['Produk utama, cukup untuk 10–12 orang mencicip','Foto atau contoh pembanding','Sendok dan wadah kecil, tisu, kantong sampah','Label: nama produk, bahan, alergen, tanggal','Video sudah diunggah, catatan data lengkap'],
- guru:['Undangan untuk 3–5 guru pencicip','Lembar penilaian guru pencicip','Meja pameran, air minum, dan tisu','Tempat dingin untuk yogurt dan tape','Folder Google Drive untuk video'],
- catatan:'Tulis tanggal pameran di papan dan di Panduan Proyek. Laporan lengkap dikumpulkan setelah pameran, supaya nilai dan saran guru pencicip bisa ikut dibahas.'}));
+d.push(B.lanjut(TAG,{judul:'Proyek di rumah, lalu penilaian di ruang guru',ringkas:['Pertemuan berikutnya belajar seperti biasa, cukup membawa buku siswa','Di rumah: praktik, rekam video, dan isi tabel pengamatan','Hari penilaian: hampiri guru satu per satu, jelaskan, minta nilai'],js:'🎒 Dibawa saat hari penilaian',
+ siswa:['Produk utama, 8 porsi kecil','Foto atau contoh pembanding','Nampan, sendok, wadah kecil, dan tisu','Label: nama produk, bahan, alergen, tanggal','Video sudah diunggah, catatan data lengkap'],
+ guru:['Memberi tahu guru-guru tentang hari dan jamnya','Lembar penilaian, satu per kelompok','Daftar guru yang ada di jam itu','Tempat dingin untuk yogurt dan tape','Folder Google Drive untuk video'],
+ catatan:'Tulis tanggal hari penilaian di papan dan di Panduan Proyek. Laporan lengkap dikumpulkan sesudahnya, supaya saran guru yang mencicipi bisa ikut dibahas.'}));
 B.deck.bab6p5=d;
 const F='bahan/bab6/IPA9_Bab6_Proyek_',f=(a,b)=>[{nama:'🖨️ '+a+' (PDF, cetak Folio)',url:F+b+'.pdf'},{nama:'✏️ '+a+' (Word, bisa diedit)',url:F+b+'.docx'}];
 B.file=B.file||{};
 B.file.bab6p5={lkpd:[...f('Panduan & Lembar Rencana','Panduan_Siswa'),...f('Format Laporan','Format_Laporan')]};
-B.file.bab6p7={lkpd:[...f('Lembar Guru Pencicip','Lembar_Guru_Pencicip'),...f('Rubrik, rekap & jawaban rujukan','Rubrik_dan_Rekap')]};
+B.file.bab6p7={lkpd:[...f('Lembar Penilaian Guru (1 per kelompok)','Lembar_Guru_Pencicip'),...f('Rubrik, rekap & jawaban rujukan','Rubrik_dan_Rekap')]};
 B.file.bab6p8={lkpd:[...f('Format Laporan','Format_Laporan'),...f('Rubrik, rekap & jawaban rujukan','Rubrik_dan_Rekap')]};
 })();
