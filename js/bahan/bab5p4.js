@@ -82,7 +82,7 @@ d.push(kuis('Kuis kilat 3','Setelah diberi obat maag, pH larutan cuka berubah da
 
 d.push(slide('lilac',TAG,'Tiket keluar',[
   ...[['Jelaskan reaksi netralisasi dengan kalimatmu sendiri.','pink'],['Di mana netralisasi membantu kehidupanmu?','biru'],['Apa gunanya gelas pembanding dalam percobaan tadi?','mint']].flatMap(([x,c],i)=>{const n=N[c],px=.8+i*3.98;return [r(px,1.9,3.74,2.9,n.m,n.l),t(px+.25,2.05,1,.6,String(i+1),28,{c:n.k,...H,...K}),t(px+.25,2.7,3.28,1.95,x,21,{b:1,va:'a',lh:1.25,...K})]}),
-  r(.8,5.1,11.7,1.65,'E9DEFA','C9B3EE'),t(1.1,5.1,11.1,1.65,[['Pertemuan berikutnya: energi dan laju reaksi\n',{b:1,c:'5A3D9C'}],'Mengapa tablet effervescent larut lebih cepat di air hangat? Tiap kelompok membawa 6 tablet effervescent dan 3 gelas bening.'],20,{lh:1.35,...K})],
+  r(.8,5.1,11.7,1.65,'E9DEFA','C9B3EE'),t(1.1,5.1,11.1,1.65,[['Pertemuan berikutnya: energi dan laju reaksi\n',{b:1,c:'5A3D9C'}],'Mengapa tablet effervescent larut lebih cepat di air hangat? Tiap kelompok membawa 3 tablet effervescent, 3 gelas bening, dan stopwatch.'],20,{lh:1.35,...K})],
  {catatan:'Pertanyaan nomor 3 menyiapkan siswa untuk merancang percobaan sendiri di Pertemuan 5. Sisa larutan boleh dibuang ke wastafel dengan air mengalir.'}));
 B.deck.bab5p4=d;
 (B.file=B.file||{}).bab5p4={lkpd:[{nama:'🖨️ Buka LKPD (PDF, cetak Folio)',url:'bahan/bab5/IPA9_Bab5_P4_LKPD.pdf'},{nama:'✏️ Unduh LKPD (Word, bisa diedit)',url:'bahan/bab5/IPA9_Bab5_P4_LKPD.docx'},{nama:'🔑 Buka kunci guru (PDF, cetak Folio)',url:'bahan/bab5/IPA9_Bab5_P4_Kunci_LKPD.pdf'},{nama:'✏️ Unduh kunci (Word, bisa diedit)',url:'bahan/bab5/IPA9_Bab5_P4_Kunci_LKPD.docx'}]};
