@@ -100,9 +100,10 @@ d.push(slide('lilac',TAG,'Tiket keluar',[
   r(.8,5.1,11.7,1.65,'E9DEFA','C9B3EE'),t(1.1,5.1,11.1,1.65,[['Inti pelajaran hari ini\n',{b:1,c:'5A3D9C'}],'Gen adalah potongan DNA yang berisi petunjuk membuat protein. Lewat protein itulah sifat makhluk hidup terbentuk.'],20,{lh:1.35,...K})],
  {catatan:'Jawaban nomor 2: C – T – A – A – G.'}));
 d.push(B.lanjut(TAG,{judul:'Pertemuan berikutnya (3 JP): Hari penilaian di ruang guru',ringkas:['Menghampiri guru satu per satu dan menjelaskan produk, 40 menit','Menonton cuplikan video kelompok lain','Membahas saran guru dan mulai melengkapi laporan'],
- siswa:['Produk utama, 8 porsi kecil','Nampan, sendok, wadah kecil, tisu','Label: nama produk, bahan, alergen, tanggal','Foto pembanding dan tabel pengamatan','Video sudah diunggah ke folder kelas'],
+ siswa:['Latihan rumah: wacana “Hiu Berjalan”','Produk utama, 8 porsi kecil','Nampan, sendok, wadah kecil, tisu','Label: nama produk, bahan, alergen, tanggal','Foto pembanding dan tabel pengamatan','Video sudah diunggah ke folder kelas'],
  guru:['Memberi tahu guru tentang hari dan jamnya','Lembar Penilaian Guru, satu per kelompok','Daftar guru yang ada di jam itu','Tempat dingin untuk yogurt dan tape','Laptop dan proyektor untuk video'],
  catatan:'Ingatkan lagi tanggalnya. Yogurt dan tape dibawa dalam keadaan dingin. Kalau produk gagal, kelompok tetap datang membawa foto dan menjelaskan penyebabnya.'}));
 B.deck.bab6p1=d;
 (B.file=B.file||{}).bab6p1={lkpd:[{nama:'🖨️ Buka LKPD (PDF, cetak Folio)',url:'bahan/bab6/IPA9_Bab6_DNA_LKPD.pdf'},{nama:'✏️ Unduh LKPD (Word, bisa diedit)',url:'bahan/bab6/IPA9_Bab6_DNA_LKPD.docx'},{nama:'🔑 Buka kunci guru (PDF, cetak Folio)',url:'bahan/bab6/IPA9_Bab6_DNA_Kunci_LKPD.pdf'},{nama:'✏️ Unduh kunci (Word, bisa diedit)',url:'bahan/bab6/IPA9_Bab6_DNA_Kunci_LKPD.docx'}]};
+B.file.bab6p1.tugas=[{nama:'📰 Latihan rumah: Melacak hiu lewat DNA (PDF, cetak Folio)',url:'bahan/bab6/IPA9_Bab6_Literasi_DNA_Hiu.pdf'},{nama:'✏️ Unduh latihan (Word, bisa diedit)',url:'bahan/bab6/IPA9_Bab6_Literasi_DNA_Hiu.docx'},{nama:'🔑 Kunci latihan literasi (PDF)',url:'bahan/bab6/IPA9_Bab6_Literasi_Kunci.pdf'}];
 })();

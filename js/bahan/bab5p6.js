@@ -42,7 +42,7 @@ d.push(slide('mint',TAG,'Sebelum mulai asesmen',at.flatMap(([e,a],i)=>{const x=.
 d.push(slide('biru',TAG,'Asesmen sedang berlangsung',[
   r(.8,1.9,5.2,4.9,'EFF7FC','9CC8E8',{rd:.3}),t(.8,2.1,5.2,1.6,'⏱️',72),t(.8,3.75,5.2,1.3,'35 menit',54,{c:'1D5F8C',...H}),t(1.1,5.15,4.6,1.4,'Mulai: ………\nSelesai: ………',24,{b:1,lh:1.5}),
   ...[['15 pilihan ganda','sekitar 18 menit','pink'],['3 soal uraian','sekitar 14 menit','peach'],['Periksa kembali','3 menit terakhir','mint']].flatMap(([a,b,c],i)=>{const n=N[c],y=1.9+i*1.65;return [r(6.3,y,6.2,1.55,n.m,n.l),t(6.6,y+.2,5.7,.65,a,27,{c:n.k,...H,...K}),t(6.6,y+.82,5.7,.5,b,20,K)]})],
- {catatan:'Tulis jam mulai dan selesai di papan. Beri tahu siswa saat waktu tinggal 10 menit dan 3 menit.'}));
+ {catatan:'Soal nomor 9, nomor 10, dan uraian nomor 2 memakai wacana tentang air hujan. Ingatkan siswa membaca wacananya dulu. Tulis jam mulai dan selesai di papan. Beri tahu siswa saat waktu tinggal 10 menit dan 3 menit.'}));
 
 d.push(slide('lilac',TAG,'Refleksi Bab 5',[
   ...[['Percobaan mana yang paling berkesan? Mengapa?','pink'],['Keterampilan apa yang makin kamu kuasai?','biru'],['Bagian mana yang masih ingin kamu pelajari lagi?','mint']].flatMap(([x,c],i)=>{const n=N[c],px=.8+i*3.98;return [r(px,1.9,3.74,2.9,n.m,n.l),t(px+.25,2.05,1,.6,String(i+1),28,{c:n.k,...H,...K}),t(px+.25,2.7,3.28,1.95,x,21,{b:1,va:'a',lh:1.25,...K})]}),

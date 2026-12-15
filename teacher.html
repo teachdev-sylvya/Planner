@@ -530,7 +530,7 @@ td.n{text-align:center!important}
   document.addEventListener('input',sched,true);document.addEventListener('change',sched,true);
 })();
 </script>
-<script src="js/bahan/kanvas.js?v=3"></script><script src="js/bahan/bab5.js?v=5"></script><script src="js/bahan/bab5p2.js?v=9"></script><script src="js/bahan/bab5p3.js?v=3"></script><script src="js/bahan/bab5p4.js?v=4"></script><script src="js/bahan/bab5p5.js?v=3"></script><script src="js/bahan/bab5p6.js?v=4"></script><script src="js/bahan/bab6p5.js?v=3"></script><script src="js/bahan/bab6p1.js?v=1"></script>
+<script src="js/bahan/kanvas.js?v=3"></script><script src="js/bahan/bab5.js?v=5"></script><script src="js/bahan/bab5p2.js?v=9"></script><script src="js/bahan/bab5p3.js?v=3"></script><script src="js/bahan/bab5p4.js?v=5"></script><script src="js/bahan/bab5p5.js?v=3"></script><script src="js/bahan/bab5p6.js?v=5"></script><script src="js/bahan/bab6p5.js?v=4"></script><script src="js/bahan/bab6p1.js?v=2"></script>
 <style>
 .sl.kv{padding:0;display:block}.sl.kv>div{position:absolute;box-sizing:border-box}.sl.kv sub{font-size:.62em;line-height:0;vertical-align:baseline;position:relative;top:.28em}
 .sl.kz{background:#e9defa;padding:4.1cqw 6cqw 5.2cqw;gap:1.7cqw}.sl.kz:before{content:'';position:absolute;inset:2.4cqw;background:#fffdf9;border:.26cqw dashed #c9b3ee;border-radius:2.25cqw}.sl.kz>*{position:relative}.sl.kz>.num{display:none}
@@ -2295,7 +2295,7 @@ function bhFile(pid,j){const f=window.BAHAN&&BAHAN.file&&BAHAN.file[pid];return 
 function bhStat(m,p,j){const L=bhLinks(p.id,j).length;
   if(j==='ppt'){const n=deckOf(p.id).length;return n||L?{st:'ada',n:n?n+' slide':L+' tautan'}:{st:'belum'}}
   if(j==='kuis')return bhFile(p.id,j).length?{st:'ada',n:'siap cetak'}:L?{st:'ada',n:L+' tautan'}:kuisOf(m.id).length?{st:'sebagian',n:'per bab'}:{st:'belum'};
-  if(j==='tugas'){const t=bhTugas(p.id);const ks=[...new Set(t.map(x=>x.k))];return t.length?{st:'ada',n:ks.length+' kelas'}:L?{st:'ada',n:L+' tautan'}:{st:'belum'}}
+  if(j==='tugas'){const t=bhTugas(p.id);const ks=[...new Set(t.map(x=>x.k))];return t.length?{st:'ada',n:ks.length+' kelas'}:bhFile(p.id,j).length?{st:'ada',n:'siap cetak'}:L?{st:'ada',n:L+' tautan'}:{st:'belum'}}
   if(j==='lkpd')return bhFile(p.id,j).length?{st:'ada',n:L?'siap · '+L+' tautan':'siap cetak'}:L?{st:'ada',n:L+' tautan'}:{st:'belum'};
   const b=gmBank(m.id,p.id),ok=Object.values(GAMES).filter(g=>!g.need(b)).length;return ok>=5||L?{st:'ada',n:ok+' game'}:ok?{st:'sebagian',n:ok+' game'}:{st:'belum'}}
 function bhRow(m,p){return '<div class="bhr">'+BH.map(([j,e,l])=>{const s=bhStat(m,p,j);return '<button class="bhc '+s.st+'" data-act="bh" data-j="'+j+'" data-bab="'+m.id+'" data-pid="'+p.id+'"><span>'+e+' '+l+'</span><small>'+(s.n||'belum ada')+'</small></button>'}).join('')+'</div>'}

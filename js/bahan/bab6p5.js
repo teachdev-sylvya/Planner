@@ -96,7 +96,7 @@ d.push(slide('lilac',TAG,'Tiket keluar',[
   r(.8,5.1,11.7,1.65,'E9DEFA','C9B3EE'),t(1.1,5.1,11.1,1.65,[['Inti pelajaran hari ini\n',{b:1,c:'5A3D9C'}],'Bioteknologi konvensional memanfaatkan mikroba secara langsung. Lewat fermentasi, mikroba mengubah bahan menjadi produk baru.'],20,{lh:1.35,...K})],
  {catatan:'Pertanyaan ketiga memastikan setiap anak tahu tugasnya sebelum pulang.'}));
 d.push(B.lanjut(TAG,{judul:'Proyek di rumah, lalu penilaian di ruang guru',ringkas:['Pertemuan berikutnya (2 JP): kromosom, DNA, dan gen. Bawa buku siswa','Di rumah: praktik, rekam video, dan isi tabel pengamatan','Hari penilaian: hampiri guru satu per satu, jelaskan, minta nilai'],js:'🎒 Dibawa saat hari penilaian',
- siswa:['Produk utama, 8 porsi kecil','Foto atau contoh pembanding','Nampan, sendok, wadah kecil, dan tisu','Label: nama produk, bahan, alergen, tanggal','Video sudah diunggah, catatan data lengkap'],
+ siswa:['Latihan rumah: wacana “Budaya Tempe”','Produk utama, 8 porsi kecil','Foto atau contoh pembanding','Nampan, sendok, wadah kecil, dan tisu','Label: nama produk, bahan, alergen, tanggal','Video sudah diunggah, catatan data lengkap'],
  guru:['Memberi tahu guru-guru tentang hari dan jamnya','Lembar penilaian, satu per kelompok','Daftar guru yang ada di jam itu','Tempat dingin untuk yogurt dan tape','Folder Google Drive untuk video'],
  catatan:'Tulis tanggal hari penilaian di papan dan di Panduan Proyek. Laporan lengkap dikumpulkan sesudahnya, supaya saran guru yang mencicipi bisa ikut dibahas.'}));
 B.deck.bab6p5=d;
@@ -105,4 +105,5 @@ B.file=B.file||{};
 B.file.bab6p5={lkpd:[...f('Panduan & Lembar Rencana','Panduan_Siswa'),...f('Format Laporan','Format_Laporan')]};
 B.file.bab6p7={lkpd:[...f('Lembar Penilaian Guru (1 per kelompok)','Lembar_Guru_Pencicip'),...f('Rubrik, rekap & jawaban rujukan','Rubrik_dan_Rekap')]};
 B.file.bab6p8={lkpd:[...f('Format Laporan','Format_Laporan'),...f('Rubrik, rekap & jawaban rujukan','Rubrik_dan_Rekap')]};
+B.file.bab6p5.tugas=[{nama:'📰 Latihan rumah: Budaya Tempe dan UNESCO (PDF, cetak Folio)',url:'bahan/bab6/IPA9_Bab6_Literasi_Tempe.pdf'},{nama:'✏️ Unduh latihan (Word, bisa diedit)',url:'bahan/bab6/IPA9_Bab6_Literasi_Tempe.docx'},{nama:'🔑 Kunci latihan literasi (PDF)',url:'bahan/bab6/IPA9_Bab6_Literasi_Kunci.pdf'}];
 })();
