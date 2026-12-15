@@ -83,5 +83,5 @@ d.push(slide('lilac',TAG,'Beres-beres dan tiket keluar',[
   r(.8,5.3,11.7,1.5,'E9DEFA','C9B3EE'),t(1.1,5.3,11.1,1.5,[['Pertemuan berikutnya: asam, basa, dan pH\n',{b:1,c:'5A3D9C'}],'Tiap kelompok membawa kunyit atau kol ungu, cuka, sabun, dan jeruk.'],21,{lh:1.35,...K})],
  {catatan:'Sisihkan 3 menit untuk beres-beres. Pakai ember terbuka karena sisa cuka dan soda abu bisa berbusa. Sisa semua percobaan boleh dibuang guru ke wastafel sambil dialiri banyak air.'}));
 B.deck.bab5p2=d;
-(B.file=B.file||{}).bab5p2={lkpd:[{nama:'🖨️ Buka LKPD (PDF, siap cetak F4)',url:'bahan/bab5/IPA9_Bab5_P2_LKPD.pdf'},{nama:'✏️ Unduh LKPD (Word, bisa diedit)',url:'bahan/bab5/IPA9_Bab5_P2_LKPD.docx'},{nama:'🔑 Buka kunci & persiapan guru (PDF, siap cetak F4)',url:'bahan/bab5/IPA9_Bab5_P2_Kunci_LKPD.pdf'},{nama:'✏️ Unduh kunci (Word, bisa diedit)',url:'bahan/bab5/IPA9_Bab5_P2_Kunci_LKPD.docx'}]};
+(B.file=B.file||{}).bab5p2={lkpd:[{nama:'🖨️ Buka LKPD (PDF, cetak Folio)',url:'bahan/bab5/IPA9_Bab5_P2_LKPD.pdf'},{nama:'✏️ Unduh LKPD (Word, bisa diedit)',url:'bahan/bab5/IPA9_Bab5_P2_LKPD.docx'},{nama:'🔑 Buka kunci guru (PDF, cetak Folio)',url:'bahan/bab5/IPA9_Bab5_P2_Kunci_LKPD.pdf'},{nama:'✏️ Unduh kunci (Word, bisa diedit)',url:'bahan/bab5/IPA9_Bab5_P2_Kunci_LKPD.docx'}]};
 })();
