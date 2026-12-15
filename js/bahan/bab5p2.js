@@ -2,7 +2,7 @@
 (function(){
 const B=window.BAHAN,{t,r,slide,nada:N}=B;const TAG='BAB 5 · PERTEMUAN 2';
 const H={f:'H',b:1},K={al:'k'};const d=[];
-const POS=[['🎈','Balon mengembang','pink'],['🔩','Paku berubah warna','biru'],['🧼','Busa ajaib','mint']];
+const POS=[['🎈','Balon mengembang','pink'],['🧪','Dua larutan bertemu','biru'],['🧼','Busa ajaib','mint']];
 
 d.push(slide('lilac','Sampul','',[
   r(.95,1.25,3.3,.5,'E9DEFA',null,{rd:.25}),t(.95,1.25,3.3,.5,TAG,15,{f:'H',c:'5A3D9C'}),
@@ -28,7 +28,7 @@ d.push(slide('pink',TAG,'Kenapa balonnya bisa mengembang sendiri?',[
 
 const ks=[['🥽','Pakai kacamata pelindung'],['🧤','Pakai sarung tangan di Pos 2 dan 3'],['🧕','Rapikan jilbab, ikat rambut panjang'],['🚫','Jangan mencicipi atau mencium langsung'],['🚰','Kena kulit? Bilas air mengalir, lapor guru'],['🗑️','Buang sisa ke wadah yang disediakan']];
 d.push(slide('peach',TAG,'Aman dulu, baru praktikum',ks.flatMap(([e,a],i)=>{const x=.8+(i%3)*3.98,y=1.9+Math.floor(i/3)*2.5;return [r(x,y,3.74,2.3,'FEF5ED','F2BD92'),t(x,y+.15,3.74,.95,e,44),t(x+.2,y+1.15,3.34,.95,a,20,{b:1})]}),
- {catatan:'Kena mata: bilas air mengalir minimal 15 menit dan segera ke UKS atau puskesmas. Larutan terusi beracun bagi ikan dan tanaman air: kumpulkan di wadah berlabel, jangan dibuang ke wastafel.'}));
+ {catatan:'Kena mata: bilas air mengalir minimal 15 menit dan segera ke UKS atau puskesmas. Soda abu dan hidrogen peroksida bisa mengiritasi kulit dan mata.'}));
 
 const rt=[['Kelompok 1 & 4',[1,2,3]],['Kelompok 2 & 5',[2,3,1]],['Kelompok 3 & 6',[3,1,2]]];
 d.push(slide('biru',TAG,'Putaran kelompok',[
@@ -44,8 +44,8 @@ const pos=(no,jd,bh,lg,am,cat)=>{const [e,,c]=POS[no-1],n=N[c];d.push(slide(c,TA
   r(.8,5.72,11.7,1.1,n.bg,n.l),t(1.05,5.72,11.2,1.1,[['Amati: ',{b:1,c:n.k}],am],20,K)],{catatan:cat}))};
 pos(1,'Balon mengembang',['Botol bekas 330–600 mL','Balon dan corong','50 mL cuka 5%','1 sendok teh soda kue'],['Tuang cuka ke dalam botol.','Masukkan soda kue ke dalam balon dengan corong.','Pasang balon di mulut botol. Jangan sampai soda kue tumpah.','Tegakkan balon supaya soda kue jatuh ke dalam cuka.'],'Apa yang terjadi pada balon? Pegang botolnya, terasa hangat atau dingin?',
  'Siswa memegang leher balon supaya tidak lepas. Jangan menambah takaran. Gas yang terbentuk karbon dioksida. Botol terasa agak dingin karena reaksi ini menyerap panas. Sesuai Aktivitas 5.8 Pos 6 di buku siswa hlm. 129, ditambah balon.');
-pos(2,'Paku berubah warna',['2 paku besi diamplas','Gelas bening','50 mL larutan terusi (CuSO₄)','Penjepit dan tisu'],['Catat warna paku dan warna larutannya.','Masukkan satu paku ke larutan. Paku kedua untuk pembanding.','Tunggu 7 menit. Jangan diaduk.','Angkat paku dengan penjepit, bandingkan dengan paku kedua.'],'Apa yang menempel di paku? Apakah warna larutannya ikut berubah?',
- 'Larutan: 1 sendok teh terusi dalam 100 mL air, guru yang menyiapkan. Paku wajib diamplas supaya hasilnya cepat terlihat. Lapisan cokelat kemerahan adalah tembaga. Warna biru larutan memudar sangat pelan, jadi mungkin belum terlihat dalam 7 menit. Siapkan paku baru untuk tiap putaran. Percobaan ini menggantikan bahan berbahaya di Aktivitas 5.8 dan ada penjelasannya di buku siswa hlm. 117. Kalau terusi tidak ada: ganti dengan cangkang telur dalam cuka (muncul gelembung CO₂), lalu sesuaikan slide pembahasan.');
+pos(2,'Dua larutan bertemu',['25 mL larutan A\n   (soda abu)','25 mL larutan B\n   (garam Inggris)','Gelas bening','Kertas hitam'],['Amati larutan A dan B. Catat warna dan kejernihannya.','Letakkan gelas di atas kertas hitam. Tuang larutan A.','Tuang larutan B pelan-pelan ke dalam gelas.','Diamkan 5 menit. Amati bagian dasar gelas.'],'Apa yang berubah saat kedua larutan bercampur? Apa yang ada di dasar gelas?',
+ 'SIAPKAN UNTUK 1 KELAS (6 kelompok + cadangan). Larutan A: 8 g soda abu (natrium karbonat, bukan soda kue) dalam 200 mL air. Larutan B: 20 g garam Inggris (MgSO₄) dalam 200 mL air. Aduk sampai bening, saring kalau keruh. Untuk 3 kelas: 24 g soda abu dan 60 g garam Inggris. Pakai air suling atau air galon. Guru menyiapkan dengan sarung tangan dan kacamata karena soda abu bisa mengiritasi. Coba sekali sebelum hari praktikum. Endapan putih di slide ditulis MgCO₃ supaya sederhana; sebenarnya endapannya juga mengandung air dan sedikit magnesium hidroksida. Percobaan ini menggantikan timbal(II) nitrat + kalium iodida di Aktivitas 5.8 Pos 2, jenis reaksinya sama.');
 pos(3,'Busa ajaib',['Gelas bening dan nampan','30 mL hidrogen peroksida 3%','1 sendok teh ragi roti','2 sdm air hangat','3 tetes sabun cair'],['Larutkan ragi dalam air hangat. Diamkan 1 menit.','Tuang hidrogen peroksida ke gelas di atas nampan.','Teteskan sabun cair ke dalamnya.','Tuang larutan ragi, lalu mundur satu langkah.'],'Apa yang muncul? Sentuh bagian luar gelas, terasa hangat atau dingin?',
  'Pakai hidrogen peroksida 3% dari apotek, jangan yang lebih pekat. Ragi mengandung enzim katalase yang mempercepat penguraian dan tidak habis bereaksi. Sabun menangkap gas oksigen sehingga menjadi busa. Busa tidak boleh disentuh atau dimainkan. Kalau hidrogen peroksida tidak ada, tayangkan videonya.');
 
@@ -57,16 +57,16 @@ d.push(slide('peach',TAG+' · DEMO GURU','🕯️ Lilin ditutup gelas, apa yang 
   r(.8,5.6,11.7,1.2,'FDE8D7',null,{s:3}),t(.8,5.6,11.7,1.2,'lilin + oksigen → karbon dioksida + uap air',26,{c:'94500F',s:3,...H})],
  {dua:1,catatan:'Dilakukan guru. Pakai gelas kaca yang kering dan dingin supaya embunnya terlihat. Letakkan lilin di piring tahan panas dan jauhkan dari jilbab, kertas, serta cairan mudah terbakar. Gelas bisa panas. Demo ini menggantikan pembakaran pita magnesium di Aktivitas 5.8 Pos 5.'}));
 
-const bk=[['Gas, suhu turun','Pertukaran ganda, lalu penguraian'],['Warna berubah, ada lapisan baru','Penggantian tunggal'],['Gas, suhu naik','Penguraian'],['Cahaya, panas, dan uap air','Pembakaran']];
+const bk=[['Gas, suhu turun','Pertukaran ganda, lalu penguraian'],['Muncul endapan putih','Pertukaran ganda (pengendapan)'],['Gas, suhu naik','Penguraian'],['Cahaya, panas, dan uap air','Pembakaran']];
 const BR=POS.concat([['🕯️','Lilin ditutup gelas','peach']]);
 d.push(slide('mint',TAG,'Apa buktinya? Apa jenis reaksinya?',[
   ...['Percobaan','Bukti reaksi','Jenis reaksi'].map((x,i)=>t([1,4.75,8.75][i],1.75,3.6,.4,x,16,{f:'H',c:'1F6B4F',...K})),
   ...BR.flatMap(([e,a,c],i)=>{const n=N[c],y=2.2+i*1.15,q={s:i+1};return [r(.8,y,11.7,1.03,n.m,n.l),t(.95,y,.75,1.03,e,28),t(1.75,y,2.85,1.03,a,18,{c:n.k,...H,...K}),r(4.6,y+.12,3.85,.79,'FFFFFF',n.l,{rd:.14,...q}),t(4.75,y+.12,3.6,.79,bk[i][0],17,{b:1,...q,...K}),r(8.6,y+.12,3.75,.79,'FFFFFF',n.l,{rd:.14,...q}),t(8.75,y+.12,3.5,.79,bk[i][1],17,{b:1,...q,...K})]})],
- {dua:1,catatan:'Minta satu kelompok membacakan catatannya sebelum jawaban dibuka. Pos 1 berlangsung dua tahap: cuka dan soda kue bertukar pasangan membentuk asam karbonat, lalu asam karbonat terurai menjadi air dan CO₂. Terima jawaban siswa yang menyebut salah satunya dengan alasan benar.'}));
+ {dua:1,catatan:'Minta satu kelompok membacakan catatannya sebelum jawaban dibuka. Pos 1 berlangsung dua tahap: cuka dan soda kue bertukar pasangan membentuk asam karbonat, lalu asam karbonat terurai menjadi air dan CO₂. Terima jawaban siswa yang menyebut salah satunya dengan alasan benar. Penggantian tunggal tidak dipraktikkan di sini; ingatkan lagi contoh paku besi dalam larutan CuSO₄ dari Pertemuan 1 atau putar videonya.'}));
 
-const ps=[['cuka + soda kue → natrium asetat + air + karbon dioksida','CH₃COOH + NaHCO₃ → CH₃COONa + H₂O + CO₂'],['besi + tembaga(II) sulfat → besi(II) sulfat + tembaga','Fe + CuSO₄ → FeSO₄ + Cu'],['hidrogen peroksida → air + oksigen','2H₂O₂ → 2H₂O + O₂']];
+const ps=[['cuka + soda kue → natrium asetat + air + karbon dioksida','CH₃COOH + NaHCO₃ → CH₃COONa + H₂O + CO₂'],['magnesium sulfat + natrium karbonat → magnesium karbonat + natrium sulfat','MgSO₄ + Na₂CO₃ → MgCO₃ + Na₂SO₄'],['hidrogen peroksida → air + oksigen','2H₂O₂ → 2H₂O + O₂']];
 d.push(slide('biru',TAG,'Tuliskan persamaan reaksinya',ps.flatMap(([a,b],i)=>{const n=N[POS[i][2]],y=1.9+i*1.65,q={s:i+1};return [r(.8,y,11.7,1.5,n.m,n.l),t(.95,y,1.1,1.5,POS[i][0],40),t(2.15,y+.1,10.1,.55,a,19,{b:1,...K}),r(2.15,y+.7,10.1,.65,'FFFFFF',n.l,{rd:.14,...q}),t(2.35,y+.7,9.7,.65,b,23,{c:n.k,...q,...H,...K})]}),
- {dua:1,catatan:'Siswa mengubah persamaan kata menjadi rumus kimia. Untuk Pos 1, rumus cuka dan natrium asetat boleh diberikan karena belum dikenal siswa. Ragi tidak ditulis sebagai pereaksi karena hanya mempercepat reaksi.'}));
+ {dua:1,catatan:'Siswa mengubah persamaan kata menjadi rumus kimia. Di Pos 2, Mg dan Na bertukar pasangan; MgCO₃ adalah endapannya. Untuk Pos 1, rumus cuka dan natrium asetat boleh diberikan karena belum dikenal siswa. Ragi tidak ditulis sebagai pereaksi karena hanya mempercepat reaksi.'}));
 
 d.push(slide('pink',TAG,'Kembali ke tebakan tadi',[
   ...pr.flatMap(([a,b],i)=>{const y=1.9+i*1.05,ok=a==='B',n=N[ok?'mint':'pink'];return [r(.8,y,11.7,.92,'FEF2F5','F3A9BE')].concat(ok?[r(.8,y,11.7,.92,'D6F2E7','1F6B4F',{lw:3,s:1})]:[],[{k:'o',x:1,y:y+.14,w:.64,h:.64,f:n.bg,l:n.l},t(1,y+.14,.64,.64,a,20,{c:n.k,...H}),t(1.9,y,10.4,.92,b,22,{b:1,...K})])}),
@@ -74,13 +74,13 @@ d.push(slide('pink',TAG,'Kembali ke tebakan tadi',[
  {dua:1,catatan:'Bandingkan dengan jumlah suara di papan. Tanyakan kepada siswa yang berubah pikiran: "Bukti apa yang membuatmu yakin?"'}));
 
 const kuis=(judul,soal,opsi,jawab,bahas)=>({t:'kuis',baru:TAG,judul,soal,opsi,jawab,bahas});
-d.push(kuis('Kuis kilat 1','Paku besi dalam larutan terusi dilapisi zat cokelat kemerahan. Zat apakah itu?',['Karat','Tembaga','Besi(II) sulfat','Belerang'],1,'Besi menggantikan tembaga dalam larutan, lalu tembaga menempel di paku.'));
+d.push(kuis('Kuis kilat 1','Dua larutan bening dicampur, lalu muncul padatan putih. Apa bukti reaksinya?',['Terbentuk gas','Terbentuk endapan','Muncul cahaya','Muncul bau'],1,'Padatan yang terbentuk dari dua larutan disebut endapan.'));
 d.push(kuis('Kuis kilat 2','Gas apa yang membuat larutan hidrogen peroksida berbusa?',['Karbon dioksida','Hidrogen','Nitrogen','Oksigen'],3,'Hidrogen peroksida terurai menjadi air dan gas oksigen.'));
 
 d.push(slide('lilac',TAG,'Beres-beres dan tiket keluar',[
-  ...[['🧽','Cuci alat dan keringkan meja','pink'],['🗑️','Sisa terusi ke wadah berlabel','biru'],['🧼','Cuci tangan pakai sabun','mint']].flatMap(([e,x,c],i)=>{const n=N[c],px=.8+i*3.98;return [r(px,1.9,3.74,1.25,n.m,n.l),t(px+.1,1.9,.95,1.25,e,32),t(px+1.05,1.9,2.55,1.25,x,18,{b:1,...K})]}),
+  ...[['🧽','Cuci alat dan keringkan meja','pink'],['🗑️','Kumpulkan sisa larutan di ember','biru'],['🧼','Cuci tangan pakai sabun','mint']].flatMap(([e,x,c],i)=>{const n=N[c],px=.8+i*3.98;return [r(px,1.9,3.74,1.25,n.m,n.l),t(px+.1,1.9,.95,1.25,e,32),t(px+1.05,1.9,2.55,1.25,x,18,{b:1,...K})]}),
   r(.8,3.4,11.7,1.65,'FFFFFF','C9B3EE'),t(1.1,3.4,11.1,1.65,[['Tulis di kertas, kumpulkan sebelum pulang\n',{b:1,c:'5A3D9C'}],'Bagaimana kamu tahu bahwa sebuah perubahan termasuk reaksi kimia?'],22,{lh:1.35,...K}),
   r(.8,5.3,11.7,1.5,'E9DEFA','C9B3EE'),t(1.1,5.3,11.1,1.5,[['Pertemuan berikutnya: asam, basa, dan pH\n',{b:1,c:'5A3D9C'}],'Tiap kelompok membawa kunyit atau kol ungu, cuka, sabun, dan jeruk.'],21,{lh:1.35,...K})],
- {catatan:'Sisihkan 3 menit untuk beres-beres. Cek wadah limbah terusi sebelum siswa keluar.'}));
+ {catatan:'Sisihkan 3 menit untuk beres-beres. Pakai ember terbuka karena sisa cuka dan soda abu bisa berbusa. Sisa ketiga pos boleh dibuang guru ke wastafel sambil dialiri banyak air.'}));
 B.deck.bab5p2=d;
 })();
