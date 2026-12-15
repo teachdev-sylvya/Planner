@@ -160,13 +160,13 @@ d.push(slide('pink','AKTIVITAS 5.1 · AYO DISKUSI · BUKU SISWA HLM. 111','Apa p
 const tb=(els,rows,y0,h,s0)=>els.concat(rows.flatMap(([e,a,f,o,c,w,nd2],i)=>{const n=N[nd2],y=y0+i*(h+.12),q={s:s0+i};return [r(.8,y,11.7,h,n.m,n.l),t(.95,y,.75,h,e,28),t(1.7,y,2.2,h,a,17,{c:n.k,...H,...K}),t(3.95,y,4.6,h,f,18,{b:1,...(nd2==='peach'||nd2==='lilac'?q:{}),...K}),...[o,c,w].flatMap((v,j)=>[r(8.62+j*1.28,y+.14,1.15,h-.28,'FFFFFF',n.l,{rd:.14,...q}),t(8.62+j*1.28,y+.14,1.15,h-.28,v,21,{f:'H',b:1,c:n.k,...q})])]}));
 const kp=y=>['O₂','CO₂','H₂O'].map((x,j)=>t(8.62+j*1.28,y,1.15,.4,x,16,{f:'H',c:'1D5F8C'}));
 d.push(slide('biru','AKTIVITAS 5.2 · AYO BANDINGKAN · BUKU SISWA HLM. 116','Pembakaran mana yang paling boros oksigen?',tb([
-  t(.8,1.72,7.6,.4,'Hitung molekulnya untuk membakar 1 molekul bahan bakar',16,{c:'1D5F8C',b:1,...K}),...kp(1.72)],
-  [['🍳','Metana','CH₄ + 2O₂ → CO₂ + 2H₂O','2','1','2','pink'],['🔥','Propana (elpiji)','C₃H₈ + 5O₂ → 3CO₂ + 4H₂O','5','3','4','mint'],['🚗','Oktana (bensin)','C₈H₁₈ + 12½O₂ → 8CO₂ + 9H₂O','12½','8','9','biru']],2.2,1.02,1).concat([
+  t(.8,1.72,7.6,.4,'Hitung molekulnya untuk membakar 2 molekul bahan bakar',16,{c:'1D5F8C',b:1,...K}),...kp(1.72)],
+  [['🍳','Metana','2CH₄ + 4O₂ → 2CO₂ + 4H₂O','4','2','4','pink'],['🔥','Propana (elpiji)','2C₃H₈ + 10O₂ → 6CO₂ + 8H₂O','10','6','8','mint'],['🚗','Oktana (bensin)','2C₈H₁₈ + 25O₂ → 16CO₂ + 18H₂O','25','16','18','biru']],2.2,1.02,1).concat([
   r(.8,5.72,11.7,1.1,'FFF7ED','F2BD92',{s:4}),t(1.1,5.72,11.1,1.1,[['Kesimpulan: ',{b:1,c:'94500F'}],'semakin banyak atom C, semakin banyak oksigen yang dibutuhkan dan CO₂ yang dihasilkan.'],20,{s:4,...K})]),
- {dua:1,catatan:'Jawaban buku guru hlm. 138: satu molekul oktana butuh 12,5 molekul oksigen dan menghasilkan 8 CO₂ serta 9 H₂O. Koefisien 12½ bisa dihilangkan dengan mengalikan semuanya dengan 2: 2C₈H₁₈ + 25O₂ → 16CO₂ + 18H₂O.'}));
+ {dua:1,catatan:'Semua reaksi dihitung untuk 2 molekul bahan bakar supaya koefisiennya bulat dan perbandingannya adil. Di buku siswa dan buku guru, reaksinya ditulis untuk 1 molekul, jadi angka oktana di buku adalah setengah dari angka di slide ini. Bentuk paling sederhana untuk metana adalah CH₄ + 2O₂ → CO₂ + 2H₂O dan untuk propana C₃H₈ + 5O₂ → 3CO₂ + 4H₂O.'}));
 d.push(slide('biru','AKTIVITAS 5.2 · LANJUTAN','Bagaimana dengan pesawat dan roket?',tb([
-  r(.8,1.85,11.7,1.2,'EFF7FC','9CC8E8'),t(1.1,1.85,11.1,1.2,[['Cari di internet: ',{b:1,c:'1D5F8C'}],'bahan bakar pesawat dan roket, lalu tulis reaksi pembakarannya. Bandingkan O₂ dan CO₂-nya dengan bensin.'],20,K),...kp(3.2)],
-  [['✈️','Avtur (pesawat)','C₁₂H₂₆ + 18½O₂ → 12CO₂ + 13H₂O','18½','12','13','peach'],['🚀','Hidrogen (roket)','H₂ + ½O₂ → H₂O','½','0','1','lilac']],3.62,1.02,1).concat([
+  r(.8,1.85,11.7,1.2,'EFF7FC','9CC8E8'),t(1.1,1.85,11.1,1.2,[['Cari di internet: ',{b:1,c:'1D5F8C'}],'bahan bakar pesawat dan roket, lalu tulis reaksi pembakarannya. Bandingkan dengan bensin (sama-sama 2 molekul).'],20,K),...kp(3.2)],
+  [['✈️','Avtur (pesawat)','2C₁₂H₂₆ + 37O₂ → 24CO₂ + 26H₂O','37','24','26','peach'],['🚀','Hidrogen (roket)','2H₂ + O₂ → 2H₂O','1','0','2','lilac']],3.62,1.02,1).concat([
   r(.8,6.0,11.7,.85,'D6F2E7',null,{s:3}),t(1.1,6.0,11.1,.85,'Hidrogen tidak punya atom C, jadi pembakarannya tidak menghasilkan CO₂.',20,{b:1,c:'1F6B4F',s:3})]),
  {dua:1,catatan:'Kalau internet terkendala, buku guru membolehkan cukup sampai soal bensin. Avtur adalah campuran; C₁₂H₂₆ dipakai sebagai wakilnya. Tidak semua roket memakai hidrogen: ada yang memakai minyak tanah khusus atau metana, dan itu tetap menghasilkan CO₂. Terima jawaban siswa yang sumber dan persamaannya benar.'}));
 
