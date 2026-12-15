@@ -17,12 +17,12 @@ d.push(slide('lilac','Sampul','',[
   ...B.H2O(8.85,4.25,.9),...B.H2O(11.15,4.25,.9),
   t(7.6,5.05,4.8,.4,'air',16,{c:'6C5F80'}),
   t(7.6,5.5,4.8,.75,'2H₂ + O₂ → 2H₂O',26,{f:'H',b:1,c:'5A3D9C'})],
- {judul:'Reaksi Kimia dan Persamaan Reaksi',catatan:'Biarkan gambar tampil saat siswa masuk. Pancingan: "Apa yang berubah dari atas ke bawah? Apa yang tetap sama?" Jawabannya dibahas di slide 8.'}));
+ {judul:'Reaksi Kimia dan Persamaan Reaksi',catatan:'Biarkan gambar tampil saat siswa masuk. Pancingan: "Apa yang berubah dari atas ke bawah? Apa yang tetap sama?" Jawabannya dibahas di slide "Atom tidak hilang".'}));
 
 /* 2 tujuan */
 const tj=['Membedakan perubahan fisika dan perubahan kimia','Menyebutkan ciri reaksi kimia, reaktan, dan produknya','Menulis dan menyetarakan persamaan reaksi sederhana'];
 const nd=['pink','biru','mint'];let gx=.8;
-const alur=[['Pemantik',10,'pink'],['Konsep',25,'biru'],['Latihan',20,'mint'],['Kerja kelompok',35,'peach'],['Kuis & refleksi',15,'lilac']];
+const alur=[['Pemantik',10,'pink'],['Konsep',35,'biru'],['Latihan',15,'mint'],['Kerja kelompok',30,'peach'],['Kuis & refleksi',15,'lilac']];
 d.push(slide('mint',TAG,'Setelah pelajaran ini, kalian bisa …',[
   ...tj.flatMap((x,i)=>{const n=N[nd[i]],y=1.9+i*1.05;return [r(.8,y,11.7,.88,n.m,n.l),{k:'o',x:1,y:y+.14,w:.6,h:.6,f:n.bg,l:n.l},t(1,y+.14,.6,.6,String(i+1),20,{f:'H',b:1,c:n.k}),t(1.85,y,10.4,.88,x,24,Object.assign({b:1},K))]}),
   t(.8,5.15,11.7,.4,'Alur 3 JP (105 menit)',16,Object.assign({f:'H',c:'1F6B4F'},K)),
@@ -59,7 +59,40 @@ d.push(slide('peach',TAG,'Hati-hati, ciri bisa menipu',[
   r(.8,5.95,11.7,.85,'FDE8D7',null,{s:4}),t(.8,5.95,11.7,.85,['Pertanyaan kuncinya: ',['apakah terbentuk zat baru?',{b:1}]],24,{f:'H',c:'94500F',s:4})],
  {dua:1,catatan:'Bagian ini meluruskan miskonsepsi. Tanyakan dulu "ini reaksi kimia atau bukan?" sebelum membuka kolom kanan.'}));
 
-/* 7 membaca persamaan */
+/* atom, unsur, senyawa */
+const as=(i,c,jd,isi,gbr,ket)=>{const n=N[c],x=.8+i*3.98,q=i?{s:i}:{};return [r(x,1.9,3.74,3.95,n.m,n.l,{rd:.25,...q}),t(x+.25,2.02,3.24,.6,jd,28,{c:n.k,...q,...H,...K}),t(x+.25,2.62,3.3,1.15,isi,19,{va:'a',lh:1.25,...q,...K}),r(x+.2,3.85,3.34,1.8,'FFFFFF',n.l,q),...gbr(x,q),t(x+.2,5.17,3.34,.42,ket,16,{c:'6C5F80',...q})]};
+d.push(slide('lilac',TAG,'Atom, unsur, dan senyawa',[
+  ...as(0,'pink','Atom','Bagian terkecil penyusun unsur.',(x,q)=>[...B.atom('H',x+.85,4.5,.72,q),...B.atom('O',x+1.87,4.5,.95,q),...B.atom('C',x+2.92,4.5,.82,q)],'atom H, atom O, atom C'),
+  ...as(1,'biru','Unsur','Zat yang tersusun dari satu jenis atom saja.',(x,q)=>[...B.H2(x+.88,4.5,.75,q),...B.O2(x+2.5,4.5,.72,q)],'hidrogen (H₂), oksigen (O₂)'),
+  ...as(2,'mint','Senyawa','Gabungan dua jenis atom atau lebih yang berikatan.',(x,q)=>[...B.H2O(x+.88,4.4,.56,q),...B.atom('O',x+2.03,4.5,.58,q),...B.atom('O',x+2.97,4.5,.58,q),...B.atom('C',x+2.5,4.5,.56,q)],'air (H₂O), karbon dioksida (CO₂)'),
+  t(.8,6.02,11.7,.85,['Atom itu seperti huruf. ',['Senyawa',{b:1,c:'1F6B4F'}],' seperti kata yang tersusun dari huruf-huruf berbeda.'],21,{s:3})],
+ {catatan:'Tunjuk gambarnya satu per satu: "Ada berapa jenis atom di sini?" Satu jenis berarti unsur, dua jenis atau lebih berarti senyawa. Gabungan beberapa atom yang berikatan, seperti O₂ dan H₂O, disebut molekul. Jadi O₂ adalah molekul unsur dan H₂O molekul senyawa.'}));
+
+/* lambang unsur */
+const ls=[['H','Hidrogen'],['C','Karbon'],['N','Nitrogen'],['O','Oksigen'],['Na','Natrium'],['Mg','Magnesium'],['S','Belerang'],['Cl','Klorin'],['Fe','Besi'],['Cu','Tembaga'],['Zn','Seng'],['Ag','Perak']],lw=['pink','biru','mint','peach'];
+d.push(slide('biru',TAG,'Kenali lambang unsurnya',[
+  ...ls.flatMap(([a,b],i)=>{const n=N[lw[(i+Math.floor(i/6))%4]],x=.8+(i%6)*1.97,y=1.85+Math.floor(i/6)*1.75;return [r(x,y,1.85,1.6,n.m,n.l),t(x,y+.1,1.85,.9,a,38,{c:n.k,...H}),t(x,y+1,1.85,.45,b,16,{b:1})]}),
+  r(.8,5.4,5.72,1.4,'FFFFFF','9CC8E8',{s:1}),t(1.05,5.4,5.25,1.4,[['Aturan menulis\n',{b:1,c:'1D5F8C'}],'Huruf pertama kapital, huruf kedua kecil. Contoh: Mg, bukan MG.'],19,{s:1,...K}),
+  r(6.78,5.4,5.72,1.4,'FFF7ED','F2BD92',{s:2}),t(7.03,5.4,5.25,1.4,[['Awas tertukar!\n',{b:1,c:'94500F'}],[ 'Co',{b:1}],' = unsur kobalt. ',['CO',{b:1}],' = senyawa karbon monoksida.'],19,{s:2,...K})],
+ {catatan:'Dua belas unsur ini yang muncul di contoh dan latihan hari ini. Main cepat: sebut namanya, siswa menjawab lambangnya, lalu dibalik. Beberapa lambang berasal dari nama Latin: Fe dari ferrum, Cu dari cuprum, Ag dari argentum, Na dari natrium.'}));
+
+/* membaca rumus */
+const rb=[['CO₂','karbon dioksida','1 atom C, 2 atom O','pink'],['NH₃','amonia','1 atom N, 3 atom H','biru'],['Fe₂O₃','besi(III) oksida','2 atom Fe, 3 atom O','peach'],['CuSO₄','tembaga(II) sulfat','1 Cu, 1 S, 4 O','lilac']];
+d.push(slide('mint',TAG,'Cara membaca rumus kimia',[
+  r(.8,1.9,4.2,4.9,'EDF9F4','8CCFB3',{rd:.25}),t(.8,2,4.2,1.15,['H',['₂',{c:'C2410C'}],'O'],60,H),...B.H2O(2.9,3.92,.95),
+  t(1.1,4.85,3.65,.8,[['Angka kecil 2',{b:1,c:'C2410C'}],': ada 2 atom H'],19,K),
+  t(1.1,5.65,3.65,.95,[['O tanpa angka',{b:1}],': artinya 1 atom O, angka 1 tidak ditulis'],19,K),
+  ...['Rumus','Nama','Isinya'].map((x,i)=>t([5.5,7.2,9.55][i],1.78,2.3,.4,x,16,{f:'H',c:'1F6B4F',...K})),
+  ...rb.flatMap(([a,b,c,w],i)=>{const n=N[w],y=2.22+i*1.16,q={s:i+1};return [r(5.3,y,7.2,1.03,n.m,n.l),t(5.5,y,1.65,1.03,a,25,{c:n.k,...H,...K}),t(7.2,y,2.25,1.03,b,18,{...K}),r(9.45,y+.14,2.88,.75,'FFFFFF',n.l,{rd:.15,...q}),t(9.55,y+.14,2.68,.75,c,16,{b:1,...q})]})],
+ {dua:1,catatan:'Bahas H₂O bersama-sama, lalu minta siswa menyebutkan isi atom tiap rumus di kanan sebelum jawabannya dibuka. Nama senyawa cukup dikenalkan, belum perlu dihafal.'}));
+
+/* unsur atau senyawa */
+const uv=[['O₂','Unsur','2 atom O'],['NaCl','Senyawa','1 Na, 1 Cl'],['Fe','Unsur','1 atom Fe'],['CH₄','Senyawa','1 C, 4 H'],['N₂','Unsur','2 atom N'],['H₂SO₄','Senyawa','2 H, 1 S, 4 O']];
+d.push(slide('pink',TAG,'Unsur atau senyawa? Hitung atomnya!',uv.flatMap(([a,b,c],i)=>{const x=.8+(i%3)*3.98,y=1.9+Math.floor(i/3)*2.5,n=N[b==='Unsur'?'biru':'mint'],q={s:i+1};return [
+  r(x,y,3.74,2.3,'FEF2F5','F3A9BE'),t(x,y+.1,3.74,1.15,a,42,H),r(x+.25,y+1.35,3.24,.75,n.bg,n.l,{rd:.18,...q}),t(x+.25,y+1.35,3.24,.75,[[b,{b:1}],': '+c],18,{c:n.k,...q})]}),
+ {dua:1,catatan:'Siswa menjawab dua hal: unsur atau senyawa, dan jumlah tiap atomnya. Bisa pakai kartu dua warna atau angkat tangan. Kalau masih banyak yang keliru, ulangi slide sebelumnya sebelum masuk ke persamaan reaksi.'}));
+
+/* membaca persamaan */
 const su=(x,w,s1,c)=>[r(x,2.05,w,1.3,N[c].m,N[c].l),t(x,2.05,w,1.3,s1,44,H)];
 d.push(slide('lilac',TAG,'Cara membaca persamaan reaksi',[
   ...su(1.1,2,'CH₄','pink'),t(3.1,2.05,.7,1.3,'+',38,H),...su(3.8,2.2,[['2',{c:'C2410C'}],'O₂'],'pink'),
@@ -108,7 +141,7 @@ d.push(slide('peach',TAG,'Lima jenis reaksi kimia',[
  {catatan:'Bandingkan polanya dengan orang yang berganti pasangan. Satu reaksi bisa masuk dua jenis, misalnya 2Mg + O₂ → 2MgO adalah penggabungan sekaligus pembakaran.'}));
 
 /* 12 kerja kelompok */
-const kg=[['5.1','Amati gambar reaksi. Tentukan pereaksi dan produknya.','10 menit','pink'],['5.2–5.3','Tulis persamaan reaksi pembakaran, lalu tentukan jenis-jenis reaksinya.','15 menit','biru'],['Cek','Tukar hasil dengan kelompok lain. Periksa jumlah atomnya.','10 menit','mint']];
+const kg=[['5.1','Amati gambar reaksi. Tentukan pereaksi dan produknya.','8 menit','pink'],['5.2–5.3','Tulis persamaan reaksi pembakaran, lalu tentukan jenis-jenis reaksinya.','15 menit','biru'],['Cek','Tukar hasil dengan kelompok lain. Periksa jumlah atomnya.','7 menit','mint']];
 const pr=['Pembaca','Penulis','Penghitung atom','Juru bicara'];
 d.push(slide('mint',TAG,'Kerja kelompok: Aktivitas 5.1–5.3',[
   ...kg.flatMap(([a,b,c,w],i)=>{const n=N[w],x=.8+i*3.98;return [r(x,1.9,3.74,3.2,n.m,n.l),t(x+.25,2.05,3.2,.7,a,30,Object.assign({c:n.k},H,K)),t(x+.25,2.8,3.28,1.5,b,20,Object.assign({va:'a',lh:1.25},K)),r(x+.25,4.4,1.5,.48,n.bg,null,{rd:.22}),t(x+.25,4.4,1.5,.48,c,16,{b:1,c:n.k})]}),
