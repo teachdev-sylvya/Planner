@@ -188,7 +188,8 @@ const rf=[['Ciri reaksi kimia apa yang paling mudah kamu kenali di rumah?','pink
 d.push(slide('lilac',TAG,'Tiket keluar',[
   t(.8,1.65,11.7,.5,'Jawab di selembar kertas, kumpulkan sebelum pulang.',20,Object.assign({c:'6C5F80'},K)),
   ...rf.flatMap(([x,c],i)=>{const n=N[c],px=.8+i*3.98;return [r(px,2.35,3.74,2.6,n.m,n.l),t(px+.25,2.5,1,.6,String(i+1),28,Object.assign({c:n.k},H,K)),t(px+.25,3.1,3.28,1.7,x,21,Object.assign({b:1,va:'a',lh:1.25},K))]}),
-  r(.8,5.25,11.7,1.5,'E9DEFA','C9B3EE'),t(1.1,5.25,11.1,1.5,[['Pertemuan berikutnya: percobaan jenis reaksi kimia\n',{b:1,c:'5A3D9C'}],'Tiap kelompok membawa cuka, soda kue, balon, dan botol bekas.'],21,Object.assign({lh:1.35},K))],
+  r(.8,5.25,11.7,1.5,'E9DEFA','C9B3EE'),t(1.1,5.25,11.1,1.5,[['Inti pelajaran hari ini\n',{b:1,c:'5A3D9C'}],"Reaksi kimia menghasilkan zat baru. Jumlah tiap atom di kiri dan kanan panah selalu sama."],21,Object.assign({lh:1.35},K))],
  {catatan:'Kelompokkan jawaban nomor 3 untuk menentukan bagian yang perlu diulang di awal pertemuan 2.'}));
+d.push(B.lanjut(TAG,{"judul": "Pertemuan 2 (2 JP): Praktikum jenis reaksi kimia", "ringkas": ["Mencoba dua percobaan: balon mengembang dan dua larutan bertemu", "Menonton dua demo guru: busa ajaib dan lilin ditutup gelas", "Mencatat bukti reaksi dan menentukan jenisnya di LKPD"], "siswa": ["1 botol bekas 330–600 mL", "1 balon dan 1 corong", "1 gelas bening kecil", "1 lembar kertas hitam", "Sarung tangan plastik", "Tisu atau lap"], "guru": ["Cuka 5%, soda kue, dan sendok teh", "Soda abu, garam Inggris, dan pipet tetes", "Hidrogen peroksida 3%, ragi, sabun cair", "Air hangat, nampan, dan gelas untuk demo", "Lilin, korek api, gelas kaca, dan ember", "LKPD"], "catatan": "Bacakan daftar ini dan minta ketua kelompok mencatat atau memotretnya. Corong bisa diganti kertas yang digulung. Cuka sengaja disiapkan guru karena cuka rumah sering berkadar 25%. Takaran lengkap ada di kunci LKPD Pertemuan 2."}));
 B.deck.bab5p1=d;
 })();

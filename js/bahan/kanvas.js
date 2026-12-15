@@ -38,6 +38,13 @@ B.r=(x,y,w,h,f,l,o)=>Object.assign({k:'r',x,y,w,h,f,l,rd:.2},o);
 B.slide=(nada,tag,judul,els,o)=>{const n=N[nada];return Object.assign({t:'kanvas',bg:n.bg,judul:judul||tag,els:[B.r(.32,.32,12.69,6.86,'FFFDF9',n.l,{rd:.3,d:1,lw:2.5})].concat(judul?[B.t(.8,.55,11.7,.35,tag,14,{f:'H',c:n.k,al:'k'}),B.t(.8,.9,11.7,.75,judul,34,{f:'H',b:1,al:'k'})]:[],els)},o)};
 /* kuis pilihan ganda versi PowerPoint: slide soal, lalu slide jawaban */
 B.kuis=sl=>{const n=['pink','biru','mint','peach'];return B.slide('lilac',sl.baru,sl.judul,[B.t(.8,1.75,11.7,1.1,sl.soal,28,{b:1,al:'k'})].concat(...sl.opsi.map((o,j)=>{const c=N[n[j]],x=.8+(j%2)*5.95,y=3+Math.floor(j/2)*1.25,w={s:1};const ok=j===sl.jawab;return [B.r(x,y,5.75,1.05,c.m,c.l)].concat(ok?[B.r(x,y,5.75,1.05,'D6F2E7','1F6B4F',Object.assign({lw:4},w))]:[],[{k:'o',x:x+.2,y:y+.2,w:.65,h:.65,f:c.bg,l:c.l},B.t(x+.2,y+.2,.65,.65,'ABCD'[j],20,{f:'H',b:1,c:c.k}),B.t(x+1.05,y,4.5,1.05,o,23,{b:1,al:'k'})])}),[B.r(.8,5.65,11.7,1.1,'D6F2E7',null,{s:1}),B.t(1.1,5.65,11.1,1.1,[['Jawaban '+'ABCD'[sl.jawab]+'. ',{b:1}],sl.bahas],20,{c:'1F6B4F',al:'k',s:1})]),{dua:1})};
+/* slide penutup: ringkasan + alat dan bahan untuk pertemuan berikutnya */
+B.lanjut=(tag,o)=>{const T=B.t,R=B.r,K={al:'k'},H={f:'H',b:1},ls=['pink','peach','mint'];const daf=L=>L.map(x=>'• '+x).join('\n');
+ return B.slide('lilac',tag,'Persiapan pertemuan berikutnya',[
+  R(.8,1.72,11.7,.62,'E9DEFA',null,{rd:.16}),T(1.05,1.72,11.2,.62,o.judul,21,{c:'5A3D9C',...H,...K}),
+  ...o.ringkas.flatMap((x,i)=>{const n=N[ls[i]],px=.8+i*3.98;return [R(px,2.48,3.74,1.3,n.m,n.l,{rd:.16}),{k:'o',x:px+.12,y:2.86,w:.54,h:.54,f:n.bg,l:n.l},T(px+.12,2.86,.54,.54,String(i+1),18,{c:n.k,...H}),T(px+.78,2.5,2.86,1.26,x,17,{b:1,...K})]}),
+  R(.8,3.93,5.72,2.95,N.biru.m,N.biru.l,{rd:.2}),T(1.05,4.0,5.2,.45,o.js||'🎒 Dibawa tiap kelompok',19,{c:N.biru.k,...H,...K}),T(1.05,4.47,5.3,2.36,daf(o.siswa),17,{va:'a',lh:1.27,...K}),
+  R(6.78,3.93,5.72,2.95,'FFFFFF','C9B3EE',{rd:.2,d:1}),T(7.03,4.0,5.2,.45,'🧑‍🏫 Disiapkan guru',19,{c:'5A3D9C',...H,...K}),T(7.03,4.47,5.3,2.36,daf(o.guru),17,{va:'a',lh:1.27,...K})],{catatan:o.catatan})};
 /* model molekul: atom = lingkaran berlabel */
 const AT={H:['FFFFFF','8A7BA8','3B2D52'],O:['F58A8A','D95F5F','3B2D52'],C:['6B6478','4A4458','FFFFFF'],N:['8FB8F0','5A8AD0','3B2D52']};
 B.atom=(el,cx,cy,d,o)=>{const a=AT[el];return [Object.assign({k:'o',x:cx-d/2,y:cy-d/2,w:d,h:d,f:a[0],l:a[1],lw:2},o),B.t(cx-d/2,cy-d/2,d,d,el,Math.round(d*30),Object.assign({f:'H',b:1,c:a[2]},o))]};

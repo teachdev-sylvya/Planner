@@ -46,8 +46,9 @@ d.push(slide('biru',TAG,'Asesmen sedang berlangsung',[
 
 d.push(slide('lilac',TAG,'Refleksi Bab 5',[
   ...[['Percobaan mana yang paling berkesan? Mengapa?','pink'],['Keterampilan apa yang makin kamu kuasai?','biru'],['Bagian mana yang masih ingin kamu pelajari lagi?','mint']].flatMap(([x,c],i)=>{const n=N[c],px=.8+i*3.98;return [r(px,1.9,3.74,2.9,n.m,n.l),t(px+.25,2.05,1,.6,String(i+1),28,{c:n.k,...H,...K}),t(px+.25,2.7,3.28,1.95,x,21,{b:1,va:'a',lh:1.25,...K})]}),
-  r(.8,5.1,11.7,1.65,'E9DEFA','C9B3EE'),t(1.1,5.1,11.1,1.65,[['Bab berikutnya: Pewarisan Sifat dan Bioteknologi 🧬\n',{b:1,c:'5A3D9C'}],'Mengapa wajah anak mirip orang tuanya? Amati satu ciri yang sama antara kamu dan keluargamu.'],21,{lh:1.35,...K})],
- {catatan:'Untuk pertanyaan ciri keluarga, siswa boleh memakai keluarga mana pun yang tinggal bersamanya atau tokoh dalam cerita. Jangan memaksa siswa bercerita tentang orang tuanya.'}));
+  r(.8,5.1,11.7,1.65,'E9DEFA','C9B3EE'),t(1.1,5.1,11.1,1.65,[['Inti pelajaran hari ini\n',{b:1,c:'5A3D9C'}],"Kalian sudah mengenali reaksi kimia, membuktikannya lewat percobaan, dan melaporkan hasilnya seperti ilmuwan."],21,{lh:1.35,...K})],
+ {catatan:'Siswa boleh menjawab lisan atau menulis di balik lembar asesmen.'}));
+d.push(B.lanjut(TAG,{"judul": "Bab 6, Pertemuan 1 (3 JP): Kromosom, DNA, dan gen", "ringkas": ["Mengenal hubungan sel, inti, kromosom, DNA, dan gen", "Membuat model DNA dari bahan sederhana", "Diskusi: mengapa wajah anak mirip keluarganya?"], "siswa": ["2 potong kawat lentur, masing-masing 30 cm", "5 sedotan", "Manik 4 warna, masing-masing 10 butir", "Gunting dan selotip", "Catatan satu ciri yang sama dengan keluargamu"], "guru": ["Gambar sel sampai DNA (di PPT)", "Contoh model DNA yang sudah jadi", "Cadangan manik dan kawat", "LKPD"], "catatan": "Untuk ciri keluarga, siswa boleh memakai keluarga mana pun yang tinggal bersamanya atau tokoh dalam cerita. Jangan memaksa siswa bercerita tentang orang tuanya."}));
 B.deck.bab5p6=d;
 (B.file=B.file||{}).bab5p6={
  kuis:[{nama:'📝 Buka soal asesmen Bab 5 (PDF, kata sandi)',url:'bahan/bab5/IPA9_Bab5_P6_Soal_Asesmen.pdf'},{nama:'🔑 Buka kunci & kisi-kisi (PDF, kata sandi)',url:'bahan/bab5/IPA9_Bab5_P6_Kunci_Asesmen.pdf'}],
