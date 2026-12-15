@@ -8,7 +8,7 @@ d.push(slide('lilac','Sampul','',[
   t(.95,2,6.2,2.5,'Energi dan Laju Reaksi',52,{lh:1.08,va:'a',...H,...K}),
   t(.95,4.55,6,.8,'IPA Kelas IX\nSMP Negeri 5 Tangerang',18,{c:'6C5F80',...K}),
   ...[['🔥','Eksotermik','melepaskan panas','pink'],['🧊','Endotermik','menyerap panas','biru'],['⏱️','Laju reaksi','cepat atau lambat?','mint']].flatMap(([e,a,b,c],i)=>{const n=N[c],y=.95+i*1.92;return [r(7.6,y,4.8,1.76,n.m,n.l,{rd:.25}),t(7.75,y,1.5,1.76,e,48),t(9.3,y+.3,3,.6,a,25,{c:n.k,...H,...K}),t(9.3,y+.92,3,.45,b,18,K)]})],
- {judul:'Energi dan Laju Reaksi',catatan:'SIAPKAN: tablet effervescent, air es, air suhu ruang, air hangat, gelas bening, dan stopwatch. Takaran lengkap ada di kunci LKPD Pertemuan 5.'}));
+ {judul:'Energi dan Laju Reaksi',catatan:'SIAPKAN: 2 tube tablet effervescent isi 10 per kelas (patungan siswa), air es, air suhu ruang, air hangat, gelas bening, dan stopwatch. Takaran lengkap ada di kunci LKPD Pertemuan 5.'}));
 
 const tj=[['Membedakan reaksi eksotermik dan endotermik','pink'],['Menjelaskan empat faktor yang memengaruhi laju reaksi','biru'],['Merancang dan melakukan percobaan laju reaksi','mint']];
 const al=[['Pembuka',8,'pink'],['Energi reaksi',17,'peach'],['Laju reaksi',20,'biru'],['Merancang',15,'lilac'],['Percobaan',25,'mint'],['Olah data',12,'biru'],['Penutup',8,'pink']];let gx=.8;
