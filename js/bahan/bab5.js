@@ -134,20 +134,50 @@ d.push(slide('pink',TAG,'Giliran kalian: setarakan!',lt.flatMap(([a,b,l],i)=>{co
 
 /* 11 jenis reaksi */
 const A=x=>[x,{c:'C2410C'}],C=x=>[x,{c:'1D5F8C'}];
-const jn=[['Penggabungan',[A('A'),' + ',C('B'),' → ',A('A'),C('B')],'2Mg + O₂ → 2MgO','pink'],['Penguraian',[A('A'),C('B'),' → ',A('A'),' + ',C('B')],'2H₂O₂ → 2H₂O + O₂','biru'],['Penggantian tunggal',[A('A'),' + ',C('BC'),' → ',A('A'),C('C'),' + ',C('B')],'Zn + CuSO₄ → ZnSO₄ + Cu','mint'],['Pertukaran ganda',[A('AB'),' + ',C('CD'),' → ',A('A'),C('D'),' + ',C('C'),A('B')],'AgNO₃ + NaCl → AgCl + NaNO₃','peach'],['Pembakaran',['zat + ',C('O₂'),' → oksida + energi'],'CH₄ + 2O₂ → CO₂ + 2H₂O','lilac']];
+const jn=[['Penggabungan',[A('A'),' + ',C('B'),' → ',A('A'),C('B')],'2Mg + O₂ → 2MgO','pink'],['Penguraian',[A('A'),C('B'),' → ',A('A'),' + ',C('B')],'2H₂O₂ → 2H₂O + O₂','biru'],['Penggantian tunggal',[['? kalian buat nanti',{c:'6C5F80'}]],'Zn + CuSO₄ → ZnSO₄ + Cu','mint'],['Pertukaran ganda',[['? kalian buat nanti',{c:'6C5F80'}]],'AgNO₃ + NaCl → AgCl + NaNO₃','peach'],['Pembakaran',['zat + ',C('O₂'),' → oksida + energi'],'CH₄ + 2O₂ → CO₂ + 2H₂O','lilac']];
 d.push(slide('peach',TAG,'Lima jenis reaksi kimia',[
   ...['Jenis','Pola','Contoh'].map((x,i)=>t([1,4.3,8][i],1.7,[3,3.5,4.4][i],.4,x,16,Object.assign({f:'H',c:'94500F'},K))),
   ...jn.flatMap(([a,p,c,w],i)=>{const n=N[w],y=2.15+i*.95;return [r(.8,y,11.7,.83,n.m,n.l,{rd:.15}),t(1,y,3.2,.83,a,20,Object.assign({c:n.k},H,K)),t(4.3,y,3.6,.83,p,20,Object.assign({b:1},K)),t(8,y,4.4,.83,c,19,Object.assign({f:'H'},K))]})],
- {catatan:'Bandingkan polanya dengan orang yang berganti pasangan. Satu reaksi bisa masuk dua jenis, misalnya 2Mg + O₂ → 2MgO adalah penggabungan sekaligus pembakaran.'}));
+ {catatan:'Pola penggantian tunggal dan pertukaran ganda sengaja dikosongkan karena menjadi tugas Aktivitas 5.3. Minta siswa mengamati contohnya dulu. Di buku siswa, penggabungan disebut kombinasi dan penguraian disebut dekomposisi. Satu reaksi bisa masuk dua jenis, misalnya 2Mg + O₂ → 2MgO adalah penggabungan sekaligus pembakaran.'}));
 
 /* 12 kerja kelompok */
-const kg=[['5.1','Amati gambar reaksi. Tentukan pereaksi dan produknya.','8 menit','pink'],['5.2–5.3','Tulis persamaan reaksi pembakaran, lalu tentukan jenis-jenis reaksinya.','15 menit','biru'],['Cek','Tukar hasil dengan kelompok lain. Periksa jumlah atomnya.','7 menit','mint']];
+const kg=[['5.1','Sebutkan pereaksi dan produk dari 8 reaksi di sekitar kita.','10 menit · hlm. 111','pink'],['5.2','Bandingkan kebutuhan oksigen dan hasil pembakaran beberapa bahan bakar.','10 menit · hlm. 116','biru'],['5.3','Buat pola dua jenis reaksi dengan simbol bulat dan huruf.','10 menit · hlm. 118','mint']];
 const pr=['Pembaca','Penulis','Penghitung atom','Juru bicara'];
 d.push(slide('mint',TAG,'Kerja kelompok: Aktivitas 5.1–5.3',[
-  ...kg.flatMap(([a,b,c,w],i)=>{const n=N[w],x=.8+i*3.98;return [r(x,1.9,3.74,3.2,n.m,n.l),t(x+.25,2.05,3.2,.7,a,30,Object.assign({c:n.k},H,K)),t(x+.25,2.8,3.28,1.5,b,20,Object.assign({va:'a',lh:1.25},K)),r(x+.25,4.4,1.5,.48,n.bg,null,{rd:.22}),t(x+.25,4.4,1.5,.48,c,16,{b:1,c:n.k})]}),
+  ...kg.flatMap(([a,b,c,w],i)=>{const n=N[w],x=.8+i*3.98;return [r(x,1.9,3.74,3.2,n.m,n.l),t(x+.25,2.05,3.2,.7,a,30,Object.assign({c:n.k},H,K)),t(x+.25,2.8,3.28,1.5,b,20,Object.assign({va:'a',lh:1.25},K)),r(x+.25,4.4,2.6,.48,n.bg,null,{rd:.22}),t(x+.25,4.4,2.6,.48,c,16,{b:1,c:n.k})]}),
   t(.8,5.3,11.7,.45,'Bagi peran dalam kelompok',18,Object.assign({f:'H',c:'1F6B4F'},K)),
   ...pr.flatMap((x,i)=>[r(.8+i*2.97,5.85,2.79,.8,'FFFFFF','8CCFB3'),t(.8+i*2.97,5.85,2.79,.8,x,19,{b:1})])],
- {catatan:'Aktivitas ada di buku siswa Bab 5. Keliling dan cek: apakah siswa mengubah koefisien, bukan indeks? Pilih satu kelompok untuk menjelaskan.'}));
+ {catatan:'Bagi kelompok 4 orang. Tiap aktivitas punya slide sendiri setelah ini: tampilkan soalnya, beri waktu, lalu klik untuk membuka jawabannya.'}));
+
+/* Aktivitas 5.1 */
+const a1=[['🔥','Pembakaran','kayu + oksigen','arang + CO₂ + uap air'],['🔩','Berkarat','besi + oksigen','karat'],['🍚','Pencernaan','makanan + enzim','sari makanan'],['🌿','Fotosintesis','air + CO₂','glukosa + oksigen'],['🔋','Baterai','seng + ion tembaga','ion seng + tembaga'],['🥣','Fermentasi','bahan bergula','etanol + CO₂'],['🧼','Mencuci','kotoran + sabun','busa berisi kotoran'],['🍪','Memasak kue','bahan adonan','kue matang']];
+d.push(slide('pink','AKTIVITAS 5.1 · AYO DISKUSI · BUKU SISWA HLM. 111','Apa pereaksi dan produknya?',a1.flatMap(([e,a,x,y],i)=>{const px=.8+(i%4)*2.97,py=1.85+Math.floor(i/4)*2.52,q={s:i+1};return [
+  r(px,py,2.8,2.38,'FEF2F5','F3A9BE'),t(px+.1,py+.1,.75,.75,e,30),t(px+.88,py+.1,1.87,.75,a,18,{...H,...K}),
+  r(px+.12,py+.95,2.56,1.3,'D6F2E7','8CCFB3',{rd:.14,...q}),t(px+.17,py+.97,2.46,1.26,[[x,{b:1}],'\n↓\n',[y,{b:1}]],16,{c:'1F6B4F',lh:1.15,...q})]}),
+ {dua:1,catatan:'Siswa menulis pereaksi dan produk di buku catatan, lalu berdiskusi. Jawaban mengikuti buku guru hlm. 137–138. Catatan: enzim sebenarnya mempercepat reaksi dan tidak habis bereaksi. Untuk baterai, jawaban seng dan tembaga saja sudah diterima karena siswa belum belajar ion. Untuk mencuci, sabun terutama mengikat kotoran; terima jawaban siswa yang alasannya masuk akal.'}));
+
+/* Aktivitas 5.2 */
+const tb=(els,rows,y0,h,s0)=>els.concat(rows.flatMap(([e,a,f,o,c,w,nd2],i)=>{const n=N[nd2],y=y0+i*(h+.12),q={s:s0+i};return [r(.8,y,11.7,h,n.m,n.l),t(.95,y,.75,h,e,28),t(1.7,y,2.2,h,a,17,{c:n.k,...H,...K}),t(3.95,y,4.6,h,f,18,{b:1,...(nd2==='peach'||nd2==='lilac'?q:{}),...K}),...[o,c,w].flatMap((v,j)=>[r(8.62+j*1.28,y+.14,1.15,h-.28,'FFFFFF',n.l,{rd:.14,...q}),t(8.62+j*1.28,y+.14,1.15,h-.28,v,21,{f:'H',b:1,c:n.k,...q})])]}));
+const kp=y=>['O₂','CO₂','H₂O'].map((x,j)=>t(8.62+j*1.28,y,1.15,.4,x,16,{f:'H',c:'1D5F8C'}));
+d.push(slide('biru','AKTIVITAS 5.2 · AYO BANDINGKAN · BUKU SISWA HLM. 116','Pembakaran mana yang paling boros oksigen?',tb([
+  t(.8,1.72,7.6,.4,'Hitung molekulnya untuk membakar 1 molekul bahan bakar',16,{c:'1D5F8C',b:1,...K}),...kp(1.72)],
+  [['🍳','Metana','CH₄ + 2O₂ → CO₂ + 2H₂O','2','1','2','pink'],['🔥','Propana (elpiji)','C₃H₈ + 5O₂ → 3CO₂ + 4H₂O','5','3','4','mint'],['🚗','Oktana (bensin)','C₈H₁₈ + 12½O₂ → 8CO₂ + 9H₂O','12½','8','9','biru']],2.2,1.02,1).concat([
+  r(.8,5.72,11.7,1.1,'FFF7ED','F2BD92',{s:4}),t(1.1,5.72,11.1,1.1,[['Kesimpulan: ',{b:1,c:'94500F'}],'semakin banyak atom C, semakin banyak oksigen yang dibutuhkan dan CO₂ yang dihasilkan.'],20,{s:4,...K})]),
+ {dua:1,catatan:'Jawaban buku guru hlm. 138: satu molekul oktana butuh 12,5 molekul oksigen dan menghasilkan 8 CO₂ serta 9 H₂O. Koefisien 12½ bisa dihilangkan dengan mengalikan semuanya dengan 2: 2C₈H₁₈ + 25O₂ → 16CO₂ + 18H₂O.'}));
+d.push(slide('biru','AKTIVITAS 5.2 · LANJUTAN','Bagaimana dengan pesawat dan roket?',tb([
+  r(.8,1.85,11.7,1.2,'EFF7FC','9CC8E8'),t(1.1,1.85,11.1,1.2,[['Cari di internet: ',{b:1,c:'1D5F8C'}],'bahan bakar pesawat dan roket, lalu tulis reaksi pembakarannya. Bandingkan O₂ dan CO₂-nya dengan bensin.'],20,K),...kp(3.2)],
+  [['✈️','Avtur (pesawat)','C₁₂H₂₆ + 18½O₂ → 12CO₂ + 13H₂O','18½','12','13','peach'],['🚀','Hidrogen (roket)','H₂ + ½O₂ → H₂O','½','0','1','lilac']],3.62,1.02,1).concat([
+  r(.8,6.0,11.7,.85,'D6F2E7',null,{s:3}),t(1.1,6.0,11.1,.85,'Hidrogen tidak punya atom C, jadi pembakarannya tidak menghasilkan CO₂.',20,{b:1,c:'1F6B4F',s:3})]),
+ {dua:1,catatan:'Kalau internet terkendala, buku guru membolehkan cukup sampai soal bensin. Avtur adalah campuran; C₁₂H₂₆ dipakai sebagai wakilnya. Tidak semua roket memakai hidrogen: ada yang memakai minyak tanah khusus atau metana, dan itu tetap menghasilkan CO₂. Terima jawaban siswa yang sumber dan persamaannya benar.'}));
+
+/* Aktivitas 5.3 */
+const bl={A:'F3A9BE',B:'9CC8E8',C:'8CCFB3',D:'F2BD92'};
+const pola=(str,x,y,q)=>{const o=[];str.split(' ').forEach(k=>{if(k==='+'){o.push(t(x,y-.3,.3,.6,'+',22,{...H,...q}));x+=.35}else if(k==='>'){o.push({k:'a',x:x+.02,y:y-.15,w:.46,h:.3,c:'8A6CC8',...q});x+=.55}else{[...k].forEach((c,i)=>{o.push({k:'o',x:x+i*.4,y:y-.26,w:.52,h:.52,f:bl[c],l:'FFFFFF',lw:1.5,...q},t(x+i*.4,y-.26,.52,.52,c,17,{...H,...q}))});x+=.52+(k.length-1)*.4+.06}});return o};
+const a3=[['Penggabungan\n(kombinasi)','A + B > AB','2Mg + O₂ → 2MgO','pink',0],['Penguraian\n(dekomposisi)','AB > A + B','2H₂O₂ → 2H₂O + O₂','biru',0],['Penggantian tunggal','A + BC > AC + B','Fe + CuSO₄ → FeSO₄ + Cu','mint',1],['Pertukaran ganda','AB + CD > AD + CB','Pb(NO₃)₂ + 2KI → PbI₂ + 2KNO₃','peach',2]];
+d.push(slide('mint','AKTIVITAS 5.3 · AYO BUAT · BUKU SISWA HLM. 118','Buat polanya dengan simbol bulat dan huruf',[
+  ...a3.flatMap(([a,po,c,w,st],i)=>{const n=N[w],y=1.85+i*1.06,q=st?{s:st}:{};return [r(.8,y,11.7,.94,n.m,n.l),t(1,y,2.38,.94,a,16,{c:n.k,...H,...K}),...(st?[r(3.42,y+.12,5.28,.7,'FFFFFF',n.l,{d:1,rd:.14}),...pola(po,3.52,y+.47,q)]:pola(po,3.52,y+.47,q)),t(8.85,y,3.6,.94,c,16,{b:1,...K})]}),
+  t(.8,6.12,11.7,.7,'Amati contoh di kanan: unsur atau pasangan mana yang bertukar tempat?',20,{b:1,c:'1F6B4F'})],
+ {dua:1,catatan:'Dua pola pertama sudah ada di buku. Siswa membuat dua pola terakhir di kotak putus-putus, lalu menambah satu contoh reaksi untuk masing-masing (buku guru hlm. 139). Contoh paku besi dalam larutan CuSO₄ ada di buku siswa hlm. 117. Buku siswa hlm. 118 menulis PbNO₃ dan persamaannya belum setara; rumus timbal(II) nitrat yang benar adalah Pb(NO₃)₂, seperti di slide ini.'}));
 
 d.push(kuis('Kuis kilat 1','Peristiwa mana yang termasuk reaksi kimia?',['Lilin meleleh','Garam larut dalam air','Nasi menjadi basi','Kaca pecah'],2,'Nasi basi menghasilkan zat baru, terlihat dari bau dan rasanya yang berubah.'));
 d.push(kuis('Kuis kilat 2','Pada reaksi 2H₂ + O₂ → 2H₂O, zat mana yang menjadi reaktan?',['H₂ dan O₂','H₂O saja','O₂ dan H₂O','H₂ dan H₂O'],0,'Reaktan ada di kiri panah. H₂O adalah produknya.'));
