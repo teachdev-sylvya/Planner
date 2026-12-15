@@ -1,0 +1,48 @@
+/* Teacher Dev — mesin slide "kanvas": satu definisi dipakai untuk tayangan di aplikasi DAN file PowerPoint
+   (di PowerPoint semua teks & bentuk tetap bisa diedit). Ukuran dalam inci pada slide 13,333 x 7,5.
+   Elemen: k 'r' kotak · 'o' lingkaran · 't' teks · 'a' panah · 'g' garis.
+   s:n = baru muncul pada klik ke-n.  slide.dua = di PowerPoint jadi dua slide: pertanyaan, lalu jawabannya. */
+(function(){
+const B=window.BAHAN=window.BAHAN||{deck:{}};
+const X=7.5,PT=X/72;                       // 1 inci = 7.5cqw
+const SUB='₀₁₂₃₄₅₆₇₈₉';
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const runs=t=>(Array.isArray(t)?t:[t]).map(r=>Array.isArray(r)?{t:String(r[0]),o:r[1]||{}}:{t:String(r),o:{}});
+function pecah(s){const out=[];for(const c of s){const i=SUB.indexOf(c);const sub=i>=0;const ch=sub?String(i):c;const l=out[out.length-1];if(l&&l.sub===sub)l.t+=ch;else out.push({t:ch,sub})}return out}
+B.langkah=sl=>(sl.els||[]).reduce((n,e)=>Math.max(n,e.s||0),0);
+B.html=function(sl,st){
+  return '<div class="sl kv" style="background:#'+sl.bg+'">'+sl.els.map(e=>{
+    const z=e.s||0;if(z>st)return '';
+    let c='left:'+e.x*X+'cqw;top:'+e.y*X+'cqw;width:'+e.w*X+'cqw;height:'+(e.h||0)*X+'cqw;';
+    const an=z&&z===st?' class="kvn"':'';
+    if(e.k==='t'){
+      c+='display:flex;flex-direction:column;justify-content:'+({a:'flex-start',b:'flex-end'}[e.va]||'center')+';text-align:'+({k:'left',r:'right'}[e.al]||'center')+';font-size:'+e.z*PT+'cqw;font-weight:'+(e.b?700:600)+';color:#'+(e.c||'3B2D52')+';font-family:'+(e.f==='H'?"'Fredoka'":"'Nunito'")+',sans-serif;line-height:'+(e.lh||1.2);
+      return '<div'+an+' style="'+c+'"><span>'+runs(e.t).map(r=>'<span style="'+(r.o.c?'color:#'+r.o.c+';':'')+(r.o.b?'font-weight:800;':'')+'">'+pecah(r.t).map(p=>p.sub?'<sub>'+p.t+'</sub>':esc(p.t).replace(/\n/g,'<br>')).join('')+'</span>').join('')+'</span></div>'}
+    if(e.k==='a')return '<div'+an+' style="'+c+'background:#'+e.c+';clip-path:polygon(0 30%,62% 30%,62% 0,100% 50%,62% 100%,62% 70%,0 70%)"></div>';
+    if(e.k==='g')return '<div'+an+' style="'+c+'height:'+(e.lw||2)*PT+'cqw;background:#'+e.c+'"></div>';
+    return '<div'+an+' style="'+c+(e.f?'background:#'+e.f+';':'')+(e.l?'border:'+(e.lw||2)*PT+'cqw '+(e.d?'dashed':'solid')+' #'+e.l+';':'')+'border-radius:'+(e.k==='o'?'50%':(e.rd||0)*X+'cqw')+'"></div>'}).join('')+'</div>'};
+B.pptx=function(pres,sl){
+  const buat=st=>{const s=pres.addSlide();s.background={color:sl.bg};
+    sl.els.forEach(e=>{if((e.s||0)>st)return;const p={x:e.x,y:e.y,w:e.w,h:e.h||0};
+      if(e.k==='t'){const R=[];runs(e.t).forEach(r=>r.t.split('\n').forEach((ln,i)=>{if(i&&R.length)R[R.length-1].options.breakLine=true;pecah(ln).forEach(q=>R.push({text:q.t,options:{subscript:q.sub||undefined,color:r.o.c||e.c||'3B2D52',bold:!!(r.o.b||e.b)}}))}));
+        s.addText(R,Object.assign(p,{fontFace:e.f==='H'?'Fredoka':'Nunito',fontSize:e.z,align:({k:'left',r:'right'})[e.al]||'center',valign:({a:'top',b:'bottom'})[e.va]||'middle',margin:0,fit:'shrink'}))}
+      else if(e.k==='a')s.addShape(pres.shapes.RIGHT_ARROW,Object.assign(p,{fill:{color:e.c}}));
+      else if(e.k==='g')s.addShape(pres.shapes.LINE,Object.assign(p,{line:{color:e.c,width:e.lw||2}}));
+      else s.addShape(e.k==='o'?pres.shapes.OVAL:e.rd?pres.shapes.ROUNDED_RECTANGLE:pres.shapes.RECTANGLE,Object.assign(p,e.f?{fill:{color:e.f}}:{},e.l?{line:{color:e.l,width:e.lw||2,dashType:e.d?'dash':'solid'}}:{},e.k==='r'&&e.rd?{rectRadius:e.rd}:{}))});
+    if(sl.catatan)s.addNotes(sl.catatan)};
+  if(sl.dua)buat(0);buat(99)};
+/* ---------- alat bantu menyusun slide ---------- */
+const N=B.nada={lilac:{bg:'E9DEFA',l:'C9B3EE',k:'5A3D9C',m:'F6F0FD'},biru:{bg:'DCEDF8',l:'9CC8E8',k:'1D5F8C',m:'EFF7FC'},pink:{bg:'FDE3EA',l:'F3A9BE',k:'A83458',m:'FEF2F5'},mint:{bg:'D6F2E7',l:'8CCFB3',k:'1F6B4F',m:'EDF9F4'},peach:{bg:'FDE8D7',l:'F2BD92',k:'94500F',m:'FEF5ED'}};
+B.t=(x,y,w,h,t,z,o)=>Object.assign({k:'t',x,y,w,h,t,z},o);
+B.r=(x,y,w,h,f,l,o)=>Object.assign({k:'r',x,y,w,h,f,l,rd:.2},o);
+B.slide=(nada,tag,judul,els,o)=>{const n=N[nada];return Object.assign({t:'kanvas',bg:n.bg,judul:judul||tag,els:[B.r(.32,.32,12.69,6.86,'FFFDF9',n.l,{rd:.3,d:1,lw:2.5})].concat(judul?[B.t(.8,.55,11.7,.35,tag,14,{f:'H',c:n.k,al:'k'}),B.t(.8,.9,11.7,.75,judul,34,{f:'H',b:1,al:'k'})]:[],els)},o)};
+/* kuis pilihan ganda versi PowerPoint: slide soal, lalu slide jawaban */
+B.kuis=sl=>{const n=['pink','biru','mint','peach'];return B.slide('lilac',sl.baru,sl.judul,[B.t(.8,1.75,11.7,1.1,sl.soal,28,{b:1,al:'k'})].concat(...sl.opsi.map((o,j)=>{const c=N[n[j]],x=.8+(j%2)*5.95,y=3+Math.floor(j/2)*1.25,w={s:1};const ok=j===sl.jawab;return [B.r(x,y,5.75,1.05,c.m,c.l)].concat(ok?[B.r(x,y,5.75,1.05,'D6F2E7','1F6B4F',Object.assign({lw:4},w))]:[],[{k:'o',x:x+.2,y:y+.2,w:.65,h:.65,f:c.bg,l:c.l},B.t(x+.2,y+.2,.65,.65,'ABCD'[j],20,{f:'H',b:1,c:c.k}),B.t(x+1.05,y,4.5,1.05,o,23,{b:1,al:'k'})])}),[B.r(.8,5.65,11.7,1.1,'D6F2E7',null,{s:1}),B.t(1.1,5.65,11.1,1.1,[['Jawaban '+'ABCD'[sl.jawab]+'. ',{b:1}],sl.bahas],20,{c:'1F6B4F',al:'k',s:1})]),{dua:1})};
+/* model molekul: atom = lingkaran berlabel */
+const AT={H:['FFFFFF','8A7BA8','3B2D52'],O:['F58A8A','D95F5F','3B2D52'],C:['6B6478','4A4458','FFFFFF'],N:['8FB8F0','5A8AD0','3B2D52']};
+B.atom=(el,cx,cy,d,o)=>{const a=AT[el];return [Object.assign({k:'o',x:cx-d/2,y:cy-d/2,w:d,h:d,f:a[0],l:a[1],lw:2},o),B.t(cx-d/2,cy-d/2,d,d,el,Math.round(d*30),Object.assign({f:'H',b:1,c:a[2]},o))]};
+const J=B.atom;
+B.H2=(x,y,u,o)=>[].concat(J('H',x-u*.36,y,u*.8,o),J('H',x+u*.36,y,u*.8,o));
+B.O2=(x,y,u,o)=>[].concat(J('O',x-u*.48,y,u*1.1,o),J('O',x+u*.48,y,u*1.1,o));
+B.H2O=(x,y,u,o)=>[].concat(J('H',x-u*.62,y+u*.42,u*.8,o),J('H',x+u*.62,y+u*.42,u*.8,o),J('O',x,y,u*1.1,o));
+})();
