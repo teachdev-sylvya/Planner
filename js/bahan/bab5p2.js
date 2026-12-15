@@ -80,7 +80,7 @@ d.push(kuis('Kuis kilat 2','Gas apa yang membuat larutan hidrogen peroksida berb
 d.push(slide('lilac',TAG,'Beres-beres dan tiket keluar',[
   ...[['🧽','Cuci alat dan keringkan meja','pink'],['🗑️','Kumpulkan sisa larutan di ember','biru'],['🧼','Cuci tangan pakai sabun','mint']].flatMap(([e,x,c],i)=>{const n=N[c],px=.8+i*3.98;return [r(px,1.9,3.74,1.25,n.m,n.l),t(px+.1,1.9,.95,1.25,e,32),t(px+1.05,1.9,2.55,1.25,x,18,{b:1,...K})]}),
   r(.8,3.4,11.7,1.65,'FFFFFF','C9B3EE'),t(1.1,3.4,11.1,1.65,[['Tulis di kertas, kumpulkan sebelum pulang\n',{b:1,c:'5A3D9C'}],'Bagaimana kamu tahu bahwa sebuah perubahan termasuk reaksi kimia?'],22,{lh:1.35,...K}),
-  r(.8,5.3,11.7,1.5,'E9DEFA','C9B3EE'),t(1.1,5.3,11.1,1.5,[['Pertemuan berikutnya: asam, basa, dan pH\n',{b:1,c:'5A3D9C'}],'Tiap kelompok membawa jeruk nipis, sabun batang, dan 10 wadah kecil bening.'],21,{lh:1.35,...K})],
+  r(.8,5.3,11.7,1.5,'E9DEFA','C9B3EE'),t(1.1,5.3,11.1,1.5,[['Pertemuan berikutnya: asam, basa, dan pH\n',{b:1,c:'5A3D9C'}],'Tiap kelompok membawa kertas lakmus merah dan biru, jeruk nipis, sabun batang, dan 10 wadah kecil bening.'],21,{lh:1.35,...K})],
  {catatan:'Sisihkan 3 menit untuk beres-beres. Pakai ember terbuka karena sisa cuka dan soda abu bisa berbusa. Sisa semua percobaan boleh dibuang guru ke wastafel sambil dialiri banyak air.'}));
 B.deck.bab5p2=d;
 (B.file=B.file||{}).bab5p2={lkpd:[{nama:'🖨️ Buka LKPD (PDF, cetak Folio)',url:'bahan/bab5/IPA9_Bab5_P2_LKPD.pdf'},{nama:'✏️ Unduh LKPD (Word, bisa diedit)',url:'bahan/bab5/IPA9_Bab5_P2_LKPD.docx'},{nama:'🔑 Buka kunci guru (PDF, cetak Folio)',url:'bahan/bab5/IPA9_Bab5_P2_Kunci_LKPD.pdf'},{nama:'✏️ Unduh kunci (Word, bisa diedit)',url:'bahan/bab5/IPA9_Bab5_P2_Kunci_LKPD.docx'}]};
