@@ -73,7 +73,7 @@ d.push(slide('lilac',TAG,'Tiket keluar',[
  {catatan:'Jawaban nomor 1: tempe memakai jamur secara langsung, sedangkan insulin dibuat oleh bakteri yang gennya sudah direkayasa.'}));
 d.push(B.lanjut(TAG,{judul:'Pertemuan berikutnya (3 JP): Mendel dan istilah genetika',ringkas:['Mengenal percobaan Mendel dengan tanaman ercis','Belajar istilah: gen, alel, fenotipe, dan genotipe','Berlatih menentukan gamet'],js:'🎒 Dibawa siswa',
  siswa:['Latihan rumah: wacana “Jagung Tahan Hama”','Buku siswa Bab 6','Alat tulis dan 2 pensil warna berbeda'],
- guru:['LKPD','Nilai laporan proyek (kalau sudah selesai)'],
+ guru:['LKPD','Kartu istilah: cetak 1 lembar per kelompok, lalu gunting','Nilai laporan proyek (kalau sudah selesai)'],
  catatan:'Tidak ada praktikum pada pertemuan berikutnya. Latihan rumah ada di tombol Tugas.'}));
 B.deck.bab6p6=d;
 const F='bahan/bab6/IPA9_Bab6_';
