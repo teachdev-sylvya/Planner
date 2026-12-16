@@ -8,7 +8,7 @@ const X=7.5,PT=X/72;                       // 1 inci = 7.5cqw
 const SUB='₀₁₂₃₄₅₆₇₈₉';
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const runs=t=>(Array.isArray(t)?t:[t]).map(r=>Array.isArray(r)?{t:String(r[0]),o:r[1]||{}}:{t:String(r),o:{}});
-function pecah(s){const out=[];for(const c of s){const i=SUB.indexOf(c),u='⁺⁻'.indexOf(c);const sub=i>=0?1:u>=0?2:0;const ch=sub===1?String(i):sub?'+–'[u]:c;const l=out[out.length-1];if(l&&l.sub===sub)l.t+=ch;else out.push({t:ch,sub})}return out}
+function pecah(s){const out=[];for(const c of s){const i=SUB.indexOf(c),u='⁺⁻ᶜᵇ'.indexOf(c);const sub=i>=0?1:u>=0?2:0;const ch=sub===1?String(i):sub?'+–cb'[u]:c;const l=out[out.length-1];if(l&&l.sub===sub)l.t+=ch;else out.push({t:ch,sub})}return out}
 B.langkah=sl=>(sl.els||[]).reduce((n,e)=>Math.max(n,e.s||0),0);
 B.html=function(sl,st){
   return '<div class="sl kv" style="background:#'+sl.bg+'">'+sl.els.map(e=>{
