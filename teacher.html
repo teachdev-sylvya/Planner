@@ -530,7 +530,7 @@ td.n{text-align:center!important}
   document.addEventListener('input',sched,true);document.addEventListener('change',sched,true);
 })();
 </script>
-<script src="js/bahan/kanvas.js?v=6"></script><script src="js/bahan/bab5.js?v=5"></script><script src="js/bahan/bab5p2.js?v=9"></script><script src="js/bahan/bab5p3.js?v=3"></script><script src="js/bahan/bab5p4.js?v=5"></script><script src="js/bahan/bab5p5.js?v=3"></script><script src="js/bahan/bab5p6.js?v=5"></script><script src="js/bahan/bab6p5.js?v=4"></script><script src="js/bahan/bab6p1.js?v=2"></script><script src="js/bahan/bab6p7.js?v=1"></script><script src="js/bahan/bab6p6.js?v=2"></script><script src="js/bahan/bab6p2.js?v=1"></script><script src="js/bahan/bab6p3.js?v=1"></script><script src="js/bahan/bab6p4.js?v=1"></script><script src="js/bahan/bab6p8.js?v=1"></script><script src="js/bahan/bab7.js?v=3"></script><script src="js/bahan/foto.js?v=4"></script>
+<script src="js/bahan/kanvas.js?v=7"></script><script src="js/bahan/survei.js?v=1"></script><script src="js/bahan/bab5.js?v=5"></script><script src="js/bahan/bab5p2.js?v=9"></script><script src="js/bahan/bab5p3.js?v=3"></script><script src="js/bahan/bab5p4.js?v=5"></script><script src="js/bahan/bab5p5.js?v=3"></script><script src="js/bahan/bab5p6.js?v=5"></script><script src="js/bahan/bab6p5.js?v=4"></script><script src="js/bahan/bab6p1.js?v=2"></script><script src="js/bahan/bab6p7.js?v=1"></script><script src="js/bahan/bab6p6.js?v=2"></script><script src="js/bahan/bab6p2.js?v=1"></script><script src="js/bahan/bab6p3.js?v=1"></script><script src="js/bahan/bab6p4.js?v=1"></script><script src="js/bahan/bab6p8.js?v=1"></script><script src="js/bahan/bab7.js?v=4"></script><script src="js/bahan/foto.js?v=4"></script>
 <style>
 .sl.kv{padding:0;display:block}.sl.kv>div{position:absolute;box-sizing:border-box}.sl.kv sub{font-size:.62em;line-height:0;vertical-align:baseline;position:relative;top:.28em}
 .sl.kz{background:#e9defa;padding:4.1cqw 6cqw 5.2cqw;gap:1.7cqw}.sl.kz:before{content:'';position:absolute;inset:2.4cqw;background:#fffdf9;border:.26cqw dashed #c9b3ee;border-radius:2.25cqw}.sl.kz>*{position:relative}.sl.kz>.num{display:none}
@@ -2309,7 +2309,7 @@ function bhDialog(babId,pid,j){const m=modulList().find(x=>x.id===babId),p=m&&(m
   if(j==='kuis'&&kuisOf(babId).length)h+='<button class="btn" id="bhMain">📝 Buka '+kuisOf(babId).length+' kuis '+esc(m.kode||'bab')+'</button>';
   if(j==='game')h+='<button class="btn pri" id="bhMain">🎮 Buka game pertemuan ini</button>';
   if(j==='tugas'){const T=bhTugas(pid);h+=T.map((x,i)=>'<button class="btn" data-bht="'+i+'">📌 '+esc(x.k+' · '+(tgGet(x.k,x.t.id)||x.t).judul)+'</button>').join('')+(ARS?'':'<button class="btn pri" id="bhMain">'+ic('plus')+'Buat tugas untuk pertemuan ini</button>')}
-  h+=bhFile(pid,j).map(x=>'<a class="btn" href="'+esc(x.url)+'" target="_blank" rel="noopener"'+(/\.docx$/.test(x.url)?' download':'')+'>'+esc(x.nama)+'</a>').join('');
+  h+=bhFile(pid,j).map(x=>x.survei?'<button class="btn pri" data-survei="'+esc(x.survei)+'">'+esc(x.nama)+'</button>':'<a class="btn" href="'+esc(x.url)+'" target="_blank" rel="noopener"'+(/\.docx$/.test(x.url)?' download':'')+'>'+esc(x.nama)+'</a>').join('');
   h='<div style="display:flex;flex-direction:column;gap:8px;align-items:stretch">'+h+L.map((x,i)=>'<div class="fl"><span>🔗</span><a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.nama||x.url)+'</a><button class="btn sm ghost danger" data-bhd="'+i+'" aria-label="Hapus tautan">'+ic('trash')+'</button></div>').join('')+'</div>';
   if(!ARS)h+='<div class="form bhf"><b class="small">Tambah tautan '+l+'</b><div class="row"><label class="f">Nama<input type="text" id="bhN" placeholder="mis. '+l+' '+esc(p.sub)+'"></label><label class="f">Tautan Google Drive, Canva, YouTube, dll.<input type="url" id="bhU" placeholder="https://…"></label></div><button class="btn sm" id="bhOk" style="align-self:flex-start">'+ic('plus')+'Tambah</button></div>';
   modal(e+' '+l+' · '+esc((m.kode||'')+' P'+p.ke),'<p class="small muted" style="margin:0 0 10px">'+esc(p.sub)+'</p>'+h,'<button class="btn pri" data-act="close">Selesai</button>');
@@ -2355,6 +2355,7 @@ function openSlides(babId,pid,cust){
   let sx=null;el.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});el.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)moveSlide(dx<0?1:-1);sx=null});
 }
 window.SVn=()=>SV?SV.sls.length:0;
+window.TDX={D,put,K,Hist,clone,kelasList,curKelas,toast,arsip:()=>!!ARS}; /* jembatan untuk js/bahan/survei.js */
 function drawSlide(){if(!SV)return;$('#svStage').innerHTML=slideHtml(SV.sls[SV.i],SV.i,SV.sls.length,SV.bab);$('#svNum').textContent=(SV.i+1)+' / '+SV.sls.length}
 const svMax=i=>{const x=SV.sls[i];return x&&x.t==='kanvas'?BAHAN.langkah(x):0};
 function moveSlide(d){if(!SV)return;if(d>0&&SV.st<svMax(SV.i)){SV.st++;drawSlide();return}if(d<0&&SV.st>0){SV.st--;drawSlide();return}const n=SV.i+d;if(n<0||n>=SV.sls.length)return;SV.i=n;SV.st=d<0?svMax(n):0;drawSlide()}

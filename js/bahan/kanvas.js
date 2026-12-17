@@ -19,6 +19,7 @@ B.html=function(sl,st){
       c+='display:flex;flex-direction:column;justify-content:'+({a:'flex-start',b:'flex-end'}[e.va]||'center')+';text-align:'+({k:'left',r:'right'}[e.al]||'center')+';font-size:'+e.z*PT+'cqw;font-weight:'+(e.b?700:600)+';color:#'+(e.c||'3B2D52')+';font-family:'+(e.f==='H'?"'Fredoka'":"'Nunito'")+',sans-serif;line-height:'+(e.lh||1.2);
       return '<div'+an+' style="'+c+'"><span>'+runs(e.t).map(r=>'<span style="'+(r.o.c?'color:#'+r.o.c+';':'')+(r.o.b?'font-weight:800;':'')+'">'+pecah(r.t).map(p=>p.sub?(p.sub===2?'<sup>'+p.t+'</sup>':'<sub>'+p.t+'</sub>'):esc(p.t).replace(/\n/g,'<br>')).join('')+'</span>').join('')+'</span></div>'}
     if(e.k==='i'){const f=B.fotoData[e.n];return '<img'+an+' alt="'+esc(f.j)+'" src="'+B.fotoUrl(e.n)+'" style="'+c+'object-fit:cover;object-position:'+(e.px==null?50:e.px)+'% '+(e.py==null?50:e.py)+'%;border-radius:'+(e.rd||0)*X+'cqw">'}
+    if(e.k==='b')return '<button type="button" data-survei="'+e.survei+'" style="'+c+'position:absolute;z-index:2;border:0;border-radius:99px;background:#5A3D9C;color:#fff;cursor:pointer;font:600 '+e.z*PT+'cqw Fredoka,sans-serif">'+esc(e.t)+'</button>';
     if(e.k==='a')return '<div'+an+' style="'+c+'background:#'+e.c+';clip-path:polygon(0 30%,62% 30%,62% 0,100% 50%,62% 100%,62% 70%,0 70%)"></div>';
     if(e.k==='g')return '<div'+an+' style="'+c+'height:'+(e.lw||2)*PT+'cqw;background:#'+e.c+'"></div>';
     return '<div'+an+' style="'+c+(e.f?'background:#'+e.f+';':'')+(e.l?'border:'+(e.lw||2)*PT+'cqw '+(e.d?'dashed':'solid')+' #'+e.l+';':'')+'border-radius:'+(e.k==='o'?'50%':(e.rd||0)*X+'cqw')+'"></div>'}).join('')+'</div>'};
@@ -27,6 +28,7 @@ B.pptx=function(pres,sl){
     sl.els.forEach(e=>{if((e.s||0)>st)return;const p={x:e.x,y:e.y,w:e.w,h:e.h||0};
       if(e.k==='t'){const R=[];runs(e.t).forEach(r=>r.t.split('\n').forEach((ln,i)=>{if(i&&R.length)R[R.length-1].options.breakLine=true;pecah(ln).forEach(q=>R.push({text:q.t,options:{subscript:q.sub===1||undefined,superscript:q.sub===2||undefined,color:r.o.c||e.c||'3B2D52',bold:!!(r.o.b||e.b)}}))}));
         s.addText(R,Object.assign(p,{fontFace:e.f==='H'?'Fredoka':'Nunito',fontSize:e.z,align:({k:'left',r:'right'})[e.al]||'center',valign:({a:'top',b:'bottom'})[e.va]||'middle',margin:0,fit:'shrink'}))}
+      else if(e.k==='b')s.addText([{text:e.t,options:{hyperlink:{url:'https://teachdev-sylvya.github.io/Planner/',tooltip:'Buka Teacher Dev'}}}],Object.assign(p,{shape:pres.shapes.ROUNDED_RECTANGLE,rectRadius:.3,fill:{color:'E9DEFA'},line:{color:'5A3D9C',width:2},fontFace:'Fredoka',fontSize:e.z,bold:true,color:'5A3D9C',align:'center',valign:'middle',margin:0}));
       else if(e.k==='i'){const f=B.fotoData[e.n],q=Math.max(e.w/f.w,e.h/f.h),W=f.w*q,Hh=f.h*q;s.addImage({path:new URL(B.fotoUrl(e.n),location.href).href,x:e.x,y:e.y,w:W,h:Hh,altText:f.j,sizing:{type:'crop',x:(W-e.w)*(e.px==null?.5:e.px/100),y:(Hh-e.h)*(e.py==null?.5:e.py/100),w:e.w,h:e.h}})}
       else if(e.k==='a')s.addShape(pres.shapes.RIGHT_ARROW,Object.assign(p,{fill:{color:e.c}}));
       else if(e.k==='g')s.addShape(pres.shapes.LINE,Object.assign(p,{line:{color:e.c,width:e.lw||2}}));
