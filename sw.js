@@ -1,5 +1,5 @@
 /* Planner Devy — service worker: utamakan jaringan, pakai cache kalau offline */
-const C="pdv-v95";
+const C="pdv-v96";
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(["./","index.html","jadwal.html","js/jadwal-host.js","rapor.html","js/rapor-host.js","rapor-app.html","rapor.webmanifest","rapor-192.png","jadwal.webmanifest","jadwal-192.png","app.css","js/store.js","js/planner.js","js/stiker-ekstra.js","js/kirim-bukunilai.js","js/gabung-lokal-wk.js","js/gabung-lokal-td.js","teacher.html","js/bahan/kanvas.js","js/bahan/bab5.js","js/bahan/bab5p2.js","js/bahan/bab5p3.js","js/bahan/bab5p4.js","js/bahan/bab5p5.js","js/bahan/bab5p6.js","js/bahan/bab6p5.js","js/bahan/bab6p1.js","js/bahan/bab6p7.js","js/bahan/bab6p6.js","js/bahan/bab6p2.js","js/bahan/bab6p3.js","js/bahan/bab6p4.js","js/bahan/bab6p8.js","js/bahan/bab7.js","js/bahan/foto.js","wakasek.html","tesis.html","teacher-192.png","wakasek-192.png","jspdf.js","devy.png","home.png","rp_logo_kota.jpg","rp_logo_smp.jpg","favicon.png","kop.png"]).catch(()=>{})))});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{const u=new URL(e.request.url);if(e.request.method!=="GET"||u.origin!==location.origin)return;
