@@ -509,6 +509,7 @@ input.cell{border:2px solid var(--line2);border-radius:10px;font-weight:600}
 @media (max-width:640px){.jg .hc{width:54px;font-size:12px}.jg td.day{font-size:12px}.jg th,.jg td{padding:7px 0;font-size:12.5px}.jg .jp{font-size:12px;letter-spacing:.05em}.deco svg{opacity:.3}.top h1{font-size:25px}}
 .gsec{background:var(--soft,#f6f1fb);border-radius:12px;padding:10px 12px}.gseg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.gseg button{border:1.5px solid var(--line,#ddd);background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:inherit}.gseg button.on{background:var(--accent,#7c5cc4);border-color:var(--accent,#7c5cc4);color:#fff}.gabs{background:#fff4e5;border:1px solid #f3c98b;border-radius:10px;padding:8px 10px;font-size:13.5px;margin:6px 0;color:#7a4b0c}.gtg{margin-top:4px;color:#4a3a20}
 .cplist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:6px}.cpk{display:flex;flex-direction:column;gap:2px;border:1.5px solid var(--line,#ddd);border-radius:10px;padding:8px 10px;cursor:pointer;background:#fff}.cpk input{margin:0 0 2px;width:18px!important;height:18px!important;min-height:0!important;padding:0!important;align-self:flex-start;appearance:auto;-webkit-appearance:checkbox;box-shadow:none!important;border:0!important;accent-color:var(--accent,#7c5cc4)}.cpk:has(input:checked){border-color:var(--accent,#7c5cc4);background:var(--soft,#f6f1fb)}
+.pku{border:2px solid #e3d8f5;background:#faf6ff;border-radius:14px;padding:10px 12px}label.dis{opacity:.5;pointer-events:none}
 </style>
 <style>
 .al-c{text-align:center!important}
@@ -1514,14 +1515,15 @@ function loadPdfjs(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
   const bases=['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/','https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/'];
   PDFJSp=(async()=>{for(const b of bases){try{if(!window.pdfjsWorker)await add(b+'pdf.worker.min.js');if(!window.pdfjsLib)await add(b+'pdf.min.js');if(window.pdfjsLib){window.pdfjsLib.GlobalWorkerOptions.workerSrc=b+'pdf.worker.min.js';return window.pdfjsLib}}catch(e){}}PDFJSp=null;throw new Error('lib')})();return PDFJSp}
 let FV=null;
-async function fileView(id,title){
-  if(!id)return;fvClose();
+async function fileView(id,title,opt){
+  if(!id)return;fvClose();opt=opt||{};
   const el=document.createElement('div');el.className='sv';el.id='fv';
   el.innerHTML='<div class="svbar"><span class="tt">'+esc(title||'File')+'</span><span class="fvpg" id="fvPg"></span><button class="btn sm" data-fv="zo" title="Perkecil">−</button><button class="btn sm" data-fv="zi" title="Perbesar">+</button><button class="btn sm" data-fv="dl">'+ic('dl')+'Unduh</button><button class="btn sm" data-fv="close">'+ic('x')+'Tutup</button></div><div class="fvbody" id="fvB"><div class="fvload"><div class="spin"></div>Membuka file…</div></div>';
   document.body.appendChild(el);
-  FV={id,title:title||'File',zoom:1,blob:null,pdf:null,obs:null};
+  FV={id,title:title||'File',zoom:1,blob:null,pdf:null,obs:null,ext:opt.ext};
+  if(opt.bawaan)$('#fv .svbar').insertAdjacentHTML('beforeend','<button class="btn sm" data-fv="bawaan">'+ic('play')+'PPT bawaan</button>');
   el.addEventListener('click',e=>{const b=e.target.closest('[data-fv]');if(!b)return;const a=b.dataset.fv;
-    if(a==='close')fvClose();else if(a==='dl')fvDownload();else if(a==='zi'||a==='zo'){if(!FV||!FV.pdf)return;FV.zoom=Math.max(.5,Math.min(3,FV.zoom*(a==='zi'?1.25:.8)));fvLayout()}});
+    if(a==='bawaan'){fvClose();openSlides.bawaan=true;openSlides(opt.bawaan[0],opt.bawaan[1])}else if(a==='close')fvClose();else if(a==='dl')fvDownload();else if(a==='zi'||a==='zo'){if(!FV||!FV.pdf)return;FV.zoom=Math.max(.5,Math.min(3,FV.zoom*(a==='zi'?1.25:.8)));fvLayout()}});
   try{
     const r=await fetch(blobUrl(id));if(!r.ok)throw new Error('http '+r.status);const blob=await r.blob();if(!FV||FV.id!==id)return;FV.blob=blob;
     const type=blob.type||'';const B=$('#fvB');
@@ -1530,6 +1532,7 @@ async function fileView(id,title){
       B.onscroll=()=>{const ps=$$('#fvP .fvpage');const mid=B.scrollTop+B.clientHeight/3;let cur=1;ps.forEach(p=>{if(p.offsetTop<=mid)cur=+p.dataset.pg});$('#fvPg').textContent='Hal. '+cur+' / '+pdf.numPages}}
     else if(/image/.test(type))B.innerHTML='<div class="fvmedia"><img src="'+URL.createObjectURL(blob)+'" alt=""></div>';
     else if(/video/.test(type))B.innerHTML='<div class="fvmedia"><video src="'+URL.createObjectURL(blob)+'" controls playsinline></video></div>';
+    else if(/^pptx?$/.test(FV.ext||''))B.innerHTML='<div class="fvload" style="max-width:520px;margin:auto;text-align:center;line-height:1.5"><div style="font-size:54px">📊</div><b>'+esc(FV.title)+'</b><p>File PowerPoint tidak bisa diputar langsung di browser. Klik <b>Unduh</b>, lalu buka dengan PowerPoint untuk ditayangkan.</p><p class="small muted">Supaya bisa langsung tayang di Teacher Dev: di PowerPoint pilih <b>File → Simpan Sebagai → PDF</b>, lalu unggah PDF-nya sebagai PPT Ibu.</p><button class="btn pri" data-fv="dl">'+ic('dl')+'Unduh PPT</button></div>';
     else B.innerHTML='<div class="fvload">Jenis file ini tidak bisa ditampilkan. Gunakan tombol Unduh.</div>';
   }catch(e){console.error(e);const B=$('#fvB');if(B)B.innerHTML='<div class="fvload">File belum bisa dibuka'+(String(e.message||'').includes('http')?' (file tidak ditemukan)':'')+'. Coba muat ulang aplikasi, atau gunakan tombol Unduh.</div>'}
 }
@@ -1539,7 +1542,7 @@ function fvLayout(){if(!FV||!FV.pdf)return;const B=$('#fvB');const w=Math.min(B.
 async function fvRender(p){if(!FV||!FV.pdf||p.dataset.done)return;p.dataset.done='1';try{const pg=await FV.pdf.getPage(+p.dataset.pg);const w=parseFloat(p.style.width);const dpr=Math.min(window.devicePixelRatio||1,2);const vp=pg.getViewport({scale:w/pg.getViewport({scale:1}).width*dpr});
   const c=p.querySelector('canvas');c.width=vp.width;c.height=vp.height;c.style.width='100%';c.style.height='100%';await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}catch(e){p.dataset.done=''}}
 async function fvDownload(){if(!FV)return;let blob=FV.blob;try{if(!blob){const r=await fetch(blobUrl(FV.id));blob=await r.blob()}}catch(e){toast('Gagal mengambil file');return}
-  const ext=/pdf/.test(blob.type)?'pdf':/png/.test(blob.type)?'png':/jpe?g/.test(blob.type)?'jpg':/mp4/.test(blob.type)?'mp4':/webm/.test(blob.type)?'webm':'bin';
+  const ext=FV.ext?FV.ext:/pdf/.test(blob.type)?'pdf':/png/.test(blob.type)?'png':/jpe?g/.test(blob.type)?'jpg':/mp4/.test(blob.type)?'mp4':/webm/.test(blob.type)?'webm':'bin';
   await saveFile(safeName(FV.title)+'.'+ext,blob)}
 function fvClose(){const el=$('#fv');if(el)el.remove();if(FV&&FV.obs)FV.obs.disconnect();if(FV&&FV.pdf)try{FV.pdf.destroy()}catch(e){}FV=null}
 document.addEventListener('keydown',e=>{if(FV&&e.key==='Escape')fvClose()});
@@ -2290,10 +2293,13 @@ const BH=[['ppt','🖥️','PPT'],['kuis','📝','Kuis'],['tugas','📌','Tugas'
 function bhTugas(pid){const o=[];kelasList().forEach(k=>tgStored(k).forEach(t=>{if(t.pertId===pid)o.push({k,t})}));return o}
 function bhLinks(pid,j){return (((bahan().link||{})[pid]||{})[j]||[])}
 /* berkas bawaan aplikasi (folder bahan/) */
+function pptKu(pid){const x=(bahan().pptku||{})[pid];return x&&x.id?x:null}
+function setPptKu(pid,v,lb){const x=bahan(),k=Object.assign({},x.pptku||{});if(v)k[pid]=v;else delete k[pid];Hist.label=lb;put('app/bahan',Object.assign({},x,{pptku:k}));render()}
+function bukaPptKu(babId,pid){const pk=pptKu(pid);if(!pk)return false;fileView(pk.id,pk.nama.replace(/\.[^.]+$/,''),{ext:pk.nama.split('.').pop().toLowerCase(),bawaan:deckOf(pid).length?[babId,pid]:null});return true}
 function bhFile(pid,j){const f=window.BAHAN&&BAHAN.file&&BAHAN.file[pid];return (f&&f[j])||[]}
 /* st: ada · sebagian · belum */
 function bhStat(m,p,j){const L=bhLinks(p.id,j).length;
-  if(j==='ppt'){const n=deckOf(p.id).length;return n||L?{st:'ada',n:n?n+' slide':L+' tautan'}:{st:'belum'}}
+  if(j==='ppt'){if(pptKu(p.id))return {st:'ada',n:'PPT Ibu'};const n=deckOf(p.id).length;return n||L?{st:'ada',n:n?n+' slide':L+' tautan'}:{st:'belum'}}
   if(j==='kuis')return bhFile(p.id,j).length?{st:'ada',n:'siap cetak'}:L?{st:'ada',n:L+' tautan'}:kuisOf(m.id).length?{st:'sebagian',n:'per bab'}:{st:'belum'};
   if(j==='tugas'){const t=bhTugas(p.id);const ks=[...new Set(t.map(x=>x.k))];return t.length?{st:'ada',n:ks.length+' kelas'}:bhFile(p.id,j).length?{st:'ada',n:'siap cetak'}:L?{st:'ada',n:L+' tautan'}:{st:'belum'}}
   if(j==='lkpd')return bhFile(p.id,j).length?{st:'ada',n:L?'siap · '+L+' tautan':'siap cetak'}:L?{st:'ada',n:L+' tautan'}:{st:'belum'};
@@ -2301,11 +2307,14 @@ function bhStat(m,p,j){const L=bhLinks(p.id,j).length;
 function bhRow(m,p){return '<div class="bhr">'+BH.map(([j,e,l])=>{const s=bhStat(m,p,j);return '<button class="bhc '+s.st+'" data-act="bh" data-j="'+j+'" data-bab="'+m.id+'" data-pid="'+p.id+'"><span>'+e+' '+l+'</span><small>'+(s.n||'belum ada')+'</small></button>'}).join('')+'</div>'}
 function bhBab(m){const P=m.pertemuan||[];if(!P.length)return '';return '<div class="bhs">'+BH.map(([j,e,l])=>{const a=P.map(p=>bhStat(m,p,j).st),n=a.filter(x=>x==='ada').length;return '<span class="'+(n===P.length?'ada':n||a.includes('sebagian')?'sebagian':'belum')+'">'+e+' '+l+' <b>'+n+'/'+P.length+'</b></span>'}).join('')+'</div>'}
 function bhBuka(j,babId,pid){const L=bhLinks(pid,j);
-  if(!L.length){if(j==='ppt'&&deckOf(pid).length){closeLayer();openSlides(babId,pid);return}
+  if(!L.length){if(j==='ppt'&&deckOf(pid).length&&!pptKu(pid)){closeLayer();openSlides(babId,pid);return}
     if(j==='game'){ui.gmBab=babId;ui.gmKey=pid;closeLayer();go('game');return}}
   bhDialog(babId,pid,j)}
 function bhDialog(babId,pid,j){const m=modulList().find(x=>x.id===babId),p=m&&(m.pertemuan||[]).find(x=>x.id===pid);if(!p)return;const [,e,l]=BH.find(x=>x[0]===j);const L=bhLinks(pid,j);let h='';
-  if(j==='ppt'&&deckOf(pid).length)h+='<button class="btn pri" id="bhMain">'+ic('play')+'Tayangkan PPT ('+deckOf(pid).length+' slide)</button>';
+  if(j==='ppt'){const pk=pptKu(pid);
+    if(pk)h+='<div class="pku"><div class="small" style="font-weight:800">⭐ PPT Ibu</div><div class="small">'+esc(pk.nama)+' · '+(pk.size/1048576).toFixed(1)+' MB · diunggah '+esc(pk.tgl||'')+'</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn pri" id="pkBuka">'+ic('play')+(pk.pdf?'Tayangkan':'Buka')+'</button>'+(ARS||!ASSETS_OK?'':'<label class="btn">'+ic('up')+'Ganti<input type="file" id="pkUp" hidden accept=".pptx,.ppt,.pdf,application/pdf"></label><button class="btn ghost danger" id="pkDel">'+ic('trash')+'Pakai PPT bawaan lagi</button>')+'</div></div>';
+    else if(!ARS)h+=ASSETS_OK?'<label class="btn">'+ic('up')+'Ganti dengan PPT saya (.pptx atau .pdf)<input type="file" id="pkUp" hidden accept=".pptx,.ppt,.pdf,application/pdf"></label>':'<p class="small muted" style="margin:0">Unggah PPT sendiri belum tersedia di tampilan ini. Buka Teacher Dev dari Planner.</p>';
+    if(deckOf(pid).length)h+='<button class="btn'+(pk?'':' pri')+'" id="bhMain">'+ic('play')+'Tayangkan PPT '+(pk?'bawaan ':'')+'('+deckOf(pid).length+' slide)</button>'}
   if(j==='kuis'&&kuisOf(babId).length)h+='<button class="btn" id="bhMain">📝 Buka '+kuisOf(babId).length+' kuis '+esc(m.kode||'bab')+'</button>';
   if(j==='game')h+='<button class="btn pri" id="bhMain">🎮 Buka game pertemuan ini</button>';
   if(j==='tugas'){const T=bhTugas(pid);h+=T.map((x,i)=>'<button class="btn" data-bht="'+i+'">📌 '+esc(x.k+' · '+(tgGet(x.k,x.t.id)||x.t).judul)+'</button>').join('')+(ARS?'':'<button class="btn pri" id="bhMain">'+ic('plus')+'Buat tugas untuk pertemuan ini</button>')}
@@ -2314,6 +2323,17 @@ function bhDialog(babId,pid,j){const m=modulList().find(x=>x.id===babId),p=m&&(m
   if(!ARS)h+='<div class="form bhf"><b class="small">Tambah tautan '+l+'</b><div class="row"><label class="f">Nama<input type="text" id="bhN" placeholder="mis. '+l+' '+esc(p.sub)+'"></label><label class="f">Tautan Google Drive, Canva, YouTube, dll.<input type="url" id="bhU" placeholder="https://…"></label></div><button class="btn sm" id="bhOk" style="align-self:flex-start">'+ic('plus')+'Tambah</button></div>';
   modal(e+' '+l+' · '+esc((m.kode||'')+' P'+p.ke),'<p class="small muted" style="margin:0 0 10px">'+esc(p.sub)+'</p>'+h,'<button class="btn pri" data-act="close">Selesai</button>');
   const simpan=(nl,lb)=>{const x=bahan(),k=Object.assign({},x.link||{});k[pid]=Object.assign({},k[pid]||{},{[j]:nl});Hist.label=lb;put('app/bahan',Object.assign({},x,{link:k}));render();bhDialog(babId,pid,j)};
+  if(j==='ppt'){const pk=pptKu(pid);
+    if($('#pkBuka'))$('#pkBuka').onclick=()=>{closeLayer();bukaPptKu(babId,pid)};
+    if($('#pkDel'))$('#pkDel').onclick=()=>askConfirm('Kembali memakai PPT bawaan untuk pertemuan ini? File <b>'+esc(pk.nama)+'</b> dilepas dari pertemuan ini (bisa dikembalikan lewat Urungkan).','Pakai bawaan',()=>{setPptKu(pid,null,'Lepas PPT Ibu');bhDialog(babId,pid,j);toast('Kembali ke PPT bawaan — bisa dibatalkan lewat Urungkan')});
+    if($('#pkUp'))$('#pkUp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+      if(!/\.(pptx?|pdf)$/i.test(f.name)){toast('Pilih file PowerPoint (.pptx) atau PDF');return}
+      if(f.size>20*1048576){toast('File terlalu besar (maks. 20 MB). Kecilkan foto di PowerPoint: Format Gambar → Kompres Gambar.');return}
+      const lb=$('#pkUp').closest('label');lb.classList.add('dis');lb.insertAdjacentHTML('afterend','<p class="small" id="pkMsg">⏳ Mengunggah '+esc(f.name)+'…</p>');
+      try{const as=await window.__claudeX.use('assets');if(!as)throw {code:'not_granted'};const isPdf=/\.pdf$/i.test(f.name);
+        const r=await as.upload(f.type?f:new Blob([f],{type:isPdf?'application/pdf':'application/vnd.openxmlformats-officedocument.presentationml.presentation'}));
+        setPptKu(pid,{id:r.id,nama:f.name,size:f.size,pdf:isPdf,tgl:today()},pk?'Ganti PPT Ibu':'Unggah PPT Ibu');bhDialog(babId,pid,j);toast('PPT Ibu tersimpan untuk pertemuan ini')}
+      catch(er){console.error(er);const m=$('#pkMsg');if(m)m.textContent='Gagal mengunggah ('+(er&&er.code||'error')+'). Coba lagi.';lb.classList.remove('dis')}}}
   const M=$('#bhMain');if(M)M.onclick=()=>{if(j==='ppt'){closeLayer();openSlides(babId,pid)}else if(j==='kuis')kDialog(babId,0);else if(j==='game'){ui.gmBab=babId;ui.gmKey=pid;closeLayer();go('game')}else tgDialog(curKelas(),null,{babId,pertId:pid,judul:'Tugas P'+p.ke+' · '+p.sub,sem:m.semester||'s1'})};
   $$('#layer [data-bht]').forEach(b=>b.onclick=()=>{const x=bhTugas(pid)[+b.dataset.bht];closeLayer();ui.tgKelas=x.k;ui.tgId=x.t.id;ui.tgSem=(tgGet(x.k,x.t.id)||{}).sem||ui.tgSem;go('tugas')});
   $$('#layer [data-bhd]').forEach(b=>b.onclick=()=>{simpan(L.filter((_,i)=>i!==+b.dataset.bhd),'Hapus tautan '+l);toast('Tautan dihapus — bisa dikembalikan lewat Urungkan')});
@@ -2342,6 +2362,7 @@ function slideHtml(sl,i,n,bab){
 }
 let SV=null;
 function openSlides(babId,pid,cust){
+  if(pid&&!cust&&!openSlides.bawaan&&pptKu(pid)){bukaPptKu(babId,pid);return}openSlides.bawaan=false;
   const sls=cust?cust.sls:pid?deckOf(pid):slidesOf(babId);if(!sls.length){toast('Presentasi belum tersedia');return}const bab=modulList().find(m=>m.id===babId)||{kode:'',judul:''};
   const pp=pid?pertList(babId).find(x=>x.id===pid):null;
   SV={bab,sls,i:0,st:0,pid,title:cust?cust.title:pp?(bab.kode||'')+' · P'+pp.ke+' · '+pp.sub:(bab.kode||'')+' · '+bab.judul+' (ringkasan)'};
