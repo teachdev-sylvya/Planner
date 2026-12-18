@@ -18,7 +18,7 @@ B.html=function(sl,st){
     if(e.k==='t'){
       c+='display:flex;flex-direction:column;justify-content:'+({a:'flex-start',b:'flex-end'}[e.va]||'center')+';text-align:'+({k:'left',r:'right'}[e.al]||'center')+';font-size:'+e.z*PT+'cqw;font-weight:'+(e.b?700:600)+';color:#'+(e.c||'3B2D52')+';font-family:'+(e.f==='H'?"'Fredoka'":"'Nunito'")+',sans-serif;line-height:'+(e.lh||1.2);
       return '<div'+an+' style="'+c+'"><span>'+runs(e.t).map(r=>'<span style="'+(r.o.c?'color:#'+r.o.c+';':'')+(r.o.b?'font-weight:800;':'')+'">'+pecah(r.t).map(p=>p.sub?(p.sub===2?'<sup>'+p.t+'</sup>':'<sub>'+p.t+'</sub>'):esc(p.t).replace(/\n/g,'<br>')).join('')+'</span>').join('')+'</span></div>'}
-    if(e.k==='i'){const f=B.fotoData[e.n];return '<img'+an+' alt="'+esc(f.j)+'" src="'+B.fotoUrl(e.n)+'" style="'+c+'object-fit:cover;object-position:'+(e.px==null?50:e.px)+'% '+(e.py==null?50:e.py)+'%;border-radius:'+(e.rd||0)*X+'cqw">'}
+    if(e.k==='i'){const f=B.fotoData[e.n];return '<img'+an+' alt="'+esc(f.j)+'" src="'+B.fotoUrl(e.n)+'" style="'+c+'position:absolute;box-sizing:border-box;object-fit:cover;object-position:'+(e.px==null?50:e.px)+'% '+(e.py==null?50:e.py)+'%;border-radius:'+(e.rd||0)*X+'cqw">'}
     if(e.k==='b')return '<button type="button" data-survei="'+e.survei+'" style="'+c+'position:absolute;z-index:2;border:0;border-radius:99px;background:#5A3D9C;color:#fff;cursor:pointer;font:600 '+e.z*PT+'cqw Fredoka,sans-serif">'+esc(e.t)+'</button>';
     if(e.k==='a')return '<div'+an+' style="'+c+'background:#'+e.c+';clip-path:polygon(0 30%,62% 30%,62% 0,100% 50%,62% 100%,62% 70%,0 70%)"></div>';
     if(e.k==='g')return '<div'+an+' style="'+c+'height:'+(e.lw||2)*PT+'cqw;background:#'+e.c+'"></div>';
@@ -41,7 +41,7 @@ B.fotoUrl=n=>'bahan/foto/'+n+'.jpg?v='+(B.fotoData[n].v||1);
 B.foto=(x,y,w,h,n,o)=>Object.assign({k:'i',x,y,w,h,n,rd:.14},o);
 /* ganti emoji besar dengan foto. peta: {'judul slide':{emoji:'nama foto'}} atau {'*':{…}} */
 B.pasang=(dek,peta)=>{dek.forEach(sl=>{if(sl.t!=='kanvas')return;const m=Object.assign({},peta['*'],peta[sl.judul]);
-  sl.els=sl.els.map(e=>{let n=e.k==='t'&&typeof e.t==='string'&&m[e.t],q={};if(Array.isArray(n)){q=n[1];n=n[0]}return n&&B.fotoData[n]&&e.z>=26?Object.assign({k:'i',x:e.x+.08,y:e.y+.04,w:e.w-.16,h:e.h-.06,n,rd:.12},q,e.s?{s:e.s}:{}):e});
+  sl.els=sl.els.map(e=>{let n=e.k==='t'&&typeof e.t==='string'&&m[e.t],q={};if(Array.isArray(n)){q=n[1];n=n[0]}return n&&B.fotoData[n]&&e.z>=26?Object.assign({k:'i',x:e.x+.08,y:e.y+.04,w:e.w-.16,h:e.h-.06,n,rd:.12,em:1},q,e.s?{s:e.s}:{}):e});
   /* nomor langkah tetap di depan foto */
   const no=sl.els.filter(o=>o.k==='o'&&o.w<.7&&sl.els.some(f=>f.k==='i'&&o.x+o.w>f.x&&o.x<f.x+f.w&&o.y+o.h>f.y&&o.y<f.y+f.h));no.forEach(o=>{const g=sl.els.filter(e=>e===o||e.k==='t'&&e.x===o.x&&e.y===o.y&&e.w===o.w);sl.els=sl.els.filter(e=>!g.includes(e)).concat(g)});
   const k=[...new Set(sl.els.filter(e=>e.k==='i').map(e=>e.n))];
@@ -87,3 +87,34 @@ B.kilat=(tag,n,soal,opsi,jawab,bahas)=>({t:'kuis',baru:tag,judul:'Kuis kilat '+n
 /* grafik batang: data [label, nilai, teks] */
 B.batang=(nada,tag,judul,D,o={})=>{const n=N[nada],mx=o.maks||Math.max(...D.map(d=>d[1])),w=(o.lebar||11.7)/D.length,T0=o.kaki?3.0:3.7;return B.slide(nada,tag,judul,[{k:'r',x:.8,y:2.35+T0,w:o.lebar||11.7,h:.04,f:n.l,rd:0},...D.flatMap(([a,v,x,c],i)=>{const h=v/mx*T0,m=N[c||LS[i%5]],px=.8+i*w+w*.18;return [B.r(px,2.35+T0-h,w*.64,h,m.bg,m.l,{rd:.06}),B.t(px-w*.16,2.35+T0-h-.48,w*.96,.46,x||String(v),o.z||20,{c:m.k,...HH}),B.t(px-w*.16,2.42+T0,w*.96,.5,a,o.zl||17,{b:1,lh:1.02})]}),...(o.els||[]),...(o.kaki?bawah(nada,o.kaki,o.zk,{y:5.98,h:.85,...(o.ks?{s:o.ks}:{})}):[])],{catatan:o.catatan})};
 })();
+
+;(function(B){
+/* Foto pengganti emoji yang jadi pita tipis: foto dibuat memenuhi bagian atas kartu, tulisan turun ke bawah.
+   Emoji di kartu lain yang ukurannya sama ikut diberi kotak yang sama supaya sejajar. */
+B.rapikan=dek=>(dek||[]).forEach(sl=>{if(sl.t!=='kanvas'||sl.rapi)return;sl.rapi=1;const E=sl.els;
+  const C=E.filter(e=>e.k==='r'&&e.w>1&&e.w<7&&e.h>.9&&!e.d);
+  const di=(e,c)=>e.x>=c.x-.02&&e.x+e.w<=c.x+c.w+.02&&e.y>=c.y-.02&&e.y+(e.h||0)<=c.y+c.h+.02;
+  const kartu=e=>C.filter(c=>c!==e&&di(e,c)).sort((a,b)=>a.w*a.h-b.w*b.h)[0];
+  const foto=E.filter(e=>e.k==='i'&&e.em&&e.w/e.h>1.6).map(e=>[e,kartu(e)]).filter(x=>x[1]);if(!foto.length)return;
+  const uk=new Set(foto.map(([,c])=>c.w.toFixed(2)+'x'+c.h.toFixed(2)));
+  const emo=E.filter(e=>e.k==='t'&&e.z>=26&&typeof e.t==='string'&&e.t.length<=4&&!/[A-Za-z0-9]/.test(e.t)).map(e=>[e,kartu(e)]).filter(x=>x[1]&&uk.has(x[1].w.toFixed(2)+'x'+x[1].h.toFixed(2)));
+  const tambah=[];
+  [...foto,...emo].forEach(([t,c])=>{
+    const atas=c.y+.09,bawah=c.y+c.h-.08,sisi=c.x+.09,lebar=c.w-.18;
+    const turun=E.filter(e=>e!==t&&e!==c&&di(e,c)&&e.y>=t.y+t.h-.1);
+    const b0=turun.length?Math.min(...turun.map(e=>e.y)):bawah;
+    const perlu=(bawah-b0)*.74;let ph=Math.min(lebar/1.5,c.h*.6,bawah-perlu-.06-atas);
+    if(ph<=t.h+.08)return;
+    const pb=atas+ph,k=turun.length?(bawah-(pb+.06))/(bawah-b0):1;
+    turun.forEach(e=>{e.y=pb+.06+(e.y-b0)*k;if(e.h)e.h*=k;if(e.z&&k<.97)e.z=Math.max(12,Math.round(e.z*Math.max(k,.84)))});
+    /* tanda nomor kecil di pojok tetap di atas foto */
+    const no=E.filter(e=>e!==t&&di(e,c)&&e.y<t.y&&e.w<.7);
+    if(t.k==='i')Object.assign(t,{x:sisi,y:atas,w:lebar,h:ph,rd:.12});
+    else{tambah.push([t,{k:'r',x:sisi,y:atas,w:lebar,h:ph,f:'FFFFFF',l:'FFFFFF',rd:.12}]);Object.assign(t,{x:sisi,y:atas,w:lebar,h:ph,z:Math.min(60,Math.round(ph*34))})}
+    no.forEach(o=>{const i=E.indexOf(o);E.splice(i,1);E.push(o)});
+  });
+  tambah.forEach(([t,r])=>E.splice(E.indexOf(t),0,r));
+  /* nomor bulat ikut ke depan pasangan teksnya */
+  const bulat=E.filter(o=>o.k==='o'&&o.w<.7);bulat.forEach(o=>{const g=E.filter(e=>e===o||e.k==='t'&&Math.abs(e.x-o.x)<.01&&Math.abs(e.y-o.y)<.01&&e.w===o.w);g.forEach(e=>{E.splice(E.indexOf(e),1);E.push(e)})});
+});
+})(window.BAHAN);
