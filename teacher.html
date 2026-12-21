@@ -39,7 +39,7 @@
 <link rel="apple-touch-icon" href="teacher-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f4f2ec; --paper:#fffdf8; --ink:#17262b; --ink2:#4b5b60; --muted:#8a9599;
@@ -550,6 +550,53 @@ td.n{text-align:center!important}
 @media (max-width:640px){.jg .jgt{display:none}}
 @media (max-width:560px){.bhr{grid-template-columns:repeat(6,minmax(0,1fr))}.bhc{grid-column:span 2}.bhc:nth-child(n+4){grid-column:span 3}}
 @media (max-width:860px){.vw.vw-beranda,.vw.vw-modul,.vw.vw-game,.vw.vw-rekap,.vw.vw-sinkron,.vw.vw-pengaturan,.vw.vw-agenda{min-width:0}.vw-pengaturan .card{overflow-x:auto}}
+</style>
+<style id="tema-catair">
+/* ===== Tema cat air (Devy's Planner) — lapisan tema saja, fitur tidak diubah ===== */
+:root{
+  --bg:#fbf3ec; --paper:#fffaf6; --ink:#3a2f3b; --ink2:#6f5f6b; --muted:#a3929c;
+  --line:#f1dde2; --line2:#ecd0d8;
+  --accent:#d0607f; --accent2:#fde7ee; --accentInk:#b84a6c;
+  --lav:#fde7ee; --mint:#e4f2e3; --pink:#fde3ea; --sky:#e2ebf8; --peach:#fdf1cf;
+  --A:#d9587f; --Abg:#fde3ea;
+  --radius:20px; --shadow:0 4px 16px rgba(201,84,122,.08),0 1px 0 rgba(201,84,122,.06);
+  --head:'Nunito',system-ui,sans-serif; --mono:'Nunito',system-ui,sans-serif;
+}
+html,body{font-family:'Nunito',system-ui,sans-serif}
+body{background:
+  radial-gradient(520px 300px at 6% 4%,rgba(246,179,198,.35),transparent 70%),
+  radial-gradient(420px 260px at 96% 10%,rgba(255,221,140,.28),transparent 70%),
+  radial-gradient(600px 380px at 80% 96%,rgba(246,179,198,.28),transparent 70%),
+  radial-gradient(500px 340px at 4% 90%,rgba(255,226,160,.22),transparent 70%),
+  var(--bg);background-attachment:fixed}
+.top h1,.card h2,.brand b,.bab h3,.agi h3,.md .mh h3,.empty b,.stat b,.dt b{font-weight:800}
+.top h1{font-size:30px;background:linear-gradient(transparent 52%,rgba(246,179,198,.55) 52%,rgba(246,179,198,.55) 94%,transparent 94%);border-radius:3px}
+.card{background:radial-gradient(260px 130px at 100% 100%,rgba(246,179,198,.22),transparent 70%),radial-gradient(220px 120px at 0% 100%,rgba(255,221,140,.18),transparent 70%),var(--paper);border:1.5px solid var(--line);border-radius:20px}
+.card h2{font-size:19px}
+.side{background:linear-gradient(180deg,#fdecef 0%,#fff6ea 60%,#fdf0f3 100%);border-right:1.5px solid var(--line2)}
+.logo{background:linear-gradient(180deg,#ec8aa6,#c9547a);box-shadow:0 3px 0 #a8405f}
+.nav.on{color:var(--accentInk);box-shadow:0 2px 0 rgba(201,84,122,.15)}
+.nav.on::after{content:"";position:absolute;left:14px;right:40%;bottom:4px;height:3px;border-radius:3px;background:#e0698a}
+.nav{position:relative}
+.sideart svg{display:none}
+.sideart{height:170px;background:url(img/wc-bunga1.jpg) center bottom/contain no-repeat;mix-blend-mode:multiply;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 55%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 55%,#000 55%,transparent 100%)}
+.btn{border-width:1.5px}
+.btn.pri{background:linear-gradient(180deg,#ec8aa6,#c9547a);border-color:#c9547a;box-shadow:0 3px 0 #a8405f}
+.btn.pri:hover{background:#b84a6c;border-color:#b84a6c}
+.btn.pri:active{box-shadow:0 1px 0 #a8405f}
+.seg{background:#fde7ee}
+.pill{background:#fde3ea;color:#b84a6c}
+table.t thead th{background:#fde7ee;border-bottom:2px solid #f3cfda}
+table.t thead .stk,table.t thead .stk2{background:#fdf1cf}
+table.t tr:hover td{background:#fff5f8}
+.stat b{color:#2d3550}
+.grid.g4 .card:nth-child(1){background:linear-gradient(160deg,#fff 30%,#fde3ea)}
+.grid.g4 .card:nth-child(2){background:linear-gradient(160deg,#fff 30%,#fdf1cf)}
+.grid.g4 .card:nth-child(3){background:linear-gradient(160deg,#fff 30%,#e2ebf8)}
+.grid.g4 .card:nth-child(4){background:linear-gradient(160deg,#fff 30%,#e4f2e3)}
+.spin{border-top-color:#d0607f}
+body::after{content:"";position:fixed;right:4px;bottom:4px;width:120px;height:160px;pointer-events:none;z-index:0;opacity:.7;background:url(img/wc-bunga2.jpg) center/contain no-repeat;mix-blend-mode:multiply;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent 100%)}
+@media (max-width:860px){body::after{display:none}}
 </style>
 </head>
 <body>
