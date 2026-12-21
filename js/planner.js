@@ -197,7 +197,7 @@ const PAGES={
   keuangan:{title:"Keuangan",tab:"#1f7a5a",icon:"💰"},
   catatan:{title:"Catatan",tab:"#c95b8e",icon:"📝"},
   teacher:{title:"Teacher Dev",tab:"#2a9d8f",icon:"🧪",app:"teacher.html?v=72"},
-  wkapp:{title:"Sistem Kurikulum",tab:"#5b4590",icon:"📋",app:"wakasek.html?v=47"},
+  wkapp:{title:"Sistem Kurikulum",tab:"#5b4590",icon:"📋",app:"wakasek.html?v=48"},
   tesis:{title:"Tesis",tab:null,icon:"🎓",app:"tesis.html?v=4"}
 };
 function pageKey(pg){if(pg&&pg.cv)return pg.p+"~sampul";if(pg&&pg.x)return pg.p+"~"+pg.x;return pageKeyBase0(pg)}

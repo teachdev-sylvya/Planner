@@ -56,6 +56,18 @@ aside{width:236px;flex:none;background:var(--side);color:#cfe0d9;padding:18px 12
 .brand b{display:block;color:#fff;font-size:15px;font-weight:800;letter-spacing:-.01em}
 .brand small{color:#8fb3a6;font-size:12px}
 .nav-grp{margin-bottom:2px}
+.nav-cari{padding:0 4px 8px}
+.nav-cari input{width:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:inherit;border-radius:10px;padding:8px 11px;font:inherit;font-size:13.5px;outline:none}
+.nav-cari input::placeholder{color:inherit;opacity:.7}
+.nav-cari input:focus{border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.14)}
+.nav-inti{padding-bottom:6px;margin-bottom:4px;border-bottom:1px dashed rgba(255,255,255,.18)}
+.nav-lain{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;opacity:.65;font-weight:700;padding:6px 10px 0}
+.nav a .nl{flex:1;min-width:0}
+.nav a .pin{font-weight:400;font-size:13px;opacity:0;cursor:pointer;padding:0 2px;transition:opacity .15s}
+.nav a:hover .pin,.nav a .pin.y{opacity:.55}.nav a .pin:hover{opacity:1}
+@media (hover:none){.nav a .pin{opacity:.35}}
+.nav-g .nn{font-size:10px;opacity:.6;font-weight:700;margin-left:2px}
+.nav-kosong{padding:10px;opacity:.7;font-size:13px}
 .nav-subs{margin:2px 0 6px 30px;border-left:1px solid rgba(255,255,255,.14);padding-left:6px}
 .nav .nav-subs a.nsub{padding:5px 10px;font-size:12.5px;font-weight:500;color:#a9c4ba;border-left:0;margin-left:0}
 .nav .nav-subs a.nsub.l2{padding-left:22px;font-size:12px}
@@ -3949,11 +3961,27 @@ function vJadwalApp(){return `<div class="card" style="max-width:640px"><h2 styl
   <p>Menyusun jadwal, piket guru, cadangan skema (mis. Januari 2027), dan cetak jadwal sekarang ada di aplikasi <b>Jadwal Pelajaran</b>. Data pembagian tugas dari sini langsung terbaca di sana, dan sebaliknya hasil jadwalnya ikut tersimpan &amp; tersinkron.</p>
   <p><button class="btn p" onclick="bukaAppJadwal()">Buka aplikasi Jadwal Pelajaran ↗</button></p>
   <p class="small muted">Alamatnya: teachdev-sylvya.github.io/Planner/jadwal.html — bisa dipasang sebagai aplikasi sendiri (ikon terpisah) lewat menu browser → Instal / Tambahkan ke layar utama.</p></div>`}
-let NAV_TUTUP={};try{NAV_TUTUP=JSON.parse(localStorage.getItem('navTutup')||'{}')}catch(e){}
-function navToggle(i){NAV_TUTUP[i]=!NAV_TUTUP[i];try{localStorage.setItem('navTutup',JSON.stringify(NAV_TUTUP))}catch(e){}render()}
-function navHtml(r){return NAV.map((g,i)=>{const aktif=g[1].some(x=>x[0]===r),tutup=NAV_TUTUP[i]&&!aktif,satu=g[1].length===1;
-  const isi=g[1].map(x=>`<a href="#${x[0]}" class="${x[0]===r?'on':''}" style="--gc:${g[2]}"><i>${x[1]}</i>${x[2]}</a>`).join('');
-  return satu?`<div class="nav-grp">${isi}</div>`:`<div class="nav-grp${tutup?' tutup':''}" style="--gc:${g[2]}"><button class="nav-g" onclick="navToggle(${i})" aria-expanded="${!tutup}"><span class="dot"></span>${g[0]}<span class="cr">${tutup?'▸':'▾'}</span></button><div class="nav-isi">${isi}</div></div>`}).join('')}
+/* --- menu samping ringkas: menu inti + grup lipat (satu terbuka) + cari --- */
+let NAV_BUKA={};try{NAV_BUKA=JSON.parse(localStorage.getItem('navBuka')||'{}')}catch(e){}
+const NAV_INTI_DEF=['dashboard','tugas','nilai','sk','agenda'];
+let NAV_INTI=NAV_INTI_DEF.slice();try{const x=JSON.parse(localStorage.getItem('navInti')||'null');if(Array.isArray(x))NAV_INTI=x}catch(e){}
+const navAll=()=>NAV.flatMap((g,i)=>g[1].map(x=>({k:x[0],ic:x[1],l:x[2],g:g[0],gc:g[2],gi:i})));
+function navToggle(i){const buka=!NAV_BUKA[i];NAV_BUKA={};if(buka)NAV_BUKA[i]=true;try{localStorage.setItem('navBuka',JSON.stringify(NAV_BUKA))}catch(e){}navSegar()}
+function navPin(k,ev){if(ev){ev.preventDefault();ev.stopPropagation()}const a=NAV_INTI.indexOf(k);if(a>=0)NAV_INTI.splice(a,1);else NAV_INTI.push(k);try{localStorage.setItem('navInti',JSON.stringify(NAV_INTI))}catch(e){}navSegar();toast(a>=0?'Dihapus dari menu inti':'Ditambahkan ke menu inti ★')}
+function navSegar(){const n=document.querySelector('#side nav.nav');if(n){n.innerHTML=navHtml(route());tabKeSamping()}}
+function navCari(v){UI.navQ=v;const n=document.querySelector('#side nav.nav');if(n){n.innerHTML=navHtml(route());if(!v)tabKeSamping()}}
+function navCariKey(e){if(e.key==='Enter'){const a=document.querySelector('#side nav.nav .nav-hasil a');if(a){location.hash=a.getAttribute('href');e.target.value='';UI.navQ=''}}else if(e.key==='Escape'){e.target.value='';navCari('')}}
+function navItem(x,r,pin){const on=NAV_INTI.includes(x.k);return `<a href="#${x.k}" class="${x.k===r?'on':''}" style="--gc:${x.gc}"><i>${x.ic}</i><span class="nl">${x.l}</span>${JMODE?'':`<b class="pin${on?' y':''}" title="${on?'Lepas dari':'Jadikan'} menu inti" onclick="navPin('${x.k}',event)">${on?'★':'☆'}</b>`}</a>`}
+function navHtml(r){
+  const q=(UI.navQ||'').trim().toLowerCase();
+  if(q){const L=navAll().filter(x=>(x.l+' '+x.g).toLowerCase().includes(q));
+    return `<div class="nav-hasil">${L.map(x=>navItem(x,r)).join('')||'<div class="nav-kosong">Menu tidak ditemukan</div>'}</div>`}
+  const A=navAll();const inti=JMODE?[]:NAV_INTI.map(k=>A.find(x=>x.k===k)).filter(Boolean);
+  const head=inti.length?`<div class="nav-inti">${inti.map(x=>navItem(x,r)).join('')}</div>`:'';
+  const grp=NAV.map((g,i)=>{const L=A.filter(x=>x.gi===i&&!(inti.some(y=>y.k===x.k)));if(!L.length)return '';
+    const aktif=L.some(x=>x.k===r),buka=aktif||NAV_BUKA[i];
+    return `<div class="nav-grp${buka?'':' tutup'}" style="--gc:${g[2]}"><button class="nav-g" onclick="navToggle(${i})" aria-expanded="${!!buka}"><span class="dot"></span>${g[0]}<span class="nn">${L.length}</span><span class="cr">${buka?'▾':'▸'}</span></button><div class="nav-isi">${L.map(x=>navItem(x,r)).join('')}</div></div>`}).join('');
+  return head+(inti.length?'<div class="nav-lain">Menu lainnya</div>':'')+grp}
 /* ============================ RAPOR PELENGKAP ============================ */
 const RPEL_DEF={tglDiterima:'13 Juli 2026',tempatTtd:'Tangerang',tglTtd:'13 Juli 2026',kepsek:'',nip:'',sekolah:'SMP NEGERI 5 TANGERANG',npsn:'20606754',nss:'201026403020',alamat:'Jl. Daan Mogot No. 82',kel:'Tanah Tinggi',kec:'Kec. Tangerang',kota:'Kota Tangerang',prov:'Prov. Banten',web:'http://www.smpn5kotatangerang.sch.id',email:'smp5kotatangerang@gmail.com',kemen:'KEMENTERIAN PENDIDIKAN, KEBUDAYAAN, RISET DAN TEKNOLOGI'};
 const RPC=()=>Object.assign({},RPEL_DEF,S.cfg.rpel||{});
@@ -4115,7 +4143,7 @@ function render(){
   setTimeout(undoBtns,0);
   window._rid=(window._rid||0)+1;const r=route();S.firstRendered=true;setTimeout(navCatat,0);
   const label=NAV.flatMap(g=>g[1]).find(x=>x[0]===r)[2];
-  $('#side').innerHTML=`<div class="brand"><b>${JMODE?'Jadwal Pelajaran':'Wakasek Kurikulum'}</b><small>${esc(S.cfg.sekolah||'Sistem terintegrasi')}</small></div><nav class="nav">${navHtml(r)}</nav>`;
+  $('#side').innerHTML=`<div class="brand"><b>${JMODE?'Jadwal Pelajaran':'Wakasek Kurikulum'}</b><small>${esc(S.cfg.sekolah||'Sistem terintegrasi')}</small></div><div class="nav-cari"><input id="navQ" type="search" placeholder="🔍 Cari menu…" value="${esc(UI.navQ||'')}" oninput="navCari(this.value)" onkeydown="navCariKey(event)" autocomplete="off"></div><nav class="nav">${navHtml(r)}</nav>`;
   $('#title').textContent=label==='Dasbor'&&S.cfg.sekolah?S.cfg.sekolah:label;
   $('#topmeta').innerHTML=`${S.cfg.kepsek?'Kepala Sekolah: <b>'+esc(S.cfg.kepsek)+'</b><br>':''}TA ${esc(S.cfg.tahun)} · ${esc(S.cfg.semester)}${S.mode==='db'?'':' · <span style="color:var(--acc)">lokal</span>'}`;
   const scroll=window.scrollY;const ae=document.activeElement;const aeSel=ae&&ae.closest&&ae.closest('#main')&&ae.tagName==='SELECT'?null:null;
@@ -4124,7 +4152,7 @@ function render(){
   window.scrollTo(0,scroll);
 }
 function tabKeSamping(){try{
-  const side=$('#side'),on=side&&side.querySelector('.nav a.on');if(!on)return;
+  if(UI.navQ)return;const side=$('#side'),on=side&&side.querySelector('.nav a.on');if(!on)return;
   if(window.innerWidth<=860||(typeof LY!=='undefined'&&!LY.side))return;
   const t1=[...document.querySelectorAll('#main .tabs')].find(t=>!t.classList.contains('sub'));if(!t1)return;
   const A=[...t1.querySelectorAll('a')];if(A.length<2)return;
