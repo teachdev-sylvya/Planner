@@ -531,7 +531,7 @@ td.n{text-align:center!important}
   document.addEventListener('input',sched,true);document.addEventListener('change',sched,true);
 })();
 </script>
-<script src="js/bahan/kanvas.js?v=8"></script><script src="js/bahan/survei.js?v=1"></script><script src="js/bahan/bab5.js?v=6"></script><script src="js/bahan/bab5p2.js?v=9"></script><script src="js/bahan/bab5p3.js?v=3"></script><script src="js/bahan/bab5p4.js?v=5"></script><script src="js/bahan/bab5p5.js?v=3"></script><script src="js/bahan/bab5p6.js?v=5"></script><script src="js/bahan/bab6p5.js?v=4"></script><script src="js/bahan/bab6p1.js?v=2"></script><script src="js/bahan/bab6p7.js?v=1"></script><script src="js/bahan/bab6p6.js?v=2"></script><script src="js/bahan/bab6p2.js?v=1"></script><script src="js/bahan/bab6p3.js?v=1"></script><script src="js/bahan/bab6p4.js?v=1"></script><script src="js/bahan/bab6p8.js?v=1"></script><script src="js/bahan/bab7.js?v=4"></script><script src="js/bahan/foto.js?v=5"></script>
+<script src="js/bahan/kanvas.js?v=8"></script><script src="js/bahan/survei.js?v=1"></script><script src="js/bahan/bab5.js?v=6"></script><script src="js/bahan/bab5p2.js?v=9"></script><script src="js/bahan/bab5p3.js?v=3"></script><script src="js/bahan/bab5p4.js?v=5"></script><script src="js/bahan/bab5p5.js?v=3"></script><script src="js/bahan/bab5p6.js?v=5"></script><script src="js/bahan/bab6p5.js?v=4"></script><script src="js/bahan/bab6p1.js?v=2"></script><script src="js/bahan/bab6p7.js?v=1"></script><script src="js/bahan/bab6p6.js?v=2"></script><script src="js/bahan/bab6p2.js?v=1"></script><script src="js/bahan/bab6p3.js?v=1"></script><script src="js/bahan/bab6p4.js?v=1"></script><script src="js/bahan/bab6p8.js?v=1"></script><script src="js/bahan/bab7.js?v=4"></script><script src="js/bahan/bab5p0.js?v=1"></script><script src="js/bahan/foto.js?v=5"></script>
 <style>
 .sl.kv{padding:0;display:block}.sl.kv>div{position:absolute;box-sizing:border-box}.sl.kv sub{font-size:.62em;line-height:0;vertical-align:baseline;position:relative;top:.28em}
 .sl.kz{background:#e9defa;padding:4.1cqw 6cqw 5.2cqw;gap:1.7cqw}.sl.kz:before{content:'';position:absolute;inset:2.4cqw;background:#fffdf9;border:.26cqw dashed #c9b3ee;border-radius:2.25cqw}.sl.kz>*{position:relative}.sl.kz>.num{display:none}
@@ -853,7 +853,11 @@ function navBack(){
   const st=NAV.stack.pop();if(!st){if(ui.view!=='beranda'){NAV.skip=true;go('beranda')}return}
   ui.tgId=st.tgId;ui.tgTab=st.tgTab;ui.rkKelas=st.rkKelas;ui.hadirMode=st.hadirMode;NAV.skip=true;
   if(ui.view!==st.view&&location.hash!=='#'+st.view){location.hash=st.view}else{ui.view=st.view;render();window.scrollTo(0,0)}}
-function render(){
+/* sekali saja: sisipkan Pertemuan 0 (refleksi & kesepakatan kelas) di awal Bab 5 */
+function migrasiP0(){if(migrasiP0.ok||ARS)return;const P0=window.BAHAN&&BAHAN.pertemuan0;const doc=D('app/modul');if(!P0||!doc)return;migrasiP0.ok=true;
+  if(bahan().p0)return;const mods=modulList(),m=mods.find(x=>(x.pertemuan||[]).some(p=>p.id==='bab5p1'));if(!m||m.pertemuan.some(p=>p.id==='bab5p0'))return;
+  const mu=Hist.muted;Hist.muted=true;saveModul(mods.map(x=>x===m?Object.assign({},x,{pertemuan:[Object.assign({},P0)].concat(x.pertemuan)}):x));put('app/bahan',Object.assign({},bahan(),{p0:1}));Hist.muted=mu}
+function render(){migrasiP0();
   if(Store.mode==='loading')return;
   pendingRender=false;hidePick();
   navTrack();
